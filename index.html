@@ -1940,7 +1940,9 @@ positionTodayDate();
 /* intro */
 (function(){var B=document.body,L=document.getElementById("view-launcher");if(!L||L.style.display==="none")return;
  positionTodayDate();var h=L.querySelector("h1"),txt=h.textContent.toUpperCase(),sp=document.createElement("div"),W=350;sp.id="splash";
- B.classList.add("splashing");sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms">'+txt+'</div>';B.appendChild(sp);void sp.offsetWidth;
+ B.classList.add("splashing");/* az intró felirata a cím betűközével indul (0,44 em), így úszás közben a két réteg betűi fedik egymást – nincs kettős kép */
+ var hls=(parseFloat(getComputedStyle(h).letterSpacing)||0)/(parseFloat(getComputedStyle(h).fontSize)||10);
+ sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms'+(hls?';letter-spacing:'+hls+'em;padding-left:'+hls+'em':'')+'">'+txt+'</div>';B.appendChild(sp);void sp.offsetWidth;
  
  setTimeout(function(){sp.classList.add("gl1","lamp")},60);
  setTimeout(function(){var sx=sp.querySelector(".sx"),gl=sp.querySelector(".gl"),r0=document.createRange();r0.selectNodeContents(sx);var tr=r0.getBoundingClientRect(),
@@ -1954,9 +1956,9 @@ positionTodayDate();
    /* a vonalak a képernyőn belül maradnak: ha a felirat mellett nincs elég hely, arányosan rövidebbek és közelebb állnak (a cím arányai szerint) */
    var inL=tr.left+lb,inR=tr.right-xls-rb,room=Math.min(inL,innerWidth-inR)-10,sg=Math.max(8,Math.min(gap0/k0,room*gap0/(gap0+lwF0))),sw=Math.max(10,Math.min(lwF0/k0,room-sg));
    var LC="150,200,255";/* a kettéváló vonal kék, mint a többi vonal */
-   /* előbb oldalra nyílnak (a felirat fölött), és csak utána ereszkednek le mellé – így nem futnak át a betűkön */
+   /* egyetlen lágy, íves mozdulat: oldalra siklanak, és közben egyre inkább lefelé kanyarodnak – a betűk fölött maradnak, amíg el nem hagyják a felirat szélét (legalább 9 px-re), és nincs benne törés vagy hirtelen esés */
    var ds=[[g.left,g.width/2,inL-sg-sw],[g.left+g.width/2,g.width/2,inR+sg]].map(function(a,n){var d=document.createElement("div");
-    d.style.cssText="position:absolute;height:1px;top:"+g.top+"px;left:"+a[0]+"px;width:"+a[1]+"px;background:linear-gradient(90deg,"+(n?"rgb("+LC+"),rgba("+LC+",0)":"rgba("+LC+",0),rgb("+LC+")")+");transition:left .4s cubic-bezier(.2,.8,.2,1),width .4s cubic-bezier(.2,.8,.2,1),top .18s cubic-bezier(.4,0,.2,1) .22s";
+    d.style.cssText="position:absolute;height:1px;top:"+g.top+"px;left:"+a[0]+"px;width:"+a[1]+"px;background:linear-gradient(90deg,"+(n?"rgb("+LC+"),rgba("+LC+",0)":"rgba("+LC+",0),rgb("+LC+")")+");transition:left .6s cubic-bezier(.3,.4,.35,1),width .6s cubic-bezier(.3,.4,.35,1),top .6s cubic-bezier(.75,0,.55,1)";
     sp.appendChild(d);void d.offsetWidth;d.style.left=a[2]+"px";d.style.width=sw+"px";d.style.top=(ty-.5)+"px";return d});
    /* 2. a felirat a vonalakkal együtt, egy mozdulattal úszik a cím helyére – közben pontosan a cím betűjévé válik
       (vastagság, betűköz, fény), így a végén a kettő képpontra egyforma, és az átadás láthatatlan */
@@ -1967,18 +1969,27 @@ positionTodayDate();
      hfs=parseFloat(hc.fontSize)||10,xfs=parseFloat(xs.fontSize)||26,k=hfs/xfs,lsEm=(parseFloat(hc.letterSpacing)||0)/hfs;
     /* a cím vonalai: a bal a szöveg előtt „gap” távolságra, a jobb ennek tükörképe a cím közepére */
     var Lx=[hr.left-gap-lwF,2*hcx-(hr.left-gap)],Ly=hb.top+(hb.height-lhF)/2;
-    /* a végállapotú intró-felirat mérése egy láthatatlan másolaton (a cím vastagságával és betűközével) */
-    var cl=sx.cloneNode(true);cl.removeAttribute("style");cl.className="sx";cl.style.cssText="visibility:hidden;animation:none;transition:none;font-weight:"+hc.fontWeight+";letter-spacing:"+lsEm+"em;padding-left:"+lsEm+"em";sp.appendChild(cl);
-    var cb=cl.getBoundingClientRect(),crg=document.createRange();crg.selectNodeContents(cl);var ct=crg.getBoundingClientRect();cl.remove();
-    var ox=cb.left+cb.width/2,oy=cb.top+cb.height/2,tx=hr.left-ox-k*(ct.left-ox),ty2=(hr.top+hr.height/2)-oy-k*((ct.top+ct.height/2)-oy);
-    /* a fény (text-shadow) a kicsinyítéssel együtt zsugorodik, ezért a célérték 1/k-szoros – a végén pontosan a címé */
+    /* VILLOGÁSMENTES ÁTALAKULÁS: a betűt nem alakítjuk át menet közben (a betűköz / vastagság / fény folyamatos változtatását
+       az iPhone Safari minden képkockánál újrarajzolja, ez villog). Helyette két KÉSZ felirat úszik együtt, csak mozgatással és
+       átlátszósággal (ezt a telefon grafikus chipje simán végzi): a nagy, vékony intró-felirat, és fölötte a cím pontos mása
+       (a cím vastagságával, betűközével, színével és fényével, 1/k-szoros méretben). Úszás közben az egyik átúszik a másikba,
+       a landoláskor már csak a cím mása látszik – ez képpontra azonos a címmel. */
     var tts=hc.textShadow&&hc.textShadow!=="none"?hc.textShadow.replace(/(-?[\d.]+)px/g,function(_,n){return (parseFloat(n)/k)+"px"}):"none";
-    sx.style.textShadow=getComputedStyle(sx).textShadow;sx.style.animation="none";void sx.offsetWidth;
-    sx.style.transition="transform .85s "+M+",opacity .85s ease,letter-spacing .85s "+M+",padding-left .85s "+M+",font-weight .85s "+M+",text-shadow .85s "+M+",color .85s ease";
-    sx.style.transform="translate("+tx+"px,calc(-50% + "+ty2+"px)) scale("+k+")";sx.style.opacity="1";
-    sx.style.fontWeight=hc.fontWeight;sx.style.letterSpacing=lsEm+"em";sx.style.paddingLeft=lsEm+"em";sx.style.textShadow=tts;sx.style.setProperty("color",hc.color,"important");
-    ds.forEach(function(d,n){d.style.transition="left .85s "+M+",top .85s "+M+",width .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.left=Lx[n]+"px";d.style.top=Ly+"px";d.style.width=lwF+"px";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow})},420);
-  },1350+W);
+    var s2=sx.cloneNode(true);s2.removeAttribute("style");s2.className="sx";
+    s2.style.cssText="animation:none;transition:none;opacity:0;will-change:transform,opacity;font-weight:"+hc.fontWeight+";letter-spacing:"+lsEm+"em;padding-left:"+lsEm+"em;text-shadow:"+tts;s2.style.setProperty("color",hc.color,"important");
+    sx.parentNode.insertBefore(s2,sx.nextSibling);
+    var cb=s2.getBoundingClientRect(),crg=document.createRange();crg.selectNodeContents(s2);var ct=crg.getBoundingClientRect();
+    var ox=cb.left+cb.width/2,oy=cb.top+cb.height/2,tx=hr.left-ox-k*(ct.left-ox),ty2=(hr.top+hr.height/2)-oy-k*((ct.top+ct.height/2)-oy);
+    /* az intró-felirat a cím közepére úszik (a saját, szorosabb betűközével), miközben elhalványul */
+    var r1=document.createRange();r1.selectNodeContents(sx);var t1r=r1.getBoundingClientRect(),xb=sx.getBoundingClientRect(),o1x=xb.left+xb.width/2,o1y=xb.top+xb.height/2,
+     hcx2=hr.left+(hr.width-(parseFloat(hc.letterSpacing)||0))/2,c1x=t1r.left+(t1r.width-xls)/2,tx1=hcx2-o1x-k*(c1x-o1x),ty1=(hr.top+hr.height/2)-o1y-k*((t1r.top+t1r.height/2)-o1y);
+    sx.style.willChange="transform,opacity";void sx.offsetWidth;
+    [[sx,tx1,ty1],[s2,tx,ty2]].forEach(function(q){q[0].style.transition="transform .85s "+M;q[0].style.transform="translate("+q[1]+"px,calc(-50% + "+q[2]+"px)) scale("+k+")"});
+    /* átúszás: a cím mása előbb jön elő, az intró-felirat utána tűnik el – így közben sem sötétedik el a felirat */
+    s2.animate([{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.55},{opacity:1}],{duration:850,fill:"forwards"});
+    sx.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.72},{opacity:0}],{duration:850,fill:"forwards"});
+    ds.forEach(function(d,n){d.style.transition="left .85s "+M+",top .85s "+M+",width .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.left=Lx[n]+"px";d.style.top=Ly+"px";d.style.width=lwF+"px";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow})},670);
+  },1350+W-250);/* a kettéválás 0,25 mp-cel korábban indul és lassabb (0,6 mp), utána egy rövid megpihenés – a leúszás ugyanakkor indul, mint eddig */
  W+=420;
  /* átadás: a beúszó felirat és vonalai ekkorra képpontra a cím (és vonalai) fölött állnak, ugyanolyanok.
     Ugyanabban a pillanatban a cím megjelenik, a beúszó réteg eltűnik – nincs villanás, nincs dupla kép.
