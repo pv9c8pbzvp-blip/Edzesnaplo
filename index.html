@@ -1961,7 +1961,17 @@ function inkV(node){/* egy soros szöveg betűinek felső és alsó széle a ké
   var s=(node.textContent||"").trim();if(!s||!rc.height)return null;if(cs.textTransform==="uppercase")s=s.toUpperCase();
   try{INKCX.font=cs.fontStyle+" "+cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;var m=INKCX.measureText(s),fA=m.fontBoundingBoxAscent,fD=m.fontBoundingBoxDescent;
     if(!(fA>0))return [rc.top,rc.bottom];var base=rc.top+(rc.height-(fA+fD))/2+fA;return [base-m.actualBoundingBoxAscent,base+m.actualBoundingBoxDescent]}catch(e){return [rc.top,rc.bottom]}}
+function inkRef(node,ref){/* mint az inkV, de egy rögzített mintaszövegből: a sor teteje és alja nem függ a tényleges betűktől */
+  var el=node.nodeType===3?node.parentNode:node,r=document.createRange();r.selectNodeContents(node);var rc=r.getBoundingClientRect(),cs=getComputedStyle(el);if(!rc.height)return null;
+  try{INKCX.font=cs.fontStyle+" "+cs.fontWeight+" "+cs.fontSize+" "+cs.fontFamily;var m=INKCX.measureText(ref),fA=m.fontBoundingBoxAscent,fD=m.fontBoundingBoxDescent;if(!(fA>0))return null;
+    var base=rc.top+(rc.height-(fA+fD))/2+fA;return [base-m.actualBoundingBoxAscent,base+m.actualBoundingBoxDescent]}catch(e){return null}}
 function fnInk(fn){/* a mai edzés felirata: a szöveg, a kis jelzések és a mögötte lévő nagy szám látható része */
+  /* ÁLLANDÓ HELY: ha van nagy szám, a rész magassága mindig ugyanaz – egy rögzített mintaszámjegy („0”) látható része, a felső
+     élétől a lefelé elhalványuló rész 67%-áig –, függetlenül attól, hányadik nap van és mi a felirat. Így a főoldal minden része
+     minden nap pontosan ugyanott áll (korábban a 2-es és 3-as napon minden 2–4 ponttal elcsúszott). */
+  if(fn.dataset.n){try{var cs0=getComputedStyle(fn,"::before"),fs0=parseFloat(cs0.fontSize)||100,fr0=fn.getBoundingClientRect();
+    INKCX.font=cs0.fontStyle+" "+cs0.fontWeight+" "+fs0+"px "+cs0.fontFamily;var m0=INKCX.measureText("0"),A0=m0.fontBoundingBoxAscent,D0=m0.fontBoundingBoxDescent;
+    if(A0>0){var bt0=fr0.top+fr0.height/2-.52*fs0,base0=bt0+(fs0-(A0+D0))/2+A0;return [base0-m0.actualBoundingBoxAscent,bt0+.67*fs0]}}catch(e){}}
   var t=1e9,b=-1e9,add=function(v){if(v){t=Math.min(t,v[0]);b=Math.max(b,v[1])}};
   [].forEach.call(fn.childNodes,function(n){if(n.nodeType===3)add(inkV(n));else if(n.nodeType===1&&!n.classList.contains("fnx")){var r=n.getBoundingClientRect();if(!r.height)return;var hasT=(n.textContent||"").trim();var sv=n.tagName.toLowerCase()==="svg"?n:n.querySelector("svg");if(hasT&&!sv)add(inkV(n));else if(sv){/* ikon: a rajz tényleges széle, nem a doboza */try{var sr=sv.getBoundingClientRect(),bb=sv.getBBox(),vb=sv.viewBox.baseVal,sc=vb&&vb.height?sr.height/vb.height:1,sw=parseFloat(sv.getAttribute("stroke-width"))||0;add([sr.top+(bb.y-(vb?vb.y:0)-sw/2)*sc,sr.top+(bb.y-(vb?vb.y:0)+bb.height+sw/2)*sc])}catch(e){add([r.top,r.bottom])}}else add([r.top,r.bottom])}});
   var n=fn.dataset.n;if(n){var cs=getComputedStyle(fn,"::before"),fs=parseFloat(cs.fontSize)||100,fr=fn.getBoundingClientRect();
@@ -1978,7 +1988,7 @@ function positionTodayDate(){
   var T=safeT(),B=window.innerHeight-safeB();
   /* a részek látható magassága */
   var y=el.querySelector(".y"),w=el.querySelector(".w");if(!y||!w)return;
-  var dT=y.getBoundingClientRect().top-13,dB=(inkV(w)||[0,w.getBoundingClientRect().bottom])[1];/* -13: az évszám fölötti arany vonal */
+  var dT=y.getBoundingClientRect().top-13,dB=(inkRef(w,"H")||inkV(w)||[0,w.getBoundingClientRect().bottom])[1];/* -13: az évszám fölötti arany vonal; az alja egy rögzített mintabetűből (H) számít, így a hét napjának neve nem mozdítja el a főoldalt */
   var orc=o.getBoundingClientRect();
   var hasF=!!(fn.textContent||"").trim()&&!fn.classList.contains("idle"),fI=hasF?fnInk(fn):null;if(!fI)hasF=false;
   var hT=null;[].forEach.call(h.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())hT=inkV(n)});if(!hT){var hr=h.getBoundingClientRect();hT=[hr.top,hr.bottom]}
