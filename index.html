@@ -1595,31 +1595,6 @@ input[data-kp].kpon{box-shadow:0 0 0 1px rgba(150,200,255,.6),0 0 14px rgba(150,
  document.addEventListener("visibilitychange",function(){if(!document.hidden)setTimeout(function(){mark();heal(1)},120)});
  addEventListener("pageshow",function(e){if(e.persisted)setTimeout(function(){mark();heal(1)},120)});
 })();
-/* ── 1.5 · IDEIGLENES MÉRŐ (az alsó sáv kivizsgálásához, utána törlendő): csak a főképernyőről indított appban.
-   Az intró után kiírja a képernyő és az app méreteit. Ha az app rövidebb a képernyőnél, 10 mp-re a sáv helyét sötétkékre
-   festi: ha a sáv kék lesz, az app része (eltüntethető), ha fekete marad, az iOS-é. Koppintásra eltűnik. ── */
-(function(){var sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(!sa)return;
- var t0=performance.now(),log=[];function rec(w){log.push(Math.round(performance.now()-t0)+"ms "+w+":"+innerHeight+(window.visualViewport?"/"+Math.round(visualViewport.height):""))}
- rec("indulás");addEventListener("resize",function(){rec("resize")});if(window.visualViewport)visualViewport.addEventListener("resize",function(){rec("vv")});
- document.addEventListener("visibilitychange",function(){if(!document.hidden)rec("előtér")});
- function probe(css){var d=document.createElement("div");d.style.cssText="position:fixed;left:0;top:0;width:1px;visibility:hidden;pointer-events:none;"+css;document.body.appendChild(d);var r=d.getBoundingClientRect(),c=getComputedStyle(d);d.remove();return {h:Math.round(r.height),pt:parseFloat(c.paddingTop)||0,pb:parseFloat(c.paddingBottom)||0}}
- function show(){var shortNow=screen.height-innerHeight>4;
-  var sv=probe("height:100svh").h,dv=probe("height:100dvh").h,lv=probe("height:100lvh").h,sf=probe("height:0;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)");
-  var p=document.createElement("div");p.id="merodiag";
-  p.style.cssText="position:fixed;left:10px;right:10px;top:calc(env(safe-area-inset-top) + 6px);z-index:2147483600;background:rgba(10,12,16,.92);color:#d6dce4;border-radius:12px;box-shadow:inset 0 0 0 1px "+(shortNow?"#ff7a7a":"#5fd3a2")+";padding:10px 12px;font:12px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;pointer-events:auto";
-  p.textContent=(shortNow?"SÁV VAN – mérő (ideiglenes)":"Nincs sáv – mérő (ideiglenes)")+
-   "\nablak: "+innerWidth+"×"+innerHeight+"   képernyő: "+screen.width+"×"+screen.height+
-   "\nvisualViewport: "+(window.visualViewport?Math.round(visualViewport.height):"–")+"   html: "+document.documentElement.clientHeight+
-   "\n100svh "+sv+" · 100dvh "+dv+" · 100lvh "+lv+
-   "\nsafe-area fent "+sf.pt+" · lent "+sf.pb+
-   "\n"+log.slice(-6).join("\n")+
-   (shortNow?"\nA sáv helye most 10 mp-ig sötétkék próbaszín.":"")+"\n(koppints rá, és eltűnik)";
-  document.body.appendChild(p);p.addEventListener("click",function(){p.remove()});
-  var html=document.documentElement,old=html.style.background;
-  if(shortNow){html.style.background="#0b3a8a";setTimeout(function(){html.style.background=old},10000)}
-  setTimeout(function(){if(p.parentNode)p.remove()},shortNow?15000:5000)}
- addEventListener("load",function(){setTimeout(show,3800)});
-})();
 /* ── 1.2 · magasság-animáció segédek (lenyílás / felgördülés kulcskockái) ── */
 function __kf(el,h,on,at,hold){/* magasság-animáció kulcskockái: 0 magasságnál a belső térköz is 0, így tényleg csak egy vékony él marad (nincs előre megjelenő „pirula”) */var cs=getComputedStyle(el),pt=cs.paddingTop,pb=cs.paddingBottom,Z={height:"0px",paddingTop:"0px",paddingBottom:"0px"},F={height:h+"px",paddingTop:pt,paddingBottom:pb};function o(a,b){var r={};for(var k in a)r[k]=a[k];for(var k in b)r[k]=b[k];return r}
  if(on)return [o(Z,{opacity:0}),o(Z,{opacity:0,offset:Math.max(0,at-.04)}),o(Z,{opacity:1,offset:at,easing:"cubic-bezier(.3,0,.2,1)"}),o(F,{opacity:1})];
