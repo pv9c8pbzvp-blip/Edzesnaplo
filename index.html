@@ -1833,6 +1833,9 @@ function fmt(d){var p=d.split("-");return p.length==3?p[0]+". "+p[1]+". "+p[2]+"
 /* --- indító nézet logika --- */
 var launcher=document.getElementById("view-launcher");try{if("scrollRestoration" in history)history.scrollRestoration="manual"}catch(e){}
 document.body.addEventListener("touchstart",function(){},{passive:true});
+/* DUPLA KOPPINTÁS ELLEN: a főoldalon egy koppintás után 0,9 mp-ig a többi gomb nem reagál (korábban egy gyors második koppintás egy második naplót is megnyitott) */
+launcher.addEventListener("click",function(e){var t=e.target&&e.target.closest&&e.target.closest(".day,#fntop,#todaydate,#footnote,#fejbtn");if(!t)return;var n=performance.now();
+  if(window.__lnBusy&&n<window.__lnBusy){e.preventDefault();e.stopImmediatePropagation();return}window.__lnBusy=n+900},true);
 document.querySelectorAll("#view-launcher .day").forEach(function(btn){
   btn.addEventListener("click",function(){
     var target=btn.dataset.target;
@@ -1904,7 +1907,7 @@ function renderCycleDay(){
   else el.textContent=v==="K"||v===null?"Rest":v;
   /* deload jelzés: ma deload van, vagy holnap kezdődik */
   var dlNow=dlState(t)==="now";
-  /* kontroll: az indulás napján, utána minden blokkban az 5. és a 10. ciklus 1. napján (45 naponta); előző nap figyelmeztet */
+  /* kontroll: az indulás napján, utána minden blokkban az 5. és a 10. ciklus 1. napján (45 naponta). Előző nap nem jelez (szándékosan). */
   var isK=function(d){return d===0||(d>=36&&(d-36)%45===0)};
   var now=[];
   if(dlNow)now.push("Deload");
@@ -3439,7 +3442,27 @@ addEventListener("resize",function(){layoutCycle()});
       else{if(ov)ov.remove();b.classList.remove("tshn")}})}
   markDay();setInterval(markDay,1000);
   /* időzítővel is fut: ha a telefon a képkocka-frissítést visszafogja, ez akkor is lép */
-  setInterval(sweep,40);(function raf(){sweep();requestAnimationFrame(raf)})();
+  /* CSAK AKKOR FUT, HA MOZOG VALAMI (korábban megállás nélkül, másodpercenként 60 + 25-ször futott, akkor is, ha semmi nem mozgott):
+     – amíg a Vészüzemmód nyitva van (ott folyamatosan lüktet és csillog),
+     – a főoldalon a mai edzés gombján átfutó fény 2,5 mp-e alatt (5 mp-enként); a kettő között áll, és alszik,
+     – ha az app a háttérben van, egyáltalán nem fut.
+     A látvány ugyanaz; a fény ugyanúgy átfut, amíg látod. */
+  (function(){var act=false,iv=0,to=0;
+   function vcOpen(){var vc=document.getElementById("view-cycle");return !!(vc&&vc.style.display==="block")}
+   function lOpen(){var L=document.getElementById("view-launcher");return !!(L&&L.style.display!=="none"&&document.querySelector("#view-launcher .day .fshine"))}
+   function need(){if(document.hidden)return false;if(vcOpen())return true;
+    if(lOpen()&&window.__introEnd!=null){var n=performance.now();if(n<window.__introEnd)return false;return (n-window.__introEnd)%5000<2600}return false}
+   function wait(){if(document.hidden)return -1;if(window.__introEnd==null)return 250;
+    if(lOpen()){var n=performance.now();if(n<window.__introEnd)return Math.max(30,window.__introEnd-n);return Math.max(30,5000-(n-window.__introEnd)%5000)}return 1000}
+   function rf(){if(!act)return;sweep();requestAnimationFrame(rf)}
+   function step(){sweep();if(!need())run()}
+   function run(){clearTimeout(to);
+    if(need()){if(!act){act=true;iv=setInterval(step,40);/* időzítővel is lép: ha a telefon a képkocka-frissítést visszafogja */requestAnimationFrame(rf)}}
+    else{if(act){act=false;clearInterval(iv)}sweep();var w=wait();if(w>=0)to=setTimeout(run,w)}}
+   window.__sweepKick=run;
+   document.addEventListener("visibilitychange",run);addEventListener("pageshow",run);
+   document.addEventListener("click",function(){setTimeout(run,0);setTimeout(run,400)},true);/* nézetváltás után azonnal ébred */
+   run()})();
   function polish(){var sv=document.querySelector("#cring svg");if(!sv)return;var nowC=null,nowK=null,nowA=Math.PI/2;
     sv.querySelectorAll("path").forEach(function(p){var st=p.getAttribute("style")||"";var m=st.match(/url\(#rg_(\w+)\)/);if(!m)return;
       var bb=p.getBBox(),far=Math.max(Math.abs(bb.x-150),Math.abs(bb.x+bb.width-150),Math.abs(bb.y-150),Math.abs(bb.y+bb.height-150));
@@ -4892,7 +4915,10 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    var sT=(typeof safeT==="function"?safeT():0),sB=(typeof safeB==="function"?safeB():0);SRC=SRC.split("env(safe-area-inset-top,0px)").join(sT+"px").replace("</head>","<style>body{padding-bottom:calc(14px + "+sB+"px)!important}</style></head>");
    try{var bg=getComputedStyle(document.body,"::before").backgroundImage;var mk=getComputedStyle(document.body,"::before");mk=mk.webkitMaskImage||mk.maskImage||"none";if(bg&&bg!=="none")SRC=SRC.replace("</head>","<style>body::before{background:"+bg+"!important;-webkit-mask-image:"+mk+";mask-image:"+mk+"}</style></head>")}catch(x){}
    window.__fejHidden=true;var P={day:new Date().toDateString(),ok:false};f.__pre=P;f.onload=function(){P.ok=true;f.onload=null};f.srcdoc=SRC}catch(x){}}
- setTimeout(function(){preload()},4500);
+ /* A FEJLŐDÉS OLDAL EGYELŐRE KI VAN KAPCSOLVA: nem töltődik be a háttérben, és az EDZÉSNAPLÓ címre koppintva sem nyílik meg.
+    (A rejtett előtöltés animációi a háttérben folyamatosan dolgoztatták a telefont.) Visszakapcsolás: FEJ_OFF=false. */
+ var FEJ_OFF=true;
+ if(!FEJ_OFF)setTimeout(function(){preload()},4500);
  function close(){
   if(!v.animate||v.style.display==="none"){v.style.display="none";document.documentElement.style.overflow="";return}
   /* lágy zárás: a nézet elhalványul, utána ugyanúgy jön elő a főoldal, mint a Vészüzemmódból vagy a PPL oldalakról kilépve */
@@ -4900,8 +4926,9 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
   var RD=0;try{RD=f.contentWindow.__fejOut?f.contentWindow.__fejOut():0}catch(x){}
   document.documentElement.style.overflow="";if(window.__launcherIn2)window.__launcherIn2(1,RD?RD+60:380);
   var a=v.__fa=v.animate([{opacity:1},{opacity:1,offset:RD?RD/(RD+420):0},{opacity:0}],{duration:RD+420,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
-  a.onfinish=function(){v.style.display="none";a.cancel();v.__fa=null;setTimeout(preload,400)}}
- document.getElementById("fejbtn").addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();open()},true);
+  a.onfinish=function(){v.style.display="none";a.cancel();v.__fa=null;if(!FEJ_OFF)setTimeout(preload,400)}}
+ document.getElementById("fejbtn").addEventListener("click",function(e){e.preventDefault();e.stopImmediatePropagation();if(FEJ_OFF)return;open()},true);
+ if(FEJ_OFF)document.getElementById("fejbtn").style.cursor="default";
  
  window.addEventListener("message",function(e){if(e.data==="fej-close")close()});
 })();
