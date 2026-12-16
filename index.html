@@ -1999,7 +1999,15 @@ positionTodayDate();
  positionTodayDate();var h=L.querySelector("h1"),txt=h.textContent.toUpperCase(),sp=document.createElement("div"),W=350;sp.id="splash";
  B.classList.add("splashing");/* az intró felirata a cím betűközével indul (0,44 em), így úszás közben a két réteg betűi fedik egymást – nincs kettős kép */
  var hls=(parseFloat(getComputedStyle(h).letterSpacing)||0)/(parseFloat(getComputedStyle(h).fontSize)||10);
- sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms'+(hls?';letter-spacing:'+hls+'em;padding-left:'+hls+'em':'')+'">'+txt+'</div>';B.appendChild(sp);void sp.offsetWidth;
+ sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms;letter-spacing:0;padding-left:0">'+txt.split("").map(function(c){return "<span>"+c+"</span>"}).join("")+'</div>';B.appendChild(sp);void sp.offsetWidth;
+ /* BETŰNKÉNTI IGAZÍTÁS: a nagy felirat minden betűje pontosan a cím megfelelő betűjének helyére kerül (a cím arányaiban, 26/10-szeresen).
+    Így leúszáskor a két réteg betűi végig fedik egymást, akkor is, ha a telefon betűje (iPhone: SF) kis méretben más szélességű formát használ. */
+ (function(){var sx=sp.querySelector(".sx"),S=sx.children,n=S.length,xs=[],w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT,null,false),t,rg=document.createRange();
+  while((t=w.nextNode()))for(var j=0;j<t.length;j++){if(!/\S/.test(t.data.charAt(j)))continue;rg.setStart(t,j);rg.setEnd(t,j+1);xs.push(rg.getBoundingClientRect().left)}
+  if(xs.length!==n||n<2){sx.style.letterSpacing=hls+"em";sx.style.paddingLeft=hls+"em";return}/* ha nem egyezik a betűk száma: a régi, egyenletes betűköz */
+  var kk=(parseFloat(getComputedStyle(h).fontSize)||10)/(parseFloat(getComputedStyle(sx).fontSize)||26);
+  for(var pass=0;pass<2;pass++)for(var i=0;i<n-1;i++){var cur=S[i+1].getBoundingClientRect().left-S[i].getBoundingClientRect().left,want=(xs[i+1]-xs[i])/kk;S[i].style.marginRight=((parseFloat(S[i].style.marginRight)||0)+want-cur)+"px"}
+ })();
  
  setTimeout(function(){sp.classList.add("gl1","lamp")},60);
  setTimeout(function(){var sx=sp.querySelector(".sx"),gl=sp.querySelector(".gl"),r0=document.createRange();r0.selectNodeContents(sx);var tr=r0.getBoundingClientRect(),
@@ -2033,15 +2041,15 @@ positionTodayDate();
        Úszás közben az egyik átúszik a másikba, a landoláskor már csak a cím mása látszik – ez képpontra azonos a címmel.
        Azért a cím saját méretében készül, mert az iPhone betűje (SF) kis méretben szélesebb formára vált: a felnagyított
        26 px-es mása keskenyebb lett volna, és a csere pillanatában a cím 4 pontot ugrott. */
-    var s2=sx.cloneNode(true);s2.removeAttribute("style");s2.className="sx";
-    s2.style.cssText="animation:none;transition:none;opacity:0;will-change:transform,opacity;font-size:"+hfs+"px;font-weight:"+hc.fontWeight+";letter-spacing:"+lsEm+"em;padding-left:"+lsEm+"em;text-shadow:"+(hc.textShadow||"none");s2.style.setProperty("color",hc.color,"important");
+    var s2=sx.cloneNode(false);s2.removeAttribute("style");s2.className="sx";s2.textContent=txt;s2.style.fontFamily=hc.fontFamily;
+    s2.style.cssText="animation:none;transition:none;opacity:0;will-change:transform,opacity;font-family:"+hc.fontFamily.replace(/"/g,"'")+";font-size:"+hfs+"px;font-weight:"+hc.fontWeight+";letter-spacing:"+lsEm+"em;padding-left:"+lsEm+"em;text-shadow:"+(hc.textShadow||"none");s2.style.setProperty("color",hc.color,"important");
     sx.parentNode.insertBefore(s2,sx.nextSibling);
     var crg=document.createRange();crg.selectNodeContents(s2);var ct=crg.getBoundingClientRect();
     var tx=hr.left-ct.left,ty2=(hr.top+hr.height/2)-(ct.top+ct.height/2);
     s2.style.transform="translate(0px,calc(-50% + 0px)) scale("+(1/k)+")";void s2.offsetWidth;/* indulás: a nagy felirat méretére nagyítva */
     /* az intró-felirat a cím közepére úszik (a saját, szorosabb betűközével), miközben elhalványul */
     var r1=document.createRange();r1.selectNodeContents(sx);var t1r=r1.getBoundingClientRect(),xb=sx.getBoundingClientRect(),o1x=xb.left+xb.width/2,o1y=xb.top+xb.height/2,
-     hcx2=hr.left+(hr.width-(parseFloat(hc.letterSpacing)||0))/2,c1x=t1r.left+(t1r.width-xls)/2,tx1=hcx2-o1x-k*(c1x-o1x),ty1=(hr.top+hr.height/2)-o1y-k*((t1r.top+t1r.height/2)-o1y);
+     f1=sx.firstElementChild?sx.firstElementChild.getBoundingClientRect().left:t1r.left,tx1=hr.left-o1x-k*(f1-o1x),ty1=(hr.top+hr.height/2)-o1y-k*((t1r.top+t1r.height/2)-o1y);
     sx.style.willChange="transform,opacity";void sx.offsetWidth;
     [[sx,tx1,ty1,k],[s2,tx,ty2,1]].forEach(function(q){q[0].style.transition="transform .85s "+M;q[0].style.transform="translate("+q[1]+"px,calc(-50% + "+q[2]+"px)) scale("+q[3]+")"});
     /* átúszás: a cím mása előbb jön elő, az intró-felirat utána tűnik el – így közben sem sötétedik el a felirat */
