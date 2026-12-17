@@ -971,7 +971,7 @@ html:not(.blt) #fntop .m2,html:not(.blt2) #view-launcher h1#fejbtn{--tc:226,193,
 #bsheet .tch button{border-radius:12px;border:1px solid rgba(214,220,228,.08);background:#111111;color:rgba(214,220,228,.53);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
 #bsheet .tch b{font-weight:500;font-size:8.5px;letter-spacing:.22em;text-transform:uppercase}
 #bsheet .tch em{font-style:normal;font-size:14px;font-weight:300;color:rgba(214,220,228,.3)}
-#bsheet .tch em.pv,#bsheet.kc4 .tch em.pv,#bsheet .tch em.pend,#bsheet.kc4 .tch em.pend{opacity:.55!important}
+#bsheet .tch em.pv,#bsheet.kc4 .tch em.pv{opacity:.55!important}
 /* mint a hét napja a dátum alatt */
 #bsheet .tch .ok em{color:#d6dce4}
 #bsheet .tch .on{border-color:rgba(226,193,111,.6);background:#1b1b1b}
@@ -3178,7 +3178,7 @@ window.__poV=1;
           function un(k){return UN[k]||"cm"}
           subTxt=function(k){var v=vOf(k),pv=pm[k],u=" "+un(k);if(pv==null)return "&nbsp;";/* első alkalommal nincs felirat *//* a szám alatt csak a változás látszik, kicsiben, a saját színében (zöld = jó irány, arany = másik irány) */var df=v==null?null:Math.round((v-pv)*10)/10,dn=k==="w"||k==="de"/* testsúlynál és derékon a csökkenés a jó irány */,good=df!=null&&(dn?df<0:df>0),bad=df!=null&&(dn?df>0:df<0);return v==null?"&nbsp;":'<span class="dtx '+(good?"good":bad?"bad":"")+'">'+(df>0?"+":df<0?"−":"±")+f1(Math.abs(df))+u+'</span>'};
           /* a csempében: amíg nem mentetted, halványan az előző érték marad (beállítás közben sem változik); mentés után az új */
-          function chv(k){var v=k==="w"?BWt[d]:cm[k],tv=TOUCH[k]?vOf(k):null;/* húzás közben a csempe követi az értéket, de halványan, amíg nincs mentve */if(tv!=null&&tv!==v)return '<em class="pend">'+f1(tv)+(k==="w"?" kg":"")+'</em>';if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
+          function chv(k){var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
           var TOUCH={};
           function chips(){if(WO)return '<div class="tch two"><div class="kwh">Testsúly</div></div>';/* csak testsúly: nincs csempe, csak a felirat */return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(v!=null?"ok ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
           /* saját húzás (nem a böngésző görgetése): minden érintést elkap, 1 mm / 0,1 kg pontos, lendülettel fut ki és a legközelebbi osztásra áll */
@@ -3201,7 +3201,7 @@ window.__poV=1;
             function val(){return Math.round((r[0]+Math.round(pos/TW)*s)*10)/10}
             function setV(v,show){pos=clampP((v-r[0])/s*TW);place();if(show){inp.value=f1(val());VAL[cur]=inp.value;upd()}}
             place();
-            function upd(){TOUCH[cur]=1;fit();sh.querySelector("#eds").innerHTML=subTxt(cur);var b=sh.querySelector('.tch [data-k="'+cur+'"]');if(b){b.classList.toggle("ok",vOf(cur)!=null);var em=b.querySelector("em");if(em){var t=document.createElement("div");t.innerHTML=chv(cur);var ne=t.firstChild;if(em.className!==ne.className)em.className=ne.className;if(em.textContent!==ne.textContent)em.textContent=ne.textContent}}}
+            function upd(){TOUCH[cur]=1;fit();sh.querySelector("#eds").innerHTML=subTxt(cur);var b=sh.querySelector('.tch [data-k="'+cur+'"]');if(b)b.classList.toggle("ok",vOf(cur)!=null);}
             var drag=null;
             function down(x){cancelAnimationFrame(raf);drag={x:x,p:pos,t:performance.now(),v:0,lx:x}}
             function move(x){if(!drag)return;var now=performance.now(),dt=Math.max(1,now-drag.t);drag.v=.8*((drag.lx-x)/dt)+.2*drag.v;drag.t=now;drag.lx=x;var last=val();pos=clampP(drag.p-(x-drag.x));place();var v=val();if(v!==last||inp.value===""){inp.value=f1(v);VAL[cur]=inp.value;upd()}}
