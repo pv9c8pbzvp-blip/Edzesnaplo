@@ -4952,13 +4952,17 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    setTimeout(reveal,40);clearInterval(chk);chk=setInterval(function(){if(cur&&!document.contains(cur))close()},350)}
  function close(){clearTimeout(hideT);clearInterval(chk);var c=cur;cur=null;if(c){c.classList.remove("kpon");if(document.contains(c)){finish(c);try{c.blur()}catch(x){}}}
    kp.classList.remove("on");document.documentElement.classList.remove("kpopen");document.body.style.paddingBottom=""}
+ var AJ=0;/* ismétlés → RIR időzítő */
  function type(k){if(!cur)return;var v=cur.value,dec=cur.getAttribute("data-kp")==="dec";
    if(k==="del")cur.value=v.slice(0,-1);
    else if(k===","){if(!dec||!/\d/.test(v)||/[.,]/.test(v))return;/* vessző csak szám után, és csak egyszer */cur.value=v+","}
    else{var p=v.split(/[.,]/);if(p.length>1){if(p[1].length>=1||k!=="5")return/* egy tizedes, és az is csak ,5 (fél kilós lépés) */}else if(p[0].length>=3)return;var nv=(v==="0"?"":v)+k,f=cur.getAttribute("data-f");if(f==="i"&&+nv>10)return/* RIR: 0–10 */;if(f==="r"&&nv==="0")return/* ismétlés: legalább 1 */;cur.value=nv}
    fire(cur);cur.classList.remove("invalid");cms();
-   /* ismétlés beírása után egyből a RIR-re ugrik (1-esnél vár: lehet 10–19) */
-   if(k!=="del"&&k!==","&&cur.getAttribute("data-f")==="r"&&(cur.value.length>=2||+cur.value>=2)){var c0=cur;setTimeout(function(){if(cur===c0)next()},140)}}
+   /* ismétlés után magától a RIR-re ugrik, ha nem írsz újabb számjegyet. Az ismétlés legfeljebb a gyakorlat felső határa (pl. 15, vádlinál 20):
+      ha az első számjegyből még lehet kétjegyű szám (1, vádlinál 1 és 2), 2 mp-et vár; minden más esetben 0,8 mp-et */
+   clearTimeout(AJ);if(k!=="del"&&k!==","&&cur.getAttribute("data-f")==="r"&&cur.value){var c0=cur,v0=cur.value,top=repTop(c0);
+     AJ=setTimeout(function(){if(cur===c0&&c0.value===v0)next()},v0.length<2&&+v0*10<=top?2000:800)}}
+ function repTop(el){/* a gyakorlat ismétlés-tartományának felső száma a kártyáról (pl. „3 × 8–15” → 15) */try{var t=el.closest(".ex").querySelector(".t").textContent,m=t.match(/(\d+)\s*$/);return m?+m[1]:19}catch(x){return 19}}
  function cms(){/* a vessző gomb halvány, amíg nem írható (nincs előtte szám, vagy már van vessző) */var v=cur?cur.value:"";kp.classList.toggle("nc",!cur||cur.getAttribute("data-kp")!=="dec"||!/\d/.test(v)||/[.,]/.test(v))/* ismétlésnél, RIR-nél mindig halvány */;kp.classList.toggle("h5",/[.,]$/.test(v))/* vessző után csak az 5 világít */}
  function goTile(b){finish(cur);b.click();setTimeout(function(){var n=document.querySelector("#bsheet input[data-kp]");if(n)n.focus();else close()},70)}
  function prev(){if(!cur)return;if(inSheet(cur)){var b=prevTile();if(b)goTile(b);return}var f=fields(),i=f.indexOf(cur);if(i>0){finish(cur);f[i-1].focus({preventScroll:true})}}
