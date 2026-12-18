@@ -238,8 +238,15 @@ S.hist=async function(P){var old=[];for(var k=10;k>=3;k--)old.push(mkRec(P,dayIS
   var items=P.qa(".histitem");chk(items.length===5,"a naplóban csak az utolsó 5 látszik ("+items.length+")");
   chk(items[0]&&items[0].dataset.date===dayISO(0),"a legújabb van legfelül");
   chk(h.every(function(x,i){return !i||h[i-1].date<x.date}),"a tárolóban dátum szerint sorban vannak, nincs duplikátum");
-  fillAll(P,{w:"65"});clickSave(P);await sl(120);var h2=P.hist();chk(h2.length===9,"ugyanarra a napra mentve felülír, nem duplikál ("+h2.length+")");
+  fillAll(P,{w:"65"});clickSave(P);await sl(120);
+  /* ugyanarra a napra: előbb rákérdez */
+  var oy=P.q('[data-role="ovyes"]'),on=P.q('[data-role="ovno"]');chk(!!oy&&!!on,"ugyanarra a napra mentéskor rákérdez: „Felülírod?”");
+  chk(P.hist()[P.hist().length-1].w[0]!=="65","a kérdés alatt még semmi nem íródott felül");
+  if(on){on.click();await sl(120)}chk(P.hist()[P.hist().length-1].w[0]!=="65"&&!P.q('[data-role="ovyes"]'),"„Mégse” után a régi edzés marad, a kérdés eltűnik");
+  clickSave(P);await sl(120);oy=P.q('[data-role="ovyes"]');if(oy){oy.click();await sl(150)}
+  var h2=P.hist();chk(h2.length===9,"„Felülírom” után felülír, nem duplikál ("+h2.length+")");
   chk(h2[h2.length-1].w[0]==="65","a felülírás az új értékeket tartja meg");
+  var ht=(P.q("section.ex .hint")||{}).innerText||"";chk(/65/.test(ht),"mentés után a tipp azonnal az új edzésből számol („"+ht.replace(/\s+/g," ").slice(0,40)+"”)");
   setv(P.role("date"),dayISO(-1));clickSave(P);await sl(120);var h3=P.hist();chk(h3.length===10,"a tegnapi edzés új bejegyzés lett ("+h3.length+")");
   chk(h3.every(function(x,i){return !i||h3[i-1].date<x.date}),"tegnapi mentés után is rendben a sorrend");
   P.reset([],{})};
@@ -2479,6 +2486,14 @@ function initTracker(root,cfg){
     });
     $("list").innerHTML=h;mark();
   }
+  /* mentés után a tippek és a bemelegítés azonnal az új edzésből számolnak (a beírt számok a helyükön maradnak) */
+  function refreshTips(){
+    [].forEach.call($("list").querySelectorAll(":scope > section.ex"),function(sec,i){
+      var lw=last?(last.w||{})[i]:"",dw=DL?dl75(lw):"",hi=DL?(dw?dlHint(lw,dw):""):hint(i),wu=warmupText(i);
+      var t=sec.querySelector(":scope > .t"),hd=sec.querySelector(":scope > .hint"),wd=sec.querySelector(":scope > .warm");
+      if(hi){if(!hd){hd=document.createElement("div");hd.className="hint";t.after(hd)}if(hd.innerHTML!==hi)hd.innerHTML=hi}else if(hd)hd.remove();
+      if(wu){if(!wd){wd=document.createElement("div");wd.className="warm";(hd||t).after(wd)}if(wd.innerHTML!==wu)wd.innerHTML=wu}else if(wd)wd.remove();
+    })}
   function collect(){
     var o={date:$("date").value,dur:$("dur").value,st:$("st").value,en:$("en").value,s:{},w:{}};
     root.querySelectorAll(".wr input").forEach(function(n){if(n.value.trim())o.w[n.dataset.ex]=n.value.trim().replace(",",".")});
@@ -2640,6 +2655,15 @@ function initTracker(root,cfg){
       /* minden üres mező (kocka) egyenként piros marad, amíg bele nem lépsz */
       if(!root.__exm){root.__exm=1;var clr=function(e){var c=e.target.closest&&e.target.closest(".invalid");if(c)c.classList.remove("invalid")};root.addEventListener("focusin",clr);root.addEventListener("pointerdown",clr)}showMsg("Hiányzik: "+v.miss.join(", "),"bad",false);if(document.documentElement.classList.contains("pg2")){/* kis piros felirat vonalakkal, alatta a hiányzók platinában, piros pöttyökkel elválasztva */var esc=function(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c]})};$("msg").innerHTML='<span class="mh">Hiányzik</span><span class="ml">'+v.miss.map(function(x){return "<span>"+esc(x)+"</span>"}).join("")+"</span>"}return}
     var o=collect();if(isDeload(o.date,cfg.type))o.dl=1;
+    /* ugyanarra a napra már van mentett edzés: előbb rákérdez, csak „Felülírom” után ment */
+    if(!root.__ovOK&&hist.some(function(h){return h.date===o.date})){
+      var mEl=$("msg");clearTimeout(msgTimer);mEl.style.opacity="";mEl.style.minHeight="";
+      mEl.className="msg bad";
+      mEl.innerHTML='Erre a napra ('+fmt(o.date)+') már van mentett edzés. Felülírod?<div class="confirmrow"><button type="button" class="p" data-role="ovyes">Felülírom</button><button type="button" data-role="ovno">Mégse</button></div>';
+      mEl.querySelector('[data-role="ovyes"]').onclick=function(){mEl.className="msg";mEl.textContent="";root.__ovOK=1;try{$("save").onclick()}finally{root.__ovOK=0}};
+      mEl.querySelector('[data-role="ovno"]').onclick=function(){if(autoEnd){$("en").value=enB;$("dur").value=duB;updateDurSum();draft=collect();sv(DK,draft)}mEl.className="msg";mEl.textContent=""};
+      try{var r=mEl.getBoundingClientRect();if(r.top<80||r.bottom>innerHeight-30)mEl.scrollIntoView({behavior:"smooth",block:"center"})}catch(x){}
+      return}
     var prevHist=hist.slice();
     hist=hist.filter(function(h){return h.date!==o.date});hist.push(o);hist.sort(function(a,b){return a.date<b.date?-1:1});
     /* minden edzés megmarad (a Fejlődés ebből számol); a naplóban csak az utolsó 5 látszik */
@@ -2648,7 +2672,7 @@ function initTracker(root,cfg){
     last=lastReal();
     /* a lista magassága nem eshet vissza újrarajzolás közben (különben az oldal alján felugrik a képernyő) */
     var hEl=$("hist");hEl.style.minHeight=hEl.offsetHeight+"px";clearTimeout(hEl._mh);hEl._mh=setTimeout(function(){hEl.style.minHeight=""},1600);
-    stale=true;renderHist();
+    stale=true;renderHist();refreshTips();
     /* csak teljesen új nap csúszik be; ha ugyanazt a napot mented újra, a lista a helyén marad */
     var existed=prevHist.some(function(h){return h.date===o.date});
     var ni=$("hist").querySelector('.histitem[data-date="'+o.date+'"]');if(ni&&!existed)slideInHist(ni);
@@ -2716,8 +2740,9 @@ function initTracker(root,cfg){
     else if($("st").value&&!gN(OK)&&!hasSets()){clearTimes()}}
   function stamp(){if(!$("st").value){fillTimeIfEmpty();sN(OK,Date.now())}}
   root.querySelector("[data-back]").addEventListener("click",onLeave,true);
+  /* a telefon lezárása / app-váltás nem számít kilépésnek (csak a címre koppintás); visszatéréskor csak az üres Kezdés íródik be */
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
-    if(document.hidden)onLeave();else{onReturn();stamp()}});
+    if(!document.hidden){onReturn();stamp()}});
   root.enterView=function(){onReturn();
     dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
