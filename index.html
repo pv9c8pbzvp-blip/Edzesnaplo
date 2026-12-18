@@ -8,10 +8,10 @@
 <script>
 /* ════════════════════════════════════════════════════════════════════════════
    TESZT MÓD (rejtett) – a főoldalon az EDZÉSNAPLÓ cím 1 mp-es nyomva tartására nyílik.
-   Csak a 3 napló oldalt (PUSH / PULL / LEGS) teszteli, azzal a céllal, hogy hibát találjon.
-   Tesztek: elrendezés, kitöltés+mentés, üres mentés, hiányzó mezők (mindegyik egyenként), hibás értékek,
-   számbillentyűzet, dátum (csak ma/tegnap), idő, Törlés+visszavonás, piszkozat, korábbi edzések,
-   tippek+bemelegítés, deload hét, sérült adat, oldalak egymástól függetlensége, Nyit–zár 30×, Majom 60 mp.
+   5 külön teszt, mindegyik külön indítható: 1 Intró · 2 Főoldal · 3 Kontroll · 4 Naptár · 5 Napló.
+   Mindegyik előtted fut le az igazi appban, kiírja mit csinál és mennyi van hátra; mindegyiknek saját kérdései vannak
+   (gombbal válaszolhatsz, a „Másolás” az eredményt és a válaszokat a vágólapra teszi).
+   Az Intró-teszt újraindítja az appot (újratöltés), a lépések közti állapot a sessionStorage-ban van.
    BIZTONSÁG: teszt módban az app semmit nem ír a valódi adatokba – minden csak a memóriába megy; kilépéskor
    (✕) az app újratölt, és a valódi adatok érintetlenek. Az óra eltolható (a „mai nap” a teszt idejére).
    ════════════════════════════════════════════════════════════════════════════ */
@@ -19,16 +19,43 @@
 var W=window,SP=Storage.prototype,oG=SP.getItem,oS=SP.setItem,oR=SP.removeItem,oC=SP.clear,KEY="edz.teszt",SS=null;
 try{SS=W.sessionStorage}catch(e){}
 var RST=W.setTimeout.bind(W),RD=W.Date;
+/* ── 5 részes teszt: újraindítás közti állapot (sessionStorage), intró-mérés, lassítás, terhelés ── */
+var RSI=W.setInterval.bind(W),RCI=W.clearInterval.bind(W),RRAF=W.requestAnimationFrame.bind(W),RPN=performance.now.bind(performance);
+var RK="edz.teszt.run",QK="edz.teszt.qa",RS=sget(RK),REC=null,WR=0;
+function rsave(){sput(RK,RS)}
+function hitTop(x,y){var a=document.elementsFromPoint(x,y);for(var i=0;i<a.length;i++)if(!a[i].closest("#tstH"))return a[i];return null}
+function realTap(x,y){var t=hitTop(x,y);if(!t)return null;var o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:7,pointerType:"touch",isPrimary:true};
+  try{t.dispatchEvent(new PointerEvent("pointerdown",o));t.dispatchEvent(new PointerEvent("pointerup",o))}catch(e){}t.dispatchEvent(new MouseEvent("click",o));return t}
+function desc(e){if(!e)return "semmi";return e.id?"#"+e.id:(e.tagName.toLowerCase()+(e.className&&typeof e.className==="string"?"."+e.className.split(" ")[0]:""))}
+function slowMo(S){var p0=RPN();
+  W.setTimeout=function(f,d){var a=[].slice.call(arguments,2);return RST.apply(null,[f,(+d||0)*S].concat(a))};
+  W.setInterval=function(f,d){var a=[].slice.call(arguments,2);return RSI.apply(null,[f,(+d||0)*S].concat(a))};
+  performance.now=function(){return p0+(RPN()-p0)/S};
+  W.requestAnimationFrame=function(cb){return RRAF(function(ts){cb(p0+(ts-p0)/S)})};
+  var oa=Element.prototype.animate;Element.prototype.animate=function(){var a=oa.apply(this,arguments);try{a.playbackRate=1/S}catch(e){}return a};
+  var seen=new WeakSet();(function lp(){try{document.getAnimations().forEach(function(a){if(seen.has(a))return;seen.add(a);if(a.playbackRate===1)a.playbackRate=1/S})}catch(e){}RRAF(lp)})()}
+function pre(o){REC={t0:RPN(),sp:null,end:null,fr:[],last:null,s2:null,h1:null,vis:[],taps:[],o:o};
+  if(o.slow)slowMo(o.slow);
+  if(o.busy){var be=RPN()+5000,bi=RSI(function(){var e=RPN()+10;while(RPN()<e){}if(RPN()>be)RCI(bi)},16)}
+  if(o.kill)RST(function(){RS.res.push({ok:true,i:1,t:((PARTS[RS.part]||{steps:[]}).steps[RS.si]||{t:"Gyors újraindítás"}).t+": megszakítva "+o.kill+" ms-nál"});RS.si++;RS.preFor=null;RS.pre=null;RS.ss=null;rsave();location.reload()},o.kill);
+  document.addEventListener("visibilitychange",function(){REC.vis.push([Math.round(RPN()-REC.t0),document.hidden?"rejtve":"látszik",REC.end==null])});
+  if(o.taps)o.taps.forEach(function(t){RST(function(){[[innerWidth/2,innerHeight*.38],[innerWidth/2,innerHeight*.22],[innerWidth/2,innerHeight*.72],[innerWidth/2,70]].forEach(function(p){var h=realTap(p[0],p[1]);REC.taps.push(t+" ms: "+desc(h))})},t)});
+  (function lp(){var n=RPN(),b=document.body;if(b){if(REC.sp==null&&b.classList.contains("splashing"))REC.sp=n;
+     if(REC.sp!=null&&REC.end==null){var sp=document.getElementById("splash");
+       if(sp){var s2=sp.querySelector(".sx:not(.c3)");if(s2){var rg=document.createRange();rg.selectNodeContents(s2);var r=rg.getBoundingClientRect();REC.s2=[r.left,r.top,r.width,r.height]}}
+       else{REC.end=n;var h=document.getElementById("fejbtn");if(h){var rg2=document.createRange();rg2.selectNodeContents(h);var r2=rg2.getBoundingClientRect();REC.h1=[r2.left,r2.top,r2.width,r2.height]}}}}
+    if(REC.last!=null&&REC.sp!=null)REC.fr.push(n-REC.last);REC.last=n;
+    if(REC.end==null||n-REC.end<1500)RRAF(lp)})()}
 function sget(k){try{return JSON.parse(oG.call(SS,k)||"null")}catch(e){return null}}
 function sput(k,o){try{if(o)oS.call(SS,k,JSON.stringify(o));else oR.call(SS,k)}catch(e){}}
-var T=sget(KEY)||{};T={on:!!T.on,pos:T.pos||"b",mn:!!T.mn};
+var T=sget(KEY)||{};T={on:!!T.on,mn:T.mn!==false,x:T.x,y:T.y,sel:T.sel||"intro"};
 function save(){sput(KEY,T.on?T:null)}
 var ERR=[];function addErr(m){ERR.push(String(m).slice(0,200));if(ERR.length>80)ERR.shift()}
 /* ── tároló: teszt módban csak memória ── */
 var MEM=null;function isLS(o){try{return o===W.localStorage}catch(e){return false}}
 function hookStore(){if(SP.__tst)return;SP.__tst=1;
   SP.getItem=function(k){if(MEM&&isLS(this)){k=String(k);return Object.prototype.hasOwnProperty.call(MEM,k)?MEM[k]:null}return oG.call(this,k)};
-  SP.setItem=function(k,v){if(MEM&&isLS(this)){MEM[String(k)]=String(v);return}return oS.call(this,k,v)};
+  SP.setItem=function(k,v){if(MEM&&isLS(this)){MEM[String(k)]=String(v);WR++;return}return oS.call(this,k,v)};
   SP.removeItem=function(k){if(MEM&&isLS(this)){MEM[String(k)]=null;return}return oR.call(this,k)};
   SP.clear=function(){if(MEM&&isLS(this)){MEM={};return}return oC.call(this)}}
 /* ── óra: csak eltolás (a „ma” módosítható) ── */
@@ -38,7 +65,8 @@ FD.prototype=RD.prototype;FD.now=function(){return RD.now()+OFF};FD.UTC=RD.UTC;F
 if(T.on){W.addEventListener("error",function(e){addErr((e.message||"Hiba")+(e.lineno?" (sor "+e.lineno+")":""))});
   W.addEventListener("unhandledrejection",function(e){addErr("Promise: "+(e.reason&&e.reason.message||e.reason))});
   var ce=console.error;console.error=function(){addErr([].slice.call(arguments).join(" "));return ce.apply(console,arguments)};
-  hookStore();MEM={};W.Date=FD}
+  hookStore();MEM=RS&&RS.mem?Object.assign({},RS.mem):{};OFF=RS&&RS.off||0;W.Date=FD;
+  if(RS&&!RS.done&&!RS.stop&&RS.preFor===RS.si&&RS.pre)pre(RS.pre)}
 function start(){T.on=true;save();location.reload()}
 function quit(){T.on=false;save();try{location.reload()}catch(e){}}
 document.addEventListener("DOMContentLoaded",function(){var h=document.getElementById("fejbtn");if(h){var tm=0,x0=0,y0=0,cl=function(){RCT(tm);tm=0};
@@ -47,7 +75,7 @@ document.addEventListener("DOMContentLoaded",function(){var h=document.getElemen
     h.addEventListener("pointermove",function(e){if(tm&&Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>12)cl()});
     ["pointerup","pointercancel","pointerleave"].forEach(function(ev){h.addEventListener(ev,cl)});
     h.addEventListener("contextmenu",function(e){e.preventDefault()})}
-  if(T.on)buildHud()});
+  if(T.on){buildHud();if(RS&&!RS.done&&!RS.stop)RST(go,300)}});
 function RCT(t){W.clearTimeout(t)}
 
 /* ── segédek ── */
@@ -329,40 +357,394 @@ S.monkey=async function(P,secs){var t00=Date.now(),end=t00+(secs||60)*1000,steps
   chk(!fails.length,"majom-teszt: "+steps+" véletlen lépés"+(fails.length?" → "+fails.slice(0,4).join("; "):" – nincs hiba"));P.reset([],{})};
 
 var SUITES=[["layout","Elrendezés"],["fill","Kitöltés + mentés"],["empty","Üres mentés"],["partial","Hiányzó mezők"],["values","Hibás értékek"],["kpad","Billentyűzet"],["date","Dátum"],["time","Idő"],["clear","Törlés + vissza"],["draft","Piszkozat"],["hist","Korábbi edzések"],["hints","Tippek"],["deload","Deload"],["baddata","Sérült adat"],["cross","Függetlenség"]];
-/* ── futtató ── */
-var RUN=null,OUTH="";
-async function runAll(names,pages,arg){if(RUN)return;RUN={stop:0};R=[];var e0=ERR.length,t0=Date.now();hud();
-  try{for(var pi=0;pi<pages.length;pi++){var pn=pages[pi];await openPage(pn);
-      for(var si=0;si<names.length;si++){if(RUN.stop)break;var nm=names[si],lab=(SUITES.filter(function(x){return x[0]===nm})[0]||[nm,nm])[1];CUR=pn.toUpperCase()+" · "+lab;RUN.p=CUR;hud();
-        var P=ctx(pn),r0=R.length,en=ERR.length;try{await S[nm](P,arg)}catch(e){chk(false,"a teszt elakadt: "+(e&&e.message||e))}
-        if(ERR.length>en&&!R.slice(r0).some(function(x){return /JS-hiba/.test(x.t)}))chk(false,"JS-hiba közben: "+ERR.slice(en).slice(0,2).join(" | "));
-        else if(!R.slice(r0).some(function(x){return !x.ok}))R.push({ok:true,t:CUR+": rendben",h:1})}
-      if(RUN.stop)break}}catch(e){chk(false,"A futtatás megállt: "+(e&&e.message||e))}
-  var ko=padOn();if(ko)document.querySelector('#kpad [data-a="done"]').click();OFF=0;var f=R.filter(function(x){return !x.ok}).length,n=R.filter(function(x){return !x.i&&!x.h}).length;
-  OUTH={f:f,n:n,s:Math.round((Date.now()-t0)/1000),l:R.slice()};RUN=null;hud()}
-/* ── panel ── */
-var H=null,RL=null,LB=null;
+var RUN=null;
+/* ═════ 5 RÉSZES TESZT – közös segédek ═════ */
+function q$(s){return document.querySelector(s)}function qa$(s){return [].slice.call(document.querySelectorAll(s))}
+function rect(e){if(!e)return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(function(v){return Math.round(v*100)/100})}
+function posMain(){var d=qa$("#view-launcher .day");return {"dátum":rect(q$("#todaydate")),"Push csempe":rect(d[0]),"Pull csempe":rect(d[1]),"Legs csempe":rect(d[2]),"cím":rect(q$("#fejbtn"))}}
+function pdiff(a,b,tol){tol=tol==null?.6:tol;var o=[];if(!a||!b)return ["nincs összehasonlítás"];for(var k in a){if(!a[k]||!b[k])continue;var d=0;for(var i=0;i<4;i++)d=Math.max(d,Math.abs(a[k][i]-b[k][i]));if(d>tol)o.push(k+" "+d.toFixed(1)+" px")}return o}
+function runningA(){try{return document.getAnimations().filter(function(a){if(a.playState!=="running")return false;var t=a.effect&&a.effect.getComputedTiming();if(!t||!isFinite(t.endTime))return false;var g=a.effect.target;return !(g&&g.closest&&g.closest("#tstH"))})}catch(e){return []}}
+function junk(){return qa$("#splash,.tfx,.dsheen,.kl2").length}
+function nEl(){return document.getElementsByTagName("*").length-(H?H.getElementsByTagName("*").length+1:0)}
+function info(m){R.push({ok:true,i:1,t:CUR+": "+m})}
+function NOW(s){NOWT=s;hudLite()}
+async function waitIntro(ms){for(var i=0;i<(ms||9000)/100;i++){if(REC&&REC.end!=null)return true;await sl(100)}return false}
+async function settle(ms){var t=0;while(t<(ms||8000)){if(!runningA().length)return t;await sl(200);t+=200}return -1}
+function mainTxt(){return (q$("#view-launcher")||{}).innerText||""}
+function isK(q){return q===0||(q>=36&&(q-36)%45===0)}
+function setToday(t,h,mi,s){var p=W.isoAt(t).split("-");OFF=new RD(+p[0],+p[1]-1,+p[2],h==null?10:h,mi||0,s||0).getTime()-RD.now()}
+function offFor(t,h,mi,s){var o=OFF;setToday(t,h,mi,s);var r=OFF;OFF=o;return r}
+function FX(t,o){o=o||{};var w={},m={},M6={bk:35.5,jk:36,me:101,de:84.5,co:58,va:38},r={};
+  for(var q=0;q<=t;q+=9)if((o.noW||[]).indexOf(q)<0)w[W.isoAt(q)]=Math.round((82.4-q*.02)*10)/10;
+  for(var q2=0;q2<=t;q2=q2?q2+45:36)if((o.noM||[]).indexOf(q2)<0)m[W.isoAt(q2)]=Object.assign({},M6);
+  r["body.w"]=JSON.stringify(w);r["body.m"]=JSON.stringify(m);if(o.miss)r["cycle.miss"]=JSON.stringify(o.miss.map(function(q){return W.isoAt(q)}));if(o.fwd)r["cycle.fwd"]=JSON.stringify(o.fwd.map(function(q){return W.isoAt(q)}));
+  if(o.hist!==false)r["pushlog.hist"]=JSON.stringify([{date:W.isoAt(Math.max(0,t-3)),dur:"62",st:"17:05",en:"18:07",w:{0:"80"},s:{"0-0":{w:"80",r:"8",i:"2"},"0-1":{w:"80",r:"9",i:"2"},"0-2":{w:"80",r:"10",i:"2"}}}]);
+  return r}
+function memSet(o){for(var k in MEM)delete MEM[k];for(var k2 in o)MEM[k2]=o[k2]}
+function redraw(){try{W.positionTodayDate()}catch(e){addErr("positionTodayDate: "+(e.message||e))}}
+function fitsScreen(){var o=[];qa$("#view-launcher *").forEach(function(e){if(!e.getClientRects().length)return;var r=e.getBoundingClientRect();if(r.width&&(r.left<-1||r.right>innerWidth+1))o.push(desc(e))});if(document.scrollingElement.scrollWidth>innerWidth+1)o.push("vízszintes görgetés");return o}
+async function closeAll(){if(q$("#kal.on")&&W.__kalClose){W.__kalClose();await sl(2700)}if(q$("#bsheet.on")){var d=q$("#bsheet .dim");if(d)d.click();await sl(1900)}
+  var pgs=qa$("main.daylog").filter(function(p){return getComputedStyle(p).display!=="none"});for(var i=0;i<pgs.length;i++){var b=pgs[i].querySelector("[data-back]");if(b)b.click();await sl(2500)}}
+function openWhat(){var o=[];if(q$("#kal.on"))o.push("naptár");if(q$("#bsheet.on"))o.push("Kontroll");qa$("main.daylog").forEach(function(p){if(getComputedStyle(p).display!=="none")o.push(p.id.replace("view-",""))});return o}
+
+/* ═════ futtató ═════ */
+var PARTS={},PORD=[],NOWT="",QA=sget(QK)||{},TICK=0;
+function qsave(){sput(QK,QA)}
+function startPart(id){if(RUN||(RS&&!RS.done&&!RS.stop))return;RS={part:id,si:0,res:[],t0:Date.now(),done:0,st:[],base:null};T.sel=id;save();rsave();go()}
+async function go(){var P=PARTS[RS.part];if(!P)return;RUN={stop:0};hud();
+  while(RS.si<P.steps.length){var st=P.steps[RS.si];if(RUN.stop||RS.stop)break;
+    if(st.reload&&RS.preFor!==RS.si){RS.pre=st.pre||{};RS.mem=st.mem?st.mem():{};RS.off=st.off?st.off():0;RS.preFor=RS.si;RS.ss=Date.now();rsave();NOW("újraindítás…");RST(function(){location.reload()},250);return}
+    CUR=st.t;R=[];RS.ss=RS.ss||Date.now();NOW(st.t);var e0=st.reload?0:ERR.length;
+    try{await st.go()}catch(e){chk(false,"a teszt elakadt: "+(e&&e.message||e))}
+    if(ERR.length>e0)chk(false,"JS-hiba: "+ERR.slice(e0).slice(0,2).join(" | "));
+    RS.res=RS.res.concat(R.map(function(x){return {ok:x.ok,i:x.i,t:x.t}}));RS.st.push(Math.round((Date.now()-RS.ss)/1000));
+    RS.si++;RS.preFor=null;RS.pre=null;RS.ss=null;rsave();hud()}
+  RS.done=1;RS.pre=null;RS.dur=Math.round((Date.now()-RS.t0)/1000);OFF=0;rsave();RUN=null;NOW("");hud()}
+function remain(){if(!RS||RS.done)return 0;var P=PARTS[RS.part],s=0;for(var i=RS.si;i<P.steps.length;i++)s+=P.steps[i].est||5;if(RS.ss)s-=Math.min((P.steps[RS.si]||{}).est||5,(Date.now()-RS.ss)/1000);return Math.max(0,Math.round(s))}
+function estAll(id){return PARTS[id].steps.reduce(function(a,s){return a+(s.est||5)},0)}
+function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function copyOut(){var id=(RS&&RS.part)||T.sel,P=PARTS[id];if(!P)return;var L=["TESZT – "+P.n+" – "+new RD().toLocaleString("hu-HU")];
+  if(RS&&RS.part===id){var f=RS.res.filter(function(x){return !x.ok}).length,n=RS.res.filter(function(x){return !x.i}).length;L.push(n+" próba, "+(f?f+" BUKOTT":"mind sikerült")+(RS.dur?" ("+RS.dur+" mp)":" (még fut)"));
+    RS.res.forEach(function(x){L.push((x.ok?(x.i?"ℹ ":"✓ "):"✗ ")+x.t)})}
+  L.push("","KÉRDÉSEK");(P.qs||[]).forEach(function(q,i){var a=(QA[id]||{})[i]||{};L.push((i+1)+". "+q+" → "+(a.a||"–")+(a.n?" ("+a.n+")":""))});
+  var t=L.join("\n");try{navigator.clipboard.writeText(t).then(function(){flash("Kimásolva ✓")},function(){showTxt(t)})}catch(e){showTxt(t)}}
+function showTxt(t){var a=el("textarea");a.value=t;a.style.cssText="width:100%;height:160px;font-size:11px;background:#000;color:#d6dce4;border:1px solid #345";RL.innerHTML="";RL.appendChild(a);a.focus();a.select();flash("Jelöld ki és másold")}
+function flash(m){NOW(m);RST(function(){if(NOWT===m)NOW("")},2500)}
+/* ── panel: kicsi, elhúzható; fejlécre koppintva nyílik / csukódik ── */
+var H=null,RL=null,LB=null,NL=null,BODY=null;
 function el(tag,cls,txt2){var e=document.createElement(tag);if(cls)e.className=cls;if(txt2!=null)e.textContent=txt2;return e}
 function btn(t,fn,cls){var b=el("div","tqb"+(cls?" "+cls:""),t);b.setAttribute("role","button");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fn(b)});return b}
-function css(){if(document.getElementById("tstCss"))return;var s=el("style");s.id="tstCss";s.textContent="#tstH,#tstH *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;box-sizing:border-box}#tstH{position:fixed;left:6px;right:6px;bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:2147483000;background:rgba(7,8,11,.94);border:1px solid rgba(150,200,255,.4);border-radius:14px;padding:8px;font:11px/1.4 -apple-system,Inter,sans-serif;color:#d6dce4;max-height:62vh;display:flex;flex-direction:column;gap:6px}#tstH.tqTop{bottom:auto;top:calc(env(safe-area-inset-top) + 6px)}#tstH .tqr{display:flex;gap:5px;flex-wrap:wrap}#tstH .tqb{padding:7px 9px;border:1px solid rgba(150,200,255,.35);border-radius:9px;background:rgba(150,200,255,.07);color:#d6dce4;font-size:11px;white-space:nowrap}#tstH .tqb:active{background:rgba(150,200,255,.25)}#tstH .tqfl{flex:1;text-align:center}#tstH .tqoff{opacity:.35;pointer-events:none}#tstH .tqds{overflow:auto;-webkit-overflow-scrolling:touch;max-height:34vh;border-top:1px solid rgba(150,200,255,.2);padding-top:6px;font-size:11px}#tstH .tqds div{margin:2px 0}#tstH .tqok{color:#1FB58A}#tstH .tqbad{color:#FF5464}#tstH.tqMin .tqx{display:none}";(document.head||document.documentElement).appendChild(s)}
-function hud(){if(!H)return;var busy=!!RUN;[].forEach.call(H.querySelectorAll(".tqg .tqb"),function(b){b.classList.toggle("tqoff",busy)});
-  if(LB)LB.textContent=RUN?"Fut: "+(RUN.p||"…"):"Napló teszt · csak PUSH / PULL / LEGS";
-  var h="";if(RUN)h="<div>"+(R.filter(function(x){return !x.ok}).length)+" bukás eddig…</div>";
-  if(!RUN&&OUTH){h="<div><b>"+OUTH.n+" próba, <span class="+(OUTH.f?"tqbad":"tqok")+">"+(OUTH.f?OUTH.f+" BUKOTT":"mind sikerült ✓")+"</span></b> ("+OUTH.s+" mp)</div>";
-    OUTH.l.filter(function(x){return !x.ok}).forEach(function(x){h+="<div>✗ <span class=tqbad>"+x.t.replace(/</g,"&lt;")+"</span></div>"});
-    OUTH.l.filter(function(x){return x.ok&&!x.i&&!x.h}).forEach(function(x){h+="<div><span class=tqok>✓</span> "+x.t.replace(/</g,"&lt;")+"</div>"})}
-  RL.innerHTML=h}
-function buildHud(){if(H||!document.body)return;css();H=el("div");H.id="tstH";if(T.pos==="t")H.classList.add("tqTop");if(T.mn)H.classList.add("tqMin");
-  var r0=el("div","tqr");LB=el("div","tqfl","");LB.style.alignSelf="center";r0.appendChild(LB);
-  r0.appendChild(btn(T.pos==="t"?"▼":"▲",function(b){T.pos=T.pos==="t"?"b":"t";save();H.classList.toggle("tqTop",T.pos==="t");b.textContent=T.pos==="t"?"▼":"▲"}));
-  r0.appendChild(btn(T.mn?"▢":"—",function(b){T.mn=!T.mn;save();H.classList.toggle("tqMin",T.mn);b.textContent=T.mn?"▢":"—"}));
-  r0.appendChild(btn("✕",function(){if(!RUN)quit()}));H.appendChild(r0);
-  var g=el("div","tqr tqg tqx");
-  g.appendChild(btn("Mind (3 oldal)",function(){runAll(SUITES.map(function(x){return x[0]}),PG)},"tqfl"));
-  g.appendChild(btn("Majom 60 mp",function(){runAll(["monkey"],PG,20)}));g.appendChild(btn("Nyit–zár 30×",function(){runAll(["leak"],PG)}));H.appendChild(g);
-  var g2=el("div","tqr tqg tqx");SUITES.forEach(function(x){g2.appendChild(btn(x[1],function(){runAll([x[0]],PG)}))});H.appendChild(g2);
-  var r9=el("div","tqr tqx");r9.appendChild(btn("Leállítás",function(){if(RUN)RUN.stop=1},"tqfl"));r9.appendChild(btn("Hibák: 0",function(b){b.textContent="Hibák: "+ERR.length+(ERR.length?" – "+ERR[ERR.length-1].slice(0,60):"")},"tqfl"));H.appendChild(r9);
-  RL=el("div","tqds tqx");H.appendChild(RL);document.body.appendChild(H);hud()}
+function css(){if(document.getElementById("tstCss"))return;var s=el("style");s.id="tstCss";s.textContent="#tstH,#tstH *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;box-sizing:border-box}"+
+ "#tstH{position:fixed;z-index:2147483000;width:min(372px,calc(100vw - 12px));background:rgba(7,8,11,.9);border:1px solid rgba(150,200,255,.4);border-radius:14px;padding:7px 8px;font:12px/1.4 -apple-system,Inter,sans-serif;color:#d6dce4;display:flex;flex-direction:column;gap:6px;max-height:70vh;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none}"+
+ "#tstH .tqhd{display:flex;gap:6px;align-items:center}#tstH .tqst{flex:1;min-width:0}#tstH .tqst b{font-weight:600}#tstH .tqnow{color:#96C8FF;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+ "#tstH .tqr{display:flex;gap:5px;flex-wrap:wrap}#tstH .tqb{padding:7px 9px;border:1px solid rgba(150,200,255,.35);border-radius:9px;background:rgba(150,200,255,.07);color:#d6dce4;font-size:12px;white-space:nowrap;text-align:center}"+
+ "#tstH .tqb:active{background:rgba(150,200,255,.25)}#tstH .tqfl{flex:1}#tstH .tqoff{opacity:.35;pointer-events:none}#tstH .tqsel{border-color:#96C8FF;background:rgba(150,200,255,.22)}"+
+ "#tstH .tqbody{display:flex;flex-direction:column;gap:6px;min-height:0}#tstH.tqMin .tqbody{display:none}"+
+ "#tstH .tqds{overflow:auto;-webkit-overflow-scrolling:touch;max-height:42vh;border-top:1px solid rgba(150,200,255,.2);padding-top:6px;touch-action:pan-y}#tstH .tqds>div{margin:3px 0}"+
+ "#tstH .tqok{color:#1FB58A}#tstH .tqbad{color:#FF5464}#tstH .tqi{color:#96C8FF}#tstH .tqq{border:1px solid rgba(150,200,255,.18);border-radius:9px;padding:6px;margin:5px 0}#tstH .tqq .tqr{margin-top:5px}#tstH .tqq .tqb{padding:5px 7px;font-size:11px}#tstH .tqh{color:#96C8FF;font-weight:600;margin-top:6px}";
+ document.head.appendChild(s)}
+function place(){var w=H.offsetWidth,h=H.offsetHeight,x=T.x==null?(innerWidth-w)/2:T.x,y=T.y==null?innerHeight-h-30:T.y;x=Math.max(2,Math.min(innerWidth-w-2,x));y=Math.max(2,Math.min(innerHeight-40,y));H.style.left=x+"px";H.style.top=y+"px"}
+function buildHud(){if(H||!document.body)return;css();H=el("div");H.id="tstH";if(T.mn!==false)H.classList.add("tqMin");
+  var hd=el("div","tqhd"),st=el("div","tqst");LB=el("div","","");NL=el("div","tqnow","");st.appendChild(LB);st.appendChild(NL);hd.appendChild(st);
+  var mb=btn(H.classList.contains("tqMin")?"▸":"▾",function(b){H.classList.toggle("tqMin");T.mn=H.classList.contains("tqMin");save();b.textContent=T.mn?"▸":"▾";place()});hd.appendChild(mb);
+  hd.appendChild(btn("✕",function(){if(RUN||(RS&&!RS.done)){RS&&(RS.stop=1);rsave();if(RUN)RUN.stop=1}T.on=false;save();sput(RK,null);try{location.reload()}catch(e){}}));H.appendChild(hd);
+  /* húzás a fejlécen */
+  var dg=null;hd.addEventListener("pointerdown",function(e){if(e.target.closest(".tqb"))return;var r=H.getBoundingClientRect();dg={x:e.clientX,y:e.clientY,l:r.left,t:r.top,m:0};try{hd.setPointerCapture(e.pointerId)}catch(x){}});
+  hd.addEventListener("pointermove",function(e){if(!dg)return;var dx=e.clientX-dg.x,dy=e.clientY-dg.y;if(Math.abs(dx)+Math.abs(dy)>6)dg.m=1;if(dg.m){T.x=dg.l+dx;T.y=dg.t+dy;place()}});
+  hd.addEventListener("pointerup",function(){if(dg&&!dg.m){mb.click()}else if(dg)save();dg=null});hd.addEventListener("pointercancel",function(){dg=null});
+  BODY=el("div","tqbody");var pr=el("div","tqr");PORD.forEach(function(id){var b=btn(PARTS[id].n,function(){if(RUN)return;T.sel=id;save();hud()},"tqfl tqpart");b.dataset.p=id;pr.appendChild(b)});BODY.appendChild(pr);
+  var ar=el("div","tqr");ar.appendChild(btn("▶ Indítás",function(){startPart(T.sel||"intro")},"tqfl tqgo"));ar.appendChild(btn("Leállítás",function(){if(RUN)RUN.stop=1;if(RS&&!RS.done){RS.stop=1;rsave()}},"tqfl"));ar.appendChild(btn("Másolás",copyOut,"tqfl"));BODY.appendChild(ar);
+  RL=el("div","tqds");BODY.appendChild(RL);H.appendChild(BODY);document.body.appendChild(H);place();addEventListener("resize",place);hud();
+  RSI(hudLite,1000)}
+function hudLite(){if(!LB)return;var id=(RS&&!RS.done&&RS.part)||T.sel||"intro",P=PARTS[id];
+  if(RS&&!RS.done&&!RS.stop&&P){var f=RS.res.filter(function(x){return !x.ok}).length+R.filter(function(x){return !x.ok}).length;
+    LB.innerHTML="<b>"+P.n+"</b> · "+(Math.min(RS.si+1,P.steps.length))+"/"+P.steps.length+" · hátra ~"+mmss(remain())+" · <span class="+(f?"tqbad":"tqok")+">"+f+" bukás</span>"}
+  else if(RS&&RS.part===id&&(RS.done||RS.stop)){var f2=RS.res.filter(function(x){return !x.ok}).length,n2=RS.res.filter(function(x){return !x.i}).length;LB.innerHTML="<b>"+P.n+"</b> · "+n2+" próba · <span class="+(f2?"tqbad":"tqok")+">"+(f2?f2+" BUKOTT":"mind sikerült ✓")+"</span>"+(RS.stop&&!RS.done?" (leállítva)":"")}
+  else LB.innerHTML="<b>Teszt</b> · "+(P?P.n+" · ~"+mmss(estAll(id)):"");
+  NL.textContent=NOWT?"Most: "+NOWT:(RS&&!RS.done?"":"Koppints ide a menüért · húzd, ha útban van")}
+function hud(){if(!H)return;hudLite();var busy=!!RUN||(RS&&!RS.done&&!RS.stop);
+  [].forEach.call(H.querySelectorAll(".tqpart"),function(b){b.classList.toggle("tqsel",b.dataset.p===((busy&&RS.part)||T.sel||"intro"));b.classList.toggle("tqoff",busy)});
+  var g=H.querySelector(".tqgo");if(g)g.classList.toggle("tqoff",busy);
+  var id=(busy&&RS.part)||T.sel||"intro",P=PARTS[id];if(!P||!RL)return;var h="";
+  if(RS&&RS.part===id){var L=RS.res.concat(R.map(function(x){return {ok:x.ok,i:x.i,t:x.t}}));
+    L.filter(function(x){return !x.ok}).forEach(function(x){h+="<div>✗ <span class=tqbad>"+x.t.replace(/</g,"&lt;")+"</span></div>"});
+    L.filter(function(x){return x.ok&&x.i}).forEach(function(x){h+="<div><span class=tqi>ℹ</span> "+x.t.replace(/</g,"&lt;")+"</div>"});
+    L.filter(function(x){return x.ok&&!x.i}).forEach(function(x){h+="<div><span class=tqok>✓</span> "+x.t.replace(/</g,"&lt;")+"</div>"})}
+  else h+="<div>"+P.steps.length+" lépés, kb. "+mmss(estAll(id))+". A valódi adataidhoz nem nyúl.</div>"+P.steps.map(function(s,i){return "<div>"+(i+1)+". "+s.t+"</div>"}).join("");
+  RL.innerHTML=h;
+  var qa=QA[id]||{},qs=P.qs||[],na=qs.filter(function(q,i){return qa[i]&&qa[i].a}).length,qh=el("div","tqh","Kérdések ("+na+"/"+qs.length+" megválaszolva)");RL.insertBefore(qh,RL.firstChild);
+  var qbox=el("div");qs.forEach(function(q,i){var c=el("div","tqq");c.appendChild(el("div","",(i+1)+". "+q));var r=el("div","tqr");
+    ["Szándékos, maradjon","Változtasd","Nem tudom"].forEach(function(a){var b=btn(a,function(){QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{a:a});qsave();hud()},"tqfl");if((qa[i]||{}).a===a)b.classList.add("tqsel");r.appendChild(b)});
+    r.appendChild(btn("✎",function(){var v=W.prompt("Megjegyzés a "+(i+1)+". kérdéshez:",(qa[i]||{}).n||"");if(v==null)return;QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{n:v});qsave();hud()}));
+    c.appendChild(r);if((qa[i]||{}).n)c.appendChild(el("div","tqi","✎ "+qa[i].n));qbox.appendChild(c)});
+  RL.insertBefore(qbox,qh.nextSibling);place()}
+/* ═════ 1 · INTRÓ ═════ */
+function introFix(){var t=Math.max(0,W.todayIdx());return FX(t)}
+async function introCheck(o){o=o||{};var ok=await waitIntro(o.max||15000);chk(ok,"az intró befejeződik");if(!ok)return;
+  var d=(REC.end-REC.sp)/(REC.o.slow||1);
+  if(!o.noDur)chk(d>2600&&d<(o.dmax||3800),"az intró hossza "+(d/1000).toFixed(2)+" mp"+(REC.o.slow?" (lassítás nélkül számolva)":"")+" (elvárt: 2,6–3,8 mp)");
+  NOW("várok, amíg minden megáll…");var w=await settle(9000*(REC.o.slow||1));chk(w>=0,"az intró után minden animáció leáll"+(w<0?" → még fut: "+runningA().slice(0,3).map(function(a){return (a.animationName||a.transitionProperty||"js")+"@"+desc(a.effect.target)}).join(", "):""));
+  await sl(400);chk(junk()===0,"nem marad szemét az oldalon (nyitókép, fény-elemek)"+(junk()?" → "+junk()+" db":""));
+  var p=posMain(),n=nEl();
+  if(!RS.base){RS.base=p;RS.bn=n;rsave();info("alap pozíciók rögzítve (1. indítás)")}
+  else{var df=pdiff(p,RS.base);chk(!df.length,"minden elem pixelre ugyanott áll, mint az 1. indításnál"+(df.length?" → "+df.join(", "):""));
+    if(!o.noN)chk(Math.abs(n-RS.bn)<3,"az elemek száma ugyanannyi ("+RS.bn+" → "+n+")")}
+  if(REC.s2&&REC.h1){var dx=Math.abs(REC.s2[0]-REC.h1[0]),dy=Math.abs(REC.s2[1]-REC.h1[1]),dw=Math.abs(REC.s2[2]-REC.h1[2]);
+    chk(dx<.8&&dy<.8&&dw<1.2,"a beúszó felirat pontosan az igazi cím helyére érkezik (eltérés: "+dx.toFixed(1)+" / "+dy.toFixed(1)+" px, szélesség "+dw.toFixed(1)+" px)")}
+  var fr=REC.fr.filter(function(x){return x>0}),mx=Math.max.apply(null,fr.concat([0])),lag=fr.filter(function(x){return x>100}).length;
+  if(!o.noFr)chk(lag===0,"nincs nagy akadás az intró alatt: leghosszabb képkocka "+Math.round(mx)+" ms, 100 ms fölötti: "+lag+" db");
+  info("képkockák: "+fr.length+", átlag "+(fr.reduce(function(a,b){return a+b},0)/Math.max(1,fr.length)).toFixed(1)+" ms; tárolóba írás betöltéskor: "+WR+" db");
+  chk(!/undefined|NaN|\[object/.test(mainTxt()),"nincs „undefined / NaN” a főoldalon")}
+PARTS.intro={n:"1 Intró",steps:[],qs:[
+ "Miért pont 3 mp az intró? Miért nem lehet átugrani egy koppintással?",
+ "Az elején arany vonal nő, aztán kettéválik és kék lesz. Miért vált színt?",
+ "A betűk 0,4 mp után jönnek elő. Miért nem rögtön?",
+ "A betűk körül 1,8 mp-ig fénykör van. Kell?",
+ "A háttér 1,9 mp alatt „kapcsol fel” a feketéből. Ez lámpát akar utánozni?",
+ "Az intró után a 3 csempén egymás után fut végig a fény (3,1–6,3 mp). Miért egymás után?",
+ "A sarokfény 6 mp alatt gyullad fel – tovább, mint maga az intró. Szándékos?",
+ "Minden indításkor ugyanaz az intró, napi 10 nyitásnál is. Nem lesz unalmas?",
+ "A végén a felirat a lenti „EDZÉSNAPLÓ” címbe úszik. Miért lent van a cím, és nem fent?",
+ "Intró alatt semmire nem lehet koppintani. Így jó?"]};
+(function(){var S=PARTS.intro.steps;
+ for(var i=1;i<=5;i++)(function(i){S.push({t:"Normál indítás "+i+"/5",est:10,reload:1,pre:{},mem:introFix,go:async function(){NOW("nézd: normál intró ("+i+"/5)");await introCheck()}})})(i);
+ S.push({t:"Lassítva, 4×",est:24,reload:1,pre:{slow:4},mem:introFix,go:async function(){
+   var ph=[[0,"fekete kép, felkapcsol a lámpa"],[60,"arany vonal nő középen"],[380,"megjelennek a betűk, körülöttük fénykör"],[1450,"a vonal kettéválik, kékre vált, a felirat két oldalára úszik"],[2120,"a felirat lefelé úszik és összemegy, a cím helyére"],[3000,"átadás: eltűnik a nyitókép, beúsznak a főoldal elemei"],[3100,"fény fut végig a csempéken egymás után"]];
+   ph.forEach(function(p){RST(function(){if(REC&&REC.end==null||p[0]>=3000)NOW("("+(p[0]/1000).toFixed(1)+" mp) "+p[1])},(p[0]*4)-((RPN()-REC.t0)))});
+   await introCheck({max:30000,noN:1,noFr:1})}});
+ S.push({t:"Koppintás intró közben",est:11,reload:1,pre:{taps:[400,1200,2000,2700]},mem:introFix,go:async function(){NOW("koppintok intró közben a csempére, a dátumra, a lenti szövegre és fent…");
+   await waitIntro(9000);await sl(4500);var o=openWhat();chk(!o.length,"intró közbeni koppintásra semmi nem nyílik meg"+(o.length?" → megnyílt: "+o.join(", "):""));
+   info("a koppintások ezt találták el: "+REC.taps.join("; "));if(o.length)await closeAll();await introCheck({noDur:1,noN:1})}});
+ S.push({t:"Leterhelt telefon",est:11,reload:1,pre:{busy:1},mem:introFix,go:async function(){NOW("a telefon processzorát 60%-ban leterhelem, és figyelem az intrót");await introCheck({dmax:5200,noFr:1,noN:1})}});
+ S.push({t:"Első indítás (üres tároló)",est:10,reload:1,pre:{},mem:function(){return {}},go:async function(){NOW("úgy indul, mintha most telepítetted volna");await introCheck({noN:1})}});
+ S.push({t:"Sérült tároló",est:10,reload:1,pre:{},mem:function(){return {"cycle.miss":"[[[","body.w":"{rossz","body.m":"null","body.last":"42","pushlog.hist":"{\"a\":1}","pulllog.draft":"[]"}},go:async function(){NOW("hibás, sérült adatokkal indul");await introCheck({noN:1})}});
+ for(var k=1;k<=8;k++)(function(k){S.push({t:"Gyors újraindítás "+k+"/8",est:3,reload:1,pre:{kill:300+Math.round(Math.random()*2500)},mem:introFix,go:async function(){await sl(5000)}})})(k);
+ S.push({t:"Újraindítás után rendben",est:10,reload:1,pre:{},mem:introFix,go:async function(){NOW("8 félbeszakított intró után most végigmegy");await introCheck()}});
+ S.push({t:"Háttérbe tétel (te csinálod)",est:25,reload:1,pre:{},mem:introFix,go:async function(){
+   if(REC.end!=null){info("az intró már lement, mire ideért – kihagyva");return}
+   NOW("MOST zárd le a telefont 2–3 mp-re, aztán oldd fel! (ha nem, 20 mp után továbbmegy)");
+   for(var i=0;i<200;i++){if(REC.vis.some(function(v){return v[1]==="látszik"}))break;await sl(100)}
+   var hid=REC.vis.filter(function(v){return v[1]==="rejtve"});
+   if(!hid.length){info("nem zártad le – kihagyva");return}
+   info("lezárás "+(hid[0][2]?"intró KÖZBEN":"az intró UTÁN")+" ("+hid[0][0]+" ms-nál)");
+   await introCheck({noDur:1,noN:1,noFr:1})}});
+})();
+/* ═════ 2 · FŐOLDAL ═════ */
+function glow(){var b=q$("#view-launcher .day.tshn");return b?b.dataset.target:""}
+function glowExp(l){return /^Push/.test(l)?"push":/^Pull/.test(l)?"pull":/^Legs/.test(l)?"legs":""}
+function fnLabel(t){var v=W.plan(t)[t];return v==="K"||v===null||v===undefined?"Rest":v==="Pull+Z2"?"Pull+ Z2":v}
+function fnText(){var f=q$("#footnote");if(!f)return "";var c=f.cloneNode(true);[].forEach.call(c.querySelectorAll(".fnx"),function(x){x.remove()});return c.textContent.replace(/\s+/g," ").trim()}
+function badge(){return qa$("#fntop .m2t,#footnote .m2t").map(function(x){return x.textContent}).join("/")}
+async function stateAt(t,o,lab){o=o||{};memSet(FX(t,o));setToday(t,o.h,o.mi,o.s);redraw();document.body.dispatchEvent(new MouseEvent("click",{bubbles:true}));await sl(o.w||500);NOW(lab+" (ciklus "+(t+1)+". napja)");
+  var exp=fnLabel(t),got=fnText(),act=q$("#fntop")&&q$("#fntop").classList.contains("act");return {exp:exp,got:got,act:act,b:badge(),g:glow(),n:(q$("#footnote")||{dataset:{}}).dataset.n}}
+function sameMain(lab,tol){var df=pdiff(posMain(),RS.base,tol);chk(!df.length,lab+": a főoldal elemei a helyükön (fix pozíció)"+(df.length?" → elmozdult: "+df.join(", "):""))}
+function okText(lab){var t=mainTxt();chk(!/undefined|NaN|\[object|null/.test(t),lab+": nincs „undefined / NaN / null” felirat");var f=fitsScreen();chk(!f.length,lab+": minden kifér a képernyőre"+(f.length?" → kilóg: "+f.slice(0,3).join(", "):""))}
+PARTS.main={n:"2 Főoldal",steps:[],qs:[
+ "A lenti szöveg mögött nagy halvány szám van (1–9). Mit jelent? Kell?",
+ "A KONTROLL felirat fent mikor jelenjen meg? Előző nap ne – így jó?",
+ "Mérés után a KONTROLL felirat a nap végéig kint marad (hogy javíthass). Így jó, vagy tűnjön el?",
+ "Deload és Kontroll egyszerre: a felirat 4 mp-enként váltakozik. Jó, vagy egyszerre látszódjanak?",
+ "Ha lemaradtál, a lenti szöveg más színű (piros), ha előrébb vagy, másmilyen. Érthető így?",
+ "Az elemek függőleges helyét a kód számolja ki a tartalomtól függően. Fix legyen minden helyzetben?",
+ "Mi történjen éjfélkor, ha épp nyitva van az app?",
+ "Fent a dátum: év, hónap + nap, a hét napja. Kell mind a három?",
+ "Koppintáskor kék vonal fut a csempe szélén, a felirat arany. Miért kék?",
+ "A lenti szövegre koppintva a Vészüzemmód nyílik. Honnan tudnád ezt, ha nem tudnád?",
+ "Az „Edzésnapló” címre koppintva most semmi nem történik (a Fejlődés ki van kapcsolva). Így jó?"]};
+(function(){var S=PARTS.main.steps;
+ S.push({t:"Alapállapot",est:12,reload:1,pre:{},mem:function(){return FX(9)},off:function(){return offFor(9)},go:async function(){NOW("indul a főoldal, megvárom, amíg nyugalomba áll");await waitIntro(9000);await settle(8000);await sl(500);
+   RS.base=posMain();rsave();info("alap: ciklus 10. napja (Push) – pozíciók rögzítve");okText("alap");chk(fnText()===fnLabel(9),"a lenti szöveg: „"+fnText()+"” (elvárt: „"+fnLabel(9)+"”)")}});
+ S.push({t:"A ciklus minden napja",est:16,go:async function(){var bad=[];for(var t=9;t<=17;t++){var s=await stateAt(t,{},"ciklusnap");
+     if(s.got!==s.exp)bad.push((t+1)+". nap: „"+s.got+"” (elvárt „"+s.exp+"”)");if(String(s.n)!==String(t%9+1))bad.push((t+1)+". nap: a nagy szám "+s.n+" (elvárt "+(t%9+1)+")");
+     if(s.act||s.b)bad.push((t+1)+". nap: KONTROLL/jelzés látszik, pedig nem kell ("+s.b+")");if(s.g!==glowExp(s.exp))bad.push((t+1)+". nap: a csillogó csempe „"+(s.g||"egyik sem")+"” (elvárt „"+(glowExp(s.exp)||"egyik sem")+"”)");
+     var df=pdiff(posMain(),RS.base);if(df.length)bad.push((t+1)+". nap: elmozdult "+df.join(", "));var f=fitsScreen();if(f.length)bad.push((t+1)+". nap: kilóg "+f[0])}
+   chk(!bad.length,"9 ciklusnap: felirat, nagy szám, a mai csempe csillogása, pozíciók"+(bad.length?" → "+bad.slice(0,4).join(" | "):""))}});
+ S.push({t:"Kontroll-napok",est:14,go:async function(){
+   var a=await stateAt(35,{},"Kontroll előtti nap");chk(!a.act&&!/Kontroll/.test(a.b),"Kontroll ELŐTTI nap (36.): nincs KONTROLL jelzés"+(a.act||a.b?" → "+a.b:""));sameMain("Kontroll előtti nap");
+   var b=await stateAt(36,{noM:[36],noW:[36]},"Kontroll-nap, még nincs mérve");chk(b.act&&/Kontroll/.test(b.b),"Kontroll-napon (37.) megjelenik a KONTROLL ("+(b.b||"nincs")+")");sameMain("Kontroll-nap");okText("Kontroll-nap");
+   var c=await stateAt(36,{},"Kontroll-nap, már minden mérve");info("Kontroll-nap, minden mérés kész: a KONTROLL felirat "+(c.act||/Kontroll/.test(c.b)?"KINT MARAD":"eltűnik"));
+   var d=await stateAt(37,{noM:[36]},"Kontroll után 1 nappal, mérés hiányzik");chk(d.act&&/Kontroll/.test(d.b),"ha a Kontroll-mérés elmaradt, másnap is jelez ("+(d.b||"nincs")+")");
+   var e=await stateAt(37,{},"Kontroll után, minden kész");chk(!e.act&&!/Kontroll/.test(e.b),"Kontroll után, ha minden kész, nincs jelzés"+(e.b?" → "+e.b:""));
+   var f=await stateAt(17,{},"heti mérés előtti nap");chk(!f.act,"heti mérés ELŐTTI nap: nincs jelzés");
+   var g=await stateAt(18,{noW:[18]},"heti mérés napja, testsúly hiányzik");chk(g.act&&/Kontroll/.test(g.b),"heti mérés napján jelez ("+(g.b||"nincs")+")");
+   var h=await stateAt(19,{noW:[18]},"heti mérés elmaradt");chk(h.act,"ha a heti mérés elmaradt, másnap is jelez");
+   var i=await stateAt(18,{},"heti mérés kész");chk(!i.act,"heti mérés kész: nincs jelzés")}});
+ S.push({t:"Deload",est:16,go:async function(){var t0=-1;for(var t=0;t<400;t++){memSet(FX(t));if(W.dlState(t)==="now"){t0=t;break}}
+   if(t0<0){chk(false,"nem találtam deload napot 400 napon belül");return}
+   var s=await stateAt(t0,{},"Deload");chk(/Deload/.test(s.b),"deload napon (ciklus "+(t0+1)+". nap) „Deload” felirat ("+(s.b||"nincs")+")");sameMain("Deload");okText("Deload");
+   var tk=-1;for(var t2=t0;t2<t0+10;t2++)if(isK(t2)){tk=t2;break}
+   if(tk>=0){await stateAt(tk,{noM:[tk]},"Deload + Kontroll egyszerre");var ws=[],ts=[];for(var j=0;j<20;j++){var x=q$("#fntop .m2t,#footnote .m2t");if(x){ws.push(Math.round(x.getBoundingClientRect().width));ts.push(x.textContent)}await sl(500)}
+     var u=ts.filter(function(v,i,a){return a.indexOf(v)===i});chk(u.length>=2,"Deload + Kontroll: a felirat váltakozik ("+u.join(" ↔ ")+")");
+     chk(Math.max.apply(null,ws)-Math.min.apply(null,ws)<=1,"váltáskor nem ugrál a szöveg szélessége ("+Math.min.apply(null,ws)+"–"+Math.max.apply(null,ws)+" px)")}
+   else info("a deload hétre nem esik Kontroll-nap")}});
+ S.push({t:"Lemaradás és előrehozás",est:10,go:async function(){
+   var a=await stateAt(11,{miss:[10]},"tegnap kimaradt");chk(q$("#footnote").classList.contains("warn")||q$("#footnote").classList.contains("ahead"),"kimaradt nap után a lenti szöveg jelzi a lemaradást (warn)");info("kimaradt nap után: „"+a.got+"”, osztály: "+q$("#footnote").className);sameMain("kimaradt nap");
+   var tz=-1;for(var t=11;t<40;t++){memSet(FX(t,{miss:[10,11]}));if(W.plan(t)[t]==="Pull+Z2"){tz=t;break}}
+   if(tz>=0){var b=await stateAt(tz,{miss:[10,11]},"Pull + Z2 nap");chk(b.got===b.exp,"Pull+Z2 nap felirata: „"+b.got+"”");sameMain("Pull+Z2")}else info("2 kimaradt napból nem lett Pull+Z2 nap 40 napon belül");
+   var c=await stateAt(12,{fwd:[12]},"előrehozott nap");info("előrehozás után: „"+c.got+"”, osztály: "+q$("#footnote").className);okText("előrehozás")}});
+ S.push({t:"Ciklus előtt (még nem indult)",est:5,go:async function(){memSet({});var p=W.CYCLE_START.split("-");OFF=new RD(+p[0],+p[1]-1,+p[2]-3,10).getTime()-RD.now();redraw();await sl(500);NOW("3 nappal a ciklus kezdete előtt");
+   chk(!fnText(),"ciklus előtt nincs lenti szöveg ("+(fnText()||"üres")+")");var df=pdiff(posMain(),RS.base);info("ciklus előtt (lenti szöveg nélkül) "+(df.length?"ELMOZDULNAK az elemek: "+df.join(", ")+" – ez csak a ciklus kezdete előtt fordulhat elő":"minden a helyén"));okText("ciklus előtt")}});
+ S.push({t:"Hosszú és rövid dátum",est:8,go:async function(){var cs=[];for(var y=2027;y<=2028;y++)for(var m=0;m<12;m++)for(var d=1;d<=28;d++){var x=new RD(y,m,d);cs.push(x)}
+   var L=null,Sh=null,lw=0,sw=1e9;memSet(FX(9));cs.forEach(function(x){var s=W.HU_MONTHS[x.getMonth()]+" "+x.getDate()+". "+W.HU_DAYS[x.getDay()];if(s.length>lw){lw=s.length;L=x}if(s.length<sw){sw=s.length;Sh=x}});
+   var bad=[];for(var dd of [L,Sh,new RD(2027,11,31),new RD(2028,0,1)]){OFF=new RD(dd.getFullYear(),dd.getMonth(),dd.getDate(),10).getTime()-RD.now();redraw();await sl(500);var tx=q$("#todaydate").innerText.replace(/\s+/g," ");NOW("dátum: "+tx);
+     var f=fitsScreen();if(f.length)bad.push(tx+": kilóg");var df=pdiff(posMain(),RS.base);if(df.length)bad.push(tx+": elmozdult "+df.join(", "));if(tx.indexOf(String(dd.getFullYear()))<0)bad.push(tx+": rossz év")}
+   chk(!bad.length,"leghosszabb, legrövidebb dátum, év vége, újév"+(bad.length?" → "+bad.join(" | "):""))}});
+ S.push({t:"Éjfél nyitott appnál",est:30,go:async function(){memSet(FX(10));setToday(10,23,59,56);redraw();document.body.dispatchEvent(new MouseEvent("click",{bubbles:true}));await sl(400);
+   var a=q$("#todaydate").innerText.replace(/\s+/g," "),fa=fnText(),ga=glow();NOW("23:59:56 – várok 25 mp-et éjfél után, nem nyúlok semmihez");
+   var seen={d:0,f:0,g:0};for(var i=0;i<27;i++){await sl(1000);var tx=q$("#todaydate").innerText.replace(/\s+/g," ");if(!seen.d&&tx!==a)seen.d=i+1;if(!seen.f&&fnText()!==fa)seen.f=i+1;if(!seen.g&&glow()!==ga)seen.g=i+1;NOW("éjfél után "+(i-3)+" mp · dátum: "+tx)}
+   chk(seen.d,"éjfél után magától átvált a dátum"+(seen.d?" ("+seen.d+" mp)":" → 25 mp után is: "+a));chk(seen.f||fnLabel(10)===fnLabel(11),"éjfél után magától átvált a lenti szöveg"+(seen.f?"":" → még mindig „"+fa+"”"));
+   info("a mai csempe csillogása éjfél után "+(seen.g?seen.g+" mp múlva átvált ("+ga+" → "+glow()+")":"nem változott ("+ga+")"));
+   if(!seen.d&&seen.g)chk(false,"éjfél után ellentmondás: a csempe már az új napot mutatja, a dátum és a lenti szöveg még a régit");
+   Object.defineProperty(document,"hidden",{configurable:true,get:function(){return false}});document.dispatchEvent(new Event("visibilitychange"));await sl(600);delete document.hidden;
+   info("visszatérés az appba után: "+q$("#todaydate").innerText.replace(/\s+/g," ")+" · „"+fnText()+"”")}});
+ S.push({t:"Koppintás minden gombra, visszatérés",est:60,go:async function(){memSet(FX(36,{noM:[36],noW:[36]}));setToday(36);redraw();await sl(600);
+   var tg=[["Push csempe","#view-launcher .day:nth-child(1)"],["Pull csempe","#view-launcher .day:nth-child(2)"],["Legs csempe","#view-launcher .day:nth-child(3)"],["dátum (naptár)","#todaydate"],["lenti szöveg (Vész)","#footnote"],["KONTROLL","#fntop"],["cím","#fejbtn"]];
+   for(var i=0;i<tg.length;i++){var e=q$(tg[i][1]);if(!e){chk(false,tg[i][0]+": nincs ilyen elem");continue}var n0=0,o=[],fx=0;
+     for(var rep2=0;rep2<3;rep2++){if(rep2===2){n0=nEl()}NOW("koppintás: "+tg[i][0]+(rep2?" ("+(rep2+1)+". alkalom)":""));var r=e.getBoundingClientRect();
+     realTap(r.left+r.width/2,r.top+r.height/2);await sl(140);fx=runningA().length;await sl(2600);o=openWhat();if(rep2===2||!o.length)break;await closeAll();await settle(6000);await sl(300)}
+     info(tg[i][0]+": "+(o.length?"megnyílt: "+o.join(", "):"nem nyílt meg semmi")+(fx?"":" · visszajelző animáció nem látszott"));
+     if(o.length){NOW("bezárom: "+o.join(", "));await closeAll();await settle(6000);await sl(400)}
+     var df=pdiff(posMain(),RS.base);chk(!df.length&&!openWhat().length&&!junk(),tg[i][0]+": visszatérés után a főoldal ugyanúgy áll"+(df.length?" → "+df.join(", "):"")+(junk()?" → szemét: "+junk():""));
+     if(n0&&nEl()-n0>15)chk(false,tg[i][0]+": a 3. nyitás–zárás után is nőtt az elemek száma ("+n0+" → "+nEl()+")")}}});
+ S.push({t:"Dupla koppintás",est:12,go:async function(){var e=q$("#view-launcher .day");var r=e.getBoundingClientRect();NOW("gyors dupla koppintás a Push csempére");realTap(r.left+r.width/2,r.top+r.height/2);await sl(60);realTap(r.left+r.width/2,r.top+r.height/2);await sl(2800);
+   var o=openWhat();chk(o.length===1&&o[0]==="push","dupla koppintásra pontosan egy oldal nyílik ("+(o.join(", ")||"semmi")+")");await closeAll();await settle(6000);sameMain("dupla koppintás után")}});
+ S.push({t:"Majom 40 mp",est:48,go:async function(){var end=Date.now()+40000,n0=nEl(),steps=0,e0=ERR.length;var sels=["#view-launcher .day:nth-child(1)","#view-launcher .day:nth-child(2)","#view-launcher .day:nth-child(3)","#todaydate","#fntop","#fejbtn","body"];
+   while(Date.now()<end){var r=Math.random();if(r<.55){var e=q$(sels[Math.floor(Math.random()*sels.length)]);if(e){var b=e.getBoundingClientRect();realTap(b.left+b.width*Math.random(),b.top+b.height*Math.random())}}
+     else if(r<.75){if(q$("#kal.on")&&W.__kalClose)W.__kalClose();else if(q$("#bsheet.on"))q$("#bsheet .dim").click();else{var p=qa$("main.daylog").filter(function(x){return getComputedStyle(x).display!=="none"})[0];if(p)p.querySelector("[data-back]").click()}}
+     else if(r<.85)realTap(Math.random()*innerWidth,Math.random()*innerHeight);else scrollTo(0,Math.random()*400);
+     steps++;NOW("majom: "+steps+". lépés");await sl(60+Math.random()*900)}
+   NOW("majom vége, rendet rakok");await sl(2500);await closeAll();await sl(1500);await closeAll();await settle(8000);await sl(500);
+   var df=pdiff(posMain(),RS.base);chk(!df.length&&!openWhat().length,"majom ("+steps+" lépés) után a főoldal rendben"+(df.length?" → "+df.join(", "):"")+(openWhat().length?" → nyitva maradt: "+openWhat().join(","):""));
+   chk(nEl()-n0<30,"majom után nem nőtt az elemek száma ("+n0+" → "+nEl()+")");chk(!junk(),"nem maradt szemét");OFF=0}});
+})();
+/* ═════ 3 · KONTROLL ═════ */
+var KT=36;
+function kOpen(){var t=q$("#fntop");if(!t||!t.classList.contains("act"))return false;var r=t.getBoundingClientRect();t.click();return true}
+async function kClose(){var x=q$("#bsheet .bsx");if(x)x.click();else{var d=q$("#bsheet .dim");if(d)d.click()}await sl(1900)}
+function kOn(){return !!q$("#bsheet.on")}
+function kCur(){var b=q$("#bsheet .tch button.on");return b?b.dataset.k:(q$("#bsheet .kwh")?"w":null)}
+function kVal(){var i=q$("#bsheet .tbig input");return i?i.value:null}
+function kNum(){var v=kVal();return v==null||v===""?null:+v.replace(",",".")}
+function kPm(n){var b=q$('#bsheet .tpm[data-s="'+n+'"]');if(b)b.click()}
+function kStore(){try{return {w:JSON.parse(MEM["body.w"]||"{}"),m:JSON.parse(MEM["body.m"]||"{}")}}catch(e){return null}}
+async function kFresh(o){memSet(FX(KT,o||{noM:[KT],noW:[KT]}));setToday(KT);redraw();await sl(500)}
+PARTS.kon={n:"3 Kontroll",steps:[],qs:[
+ "A Kontroll lap kb. 3,7 mp alatt nyílik ki (vonalak + lap). Nem túl lassú?",
+ "Mentés után magától a következő mérésre ugrik (testsúly, bal kar, mell, jobb kar, comb, derék, vádli). Jó ez a sorrend?",
+ "Miért pont ez a 6 testméret? Hiányzik valami (pl. nyak, csípő, alkar)?",
+ "A mérőszalagot húzhatod, vagy a +/− gombbal 0,1-et léptetsz. Kell mindkettő?",
+ "Testsúlynál és derékn a csökkenés a jó (zöld), a többinél a növekedés. Egyértelmű?",
+ "Heti mérésnapon csak a testsúly kell. Elég?",
+ "A mérőszalag az előző érték ±10%-áig megy. Mi van, ha ennél nagyobb a változás?",
+ "Ha egy méretet kihagysz, a KONTROLL felirat fent marad. Ez jó, vagy zavaró?",
+ "A lap bezárható a háttérre koppintva és az X-szel is. Kell mindkettő?"]};
+(function(){var S=PARTS.kon.steps;
+ S.push({t:"Megnyitás",est:16,reload:1,pre:{},mem:function(){return FX(KT,{noM:[KT],noW:[KT]})},off:function(){return offFor(KT)},go:async function(){await waitIntro(9000);await settle(8000);await sl(400);RS.base=posMain();rsave();
+   chk(q$("#fntop").classList.contains("act"),"Kontroll-napon a KONTROLL felirat aktív");NOW("megnyitom a Kontrollt");var t0=RPN();kOpen();await sl(300);var w=await settle(8000);
+   chk(kOn(),"a Kontroll lap kinyílik");info("nyitás ideje: "+((RPN()-t0)/1000).toFixed(1)+" mp");chk(qa$("#bsheet .tch button").length===7,"7 mérés-csempe ("+qa$("#bsheet .tch button").length+")");
+   chk(kCur()==="w","elsőként a testsúly van kiválasztva ("+kCur()+")");var sr=rect(q$("#bsheet .sh"));chk(sr&&sr[1]>=0&&sr[1]+sr[3]<=innerHeight+1&&sr[0]>=-1&&sr[0]+sr[2]<=innerWidth+1,"a lap teljesen a képernyőn van");
+   chk(!/undefined|NaN|null/.test(q$("#bsheet").innerText),"nincs „undefined / NaN” a lapon")}});
+ S.push({t:"Minden csempe",est:12,go:async function(){var bad=[];for(var b of qa$("#bsheet .tch button")){var k=b.dataset.k;NOW("csempe: "+b.querySelector("b").textContent);b.click();await sl(700);
+     if(kCur()!==k)bad.push(k+": nem lett kiválasztva");var t=q$("#bsheet").innerText;if(/undefined|NaN/.test(t))bad.push(k+": NaN");if(kNum()!=null&&(kNum()<10||kNum()>300))bad.push(k+": furcsa érték "+kVal())}
+   chk(!bad.length,"mind a 7 csempe kiválasztható, értéke rendben"+(bad.length?" → "+bad.join(", "):""))}});
+ S.push({t:"+/− gomb és határok",est:12,go:async function(){var b=q$('#bsheet .tch button[data-k="me"]');b.click();await sl(600);var v0=kNum();NOW("Mell: +5 lépés");
+   for(var i=0;i<5;i++){kPm(1);await sl(120)}var v1=kNum();chk(v0!=null&&Math.abs(v1-(v0+.5))<.001,"+5 kattintás = +0,5 cm ("+v0+" → "+v1+")");
+   for(var j=0;j<10;j++){kPm(-1);await sl(80)}var v2=kNum();chk(Math.abs(v2-(v0-.5))<.001,"−10 kattintás = −1,0 cm ("+v1+" → "+v2+")");
+   NOW("Mell: 400× + (határig)");for(var k=0;k<400;k++)kPm(1);await sl(500);var hi=kNum();NOW("Mell: 600× − (határig)");for(var k2=0;k2<600;k2++)kPm(-1);await sl(500);var lo=kNum();
+   info("Mell tartománya: "+lo+" – "+hi+" cm (előző: 101)");chk(hi<=140&&lo>=70&&hi>lo,"a +/− megáll a határon, nem szalad ki");chk(/^\d+,\d$/.test(kVal()),"az érték 1 tizedessel, vesszővel látszik („"+kVal()+"”)")}});
+ S.push({t:"Mérőszalag húzása",est:10,go:async function(){var rw=q$("#bsheet .trw");if(!rw){chk(false,"nincs mérőszalag");return}var r=rw.getBoundingClientRect(),y=r.top+r.height/2,v0=kNum();
+   function T(x){return new Touch({identifier:3,target:rw,clientX:x,clientY:y})}function ev(n,x){rw.dispatchEvent(new TouchEvent(n,{bubbles:true,cancelable:true,touches:n==="touchend"?[]:[T(x)],changedTouches:[T(x)]}))}
+   NOW("lassan húzom a szalagot balra 120 px-t");ev("touchstart",250);for(var i=1;i<=12;i++){ev("touchmove",250-i*10);await sl(40)}await sl(200);ev("touchend",130);await sl(1500);var v1=kNum();
+   chk(v1>v0,"balra húzva nő az érték ("+v0+" → "+v1+")");chk(Math.abs(v1-v0-2)<.35,"120 px húzás ≈ +2,0 cm (lett: +"+(v1-v0).toFixed(1)+")");
+   NOW("gyors pöccintés jobbra");ev("touchstart",100);ev("touchmove",160);await sl(16);ev("touchmove",260);await sl(16);ev("touchend",260);await sl(3000);var v2=kNum();
+   chk(v2<v1,"jobbra pöccintve csökken, és utána megáll ("+v1+" → "+v2+")");chk(/^\d+,\d$/.test(kVal()),"pöccintés után is pontos tizedes érték („"+kVal()+"”)")}});
+ S.push({t:"Mentés minden mérésre",est:20,go:async function(){var ord=[],bad=[];var b0=q$('#bsheet .tch button[data-k="w"]');b0.click();await sl(600);
+   for(var i=0;i<7;i++){var k=kCur();ord.push(k);NOW("mentés: "+k);kPm(1);await sl(200);var v=kNum();q$("#bsheet .save").click();await sl(900);var s=kStore();var got=k==="w"?s.w[W.isoAt(KT)]:(s.m[W.isoAt(KT)]||{})[k];
+     if(got!==v)bad.push(k+": kijelzett "+v+", tárolt "+got);var bt=q$('#bsheet .tch button[data-k="'+k+'"]');if(bt&&!bt.classList.contains("ok"))bad.push(k+": nem kapott „kész” jelet")}
+   chk(!bad.length,"minden mérés a kijelzett értékkel mentődik"+(bad.length?" → "+bad.slice(0,3).join(" | "):""));info("mentési sorrend: "+ord.join(" → "));
+   var lst=null;try{lst=JSON.parse(MEM["body.last"]||"null")}catch(e){}chk(lst&&lst.d===KT,"utolsó mérés napja eltárolva");await kClose();await settle(6000);await sl(300);
+   info("minden mérés után a KONTROLL felirat: "+(q$("#fntop").classList.contains("act")?"KINT MARAD":"eltűnt"));var df=pdiff(posMain(),RS.base);chk(!df.length,"bezárás után a főoldal a helyén"+(df.length?" → "+df.join(", "):""))}});
+ S.push({t:"Első mérés, üres érték",est:12,go:async function(){memSet({});setToday(KT);redraw();await sl(400);if(!kOpen()){info("előzmény nélkül nem aktív a KONTROLL felirat");return}await sl(4000);
+   NOW("előzmény nélkül: mentés üresen");var n0=JSON.stringify(kStore());q$("#bsheet .save").click();await sl(800);chk(JSON.stringify(kStore())===n0,"üres értékkel nem ment semmit");
+   var kw=q$("#bsheet .tch .on, #bsheet .kwh");info("üres mentésre jelzés: "+(qa$("#bsheet .miss").length?"van (piros)":"nincs látható jelzés"));kPm(1);await sl(200);info("első + kattintás után: "+kVal());await kClose()}});
+ S.push({t:"Heti mérés (csak testsúly)",est:12,go:async function(){memSet(FX(45,{noW:[45]}));setToday(45);redraw();await sl(500);chk(q$("#fntop").classList.contains("act"),"heti mérés napján aktív a KONTROLL");
+   kOpen();await sl(4000);chk(!!q$("#bsheet .kwh")&&!qa$("#bsheet .tch button").length,"csak a testsúly mérhető");kPm(1);await sl(200);var v=kNum();q$("#bsheet .save").click();await sl(800);
+   chk(kStore().w[W.isoAt(45)]===v,"a testsúly mentődik ("+v+")");await kClose();await settle(6000);info("heti mérés után a KONTROLL felirat: "+(q$("#fntop").classList.contains("act")?"a nap végéig kint marad (javításhoz)":"eltűnik"))}});
+ S.push({t:"Bezárás animáció közben",est:16,go:async function(){await kFresh();NOW("nyitás, és 0,3 mp múlva már bezárom");kOpen();await sl(300);await kClose();await sl(100);kOpen();await sl(200);await kClose();await sl(3000);
+   if(kOn()){await kClose();await sl(2000)}chk(!kOn()&&!junk(),"kapkodás után a lap rendben bezárul"+(junk()?" (szemét: "+junk()+")":""));kOpen();await sl(4000);chk(kOn(),"utána újra megnyitható");await kClose();await settle(6000)}});
+ S.push({t:"Nyit–zár 20×",est:75,go:async function(){await kFresh();var n0=nEl(),e0=ERR.length,miss=0;for(var i=0;i<20;i++){NOW("nyit–zár "+(i+1)+"/20");kOpen();await sl(1700);if(!kOn())miss++;await kClose();await sl(300)}
+   await settle(6000);chk(miss===0,"mind a 20 alkalommal kinyílt ("+(20-miss)+"/20)");chk(nEl()-n0<15,"20× nyit–zár után nem nő az elemek száma ("+n0+" → "+nEl()+")");chk(!junk(),"nem marad szemét")}});
+ S.push({t:"Majom 40 mp",est:50,go:async function(){await kFresh();kOpen();await sl(3500);var end=Date.now()+40000,steps=0;
+   while(Date.now()<end){var r=Math.random();if(!kOn()){kOpen();await sl(1500)}else if(r<.3){var bs=qa$("#bsheet .tch button");if(bs.length)bs[Math.floor(Math.random()*bs.length)].click()}else if(r<.6)kPm(Math.random()<.5?1:-1);
+     else if(r<.75){var sv=q$("#bsheet .save");if(sv)sv.click()}else if(r<.85){var rw=q$("#bsheet .trw");if(rw){var rr=rw.getBoundingClientRect(),x0=rr.left+Math.random()*rr.width,x1=rr.left+Math.random()*rr.width,y=rr.top+5;
+       [["touchstart",x0],["touchmove",(x0+x1)/2],["touchmove",x1],["touchend",x1]].forEach(function(p){rw.dispatchEvent(new TouchEvent(p[0],{bubbles:true,cancelable:true,touches:p[0]==="touchend"?[]:[new Touch({identifier:4,target:rw,clientX:p[1],clientY:y})],changedTouches:[new Touch({identifier:4,target:rw,clientX:p[1],clientY:y})]}))})}}
+     else if(r<.92)realTap(Math.random()*innerWidth,Math.random()*innerHeight);else await kClose();steps++;NOW("majom: "+steps+". lépés");await sl(40+Math.random()*500)}
+   if(kOn())await kClose();await sl(2000);await settle(6000);var s=kStore(),bad=[];if(!s)bad.push("olvashatatlan tároló");else{for(var d in s.w)if(!(s.w[d]>=25&&s.w[d]<=300))bad.push("testsúly "+s.w[d]);for(var d2 in s.m)for(var k in s.m[d2])if(!(s.m[d2][k]>=10&&s.m[d2][k]<=250))bad.push(k+" "+s.m[d2][k])}
+   chk(!bad.length,"majom ("+steps+" lépés): minden tárolt érték érvényes"+(bad.length?" → "+bad.slice(0,3).join(", "):""));chk(!kOn()&&!junk(),"a végén a lap zárva, nincs szemét");
+   var df=pdiff(posMain(),RS.base);chk(!df.length,"a főoldal a helyén"+(df.length?" → "+df.join(", "):""));OFF=0}});
+})();
+/* ═════ 4 · NAPTÁR ═════ */
+function kalOn(){return !!q$("#kal.on")}
+async function kalOpen(){var t=q$("#todaydate"),r=t.getBoundingClientRect();realTap(r.left+r.width/2,r.top+r.height/2);await sl(3200)}
+async function kalClose(){if(W.__kalClose)W.__kalClose();await sl(2800)}
+function kTitle(){return (q$("#kttl")||{}).textContent+" "+(q$("#kyr")||{}).textContent}
+function cells(){return qa$("#kgr>div[data-iso]")}
+async function swipe(up){var g=q$("#kgr"),r=g.getBoundingClientRect(),x=r.left+r.width/2,y0=r.top+r.height*(up?.75:.25),y1=r.top+r.height*(up?.25:.75);
+  function T(y){return new Touch({identifier:5,target:g,clientX:x,clientY:y})}
+  g.dispatchEvent(new TouchEvent("touchstart",{bubbles:true,cancelable:true,touches:[T(y0)],changedTouches:[T(y0)]}));g.dispatchEvent(new TouchEvent("touchmove",{bubbles:true,cancelable:true,touches:[T((y0+y1)/2)],changedTouches:[T((y0+y1)/2)]}));
+  g.dispatchEvent(new TouchEvent("touchend",{bubbles:true,cancelable:true,touches:[],changedTouches:[T(y1)]}));await sl(1500)}
+function monthOk(){var p=q$("#kgr>div[data-iso]");if(!p)return "nincs nap";var iso=p.dataset.iso.split("-"),y=+iso[0],m=+iso[1]-1,n=new RD(y,m+1,0).getDate(),off=(new RD(y,m,1).getDay()+6)%7,bad=[];
+  if(cells().length!==n)bad.push("napok száma "+cells().length+" (elvárt "+n+")");var lead=0;for(var c=q$("#kgr").firstElementChild;c&&!c.dataset.iso;c=c.nextElementSibling)lead++;if(lead!==off)bad.push("első nap helye "+lead+" (elvárt "+off+")");
+  if(q$("#kttl").textContent!==W.HU_MONTHS[m])bad.push("cím „"+q$("#kttl").textContent+"”");if(String(q$("#kyr").textContent)!==String(y))bad.push("év "+q$("#kyr").textContent);
+  var td=qa$("#kgr .tdc");var tdi=W.today();if(tdi.slice(0,7)===p.dataset.iso.slice(0,7)&&td.length!==1)bad.push("a mai nap jelölése: "+td.length+" db");if(/undefined|NaN/.test(q$("#kgr").innerText))bad.push("NaN");return bad.join(", ")}
+function typeOk(){var bad=[];cells().forEach(function(c){var k=W.dayIdx(c.dataset.iso);if(k<0)return;var v=W.plan(k+2)[k],e=v===null?"Rest":v;if(c.dataset.v!==String(e))bad.push(c.dataset.iso+": "+c.dataset.v+" (elvárt "+e+")")});return bad}
+PARTS.kal={n:"4 Naptár",steps:[],qs:[
+ "A naptár kb. 2,7 mp alatt nyílik ki. Nem túl lassú?",
+ "Napszínek: Push arany, Pull réz, Legs lila, Z2 és Tempó kék, Rest szürke. Megkülönböztethető a Z2 és a Tempó?",
+ "Kimaradt nap: piros „–”. Elég feltűnő?",
+ "A deload hét kerettel látszik. Érthető, mit jelent?",
+ "Lapozni csak húzással lehet (a nyilak el vannak rejtve). Így jó?",
+ "A nap-buborék a nap alatt vagy fölött nyílik, és eltakar más napokat. Zavar?",
+ "A MA gomb visszaugrik a mai hónapra. Mindig látszik, vagy csak ha máshol vagy?",
+ "A múltbeli napok halványabbak. Jól olvashatók így?",
+ "A naptár a jövőbe is mutatja a tervet. Meddig kell előre látni?"]};
+(function(){var S=PARTS.kal.steps,T0=function(){return Math.max(0,W.todayIdx())};
+ S.push({t:"Megnyitás",est:15,reload:1,pre:{},mem:function(){var t=T0();return FX(t,{miss:t>2?[t-2]:[]})},go:async function(){await waitIntro(9000);await settle(8000);await sl(400);RS.base=posMain();rsave();
+   NOW("megnyitom a naptárt (koppintás a dátumra)");var t0=RPN();await kalOpen();await settle(6000);chk(kalOn(),"a naptár kinyílik");info("nyitás ideje: "+((RPN()-t0)/1000).toFixed(1)+" mp");
+   var m=monthOk();chk(!m,"a mostani hónap helyes ("+kTitle()+")"+(m?" → "+m:""));var bx=rect(q$("#kal .box"));chk(bx&&bx[0]>=-1&&bx[0]+bx[2]<=innerWidth+1&&bx[1]>=-1&&bx[1]+bx[3]<=innerHeight+1,"a naptár teljesen a képernyőn van")}});
+ S.push({t:"Lapozás egy évig előre és vissza",est:45,go:async function(){var bad=[],start=kTitle();for(var i=0;i<12;i++){await swipe(true);NOW("előre: "+kTitle());var m=monthOk();if(m)bad.push(kTitle()+": "+m);var ty=typeOk();if(ty.length)bad.push(kTitle()+": "+ty[0])}
+   for(var j=0;j<12;j++){await swipe(false);NOW("vissza: "+kTitle())}chk(!bad.length,"12 hónap: napok, első nap helye, cím, év, naptípusok"+(bad.length?" → "+bad.slice(0,3).join(" | "):""));chk(kTitle()===start,"12 előre + 12 vissza után ugyanott ("+kTitle()+")")}});
+ S.push({t:"Visszafelé a ciklus elejéig",est:12,go:async function(){var bad=[];for(var i=0;i<3;i++){await swipe(false);NOW("vissza: "+kTitle());var m=monthOk();if(m)bad.push(kTitle()+": "+m)}
+   chk(!bad.length,"a ciklus előtti hónapok is rendben"+(bad.length?" → "+bad.join(" | "):""));info("ciklus előtti napok: "+cells().filter(function(c){return W.dayIdx(c.dataset.iso)<0}).length+" db, jelölés nélkül")}});
+ S.push({t:"MA gomb",est:8,go:async function(){var ma=q$("#kma");if(!ma){chk(false,"nincs MA gomb");return}NOW("MA gomb");ma.click();await sl(2600);var m=W.today();chk(cells()[0]&&cells()[0].dataset.iso.slice(0,7)===m.slice(0,7),"a MA visszaugrik a mai hónapra ("+kTitle()+")");
+   var a=kTitle();ma.click();await sl(1500);chk(kTitle()===a,"a mai hónapon a MA nem csinál semmit")}});
+ S.push({t:"Buborék minden naptípusra",est:40,go:async function(){var seen={},bad=[],td=W.today();
+   for(var pass=0;pass<2;pass++){for(var c of cells()){var k=W.dayIdx(c.dataset.iso),key=(c.dataset.v||"nincs")+(c.dataset.iso<td?"-múlt":c.dataset.iso===td?"-ma":"-jövő");if(seen[key])continue;seen[key]=1;
+       NOW("buborék: "+c.dataset.iso+" ("+key+")");c.click();await sl(1600);var d=q$("#kdet");if(!d||!d.classList.contains("on")){if(/^nincs/.test(key))info("a ciklus előtti napra koppintva nem nyílik buborék");else bad.push(key+": nem nyílt buborék");continue}
+       var tx=d.innerText;if(!tx.trim())bad.push(key+": üres buborék");if(/undefined|NaN|null/.test(tx))bad.push(key+": NaN a buborékban");var r=d.getBoundingClientRect();if(r.bottom>innerHeight+1||r.top<-1)bad.push(key+": a buborék kilóg");
+       var sel=qa$("#kgr .sel").length;if(sel!==1)bad.push(key+": kijelölt napok: "+sel)}
+     if(!pass)await swipe(true)}
+   info("kipróbált naptípusok: "+Object.keys(seen).join(", "));chk(!bad.length,"minden buborék kinyílik, van tartalma, nem lóg ki"+(bad.length?" → "+bad.slice(0,4).join(" | "):""));
+   var d2=q$("#kdet .hd")||q$("#kdet");d2.click();await sl(1600);chk(!q$("#kdet.on"),"a buborék bezárul");q$("#kma").click();await sl(2600)}});
+ S.push({t:"Gyors koppintások",est:12,go:async function(){var cs=cells(),last=null;NOW("10 nap gyors egymásutánban");for(var i=0;i<10;i++){last=cs[Math.floor(Math.random()*cs.length)];last.click();await sl(60+Math.random()*120)}await sl(2500);
+   var d=q$("#kdet.on"),sel=qa$("#kgr .sel");chk(sel.length<=1,"kapkodás után legfeljebb 1 kijelölt nap ("+sel.length+")");chk(!d||sel.length===1,"ha van buborék, egy kijelölt naphoz tartozik");
+   if(d){var h=q$("#kdet .hd")||d;h.click();await sl(1600)}}});
+ S.push({t:"Bezárás animáció közben",est:16,go:async function(){await kalClose();NOW("nyitás, és 0,2 mp múlva bezárás, aztán újra");var t=q$("#todaydate"),r=t.getBoundingClientRect();realTap(r.left+r.width/2,r.top+r.height/2);await sl(200);if(W.__kalClose)W.__kalClose();await sl(300);
+   realTap(r.left+r.width/2,r.top+r.height/2);await sl(3500);var on=kalOn();if(on)await kalClose();await sl(500);chk(!kalOn()&&!openWhat().length,"kapkodás után a naptár rendben bezárul");await kalOpen();chk(kalOn()&&!monthOk(),"utána újra megnyílik, helyes hónappal");await kalClose();await settle(6000);
+   var df=pdiff(posMain(),RS.base);chk(!df.length,"a főoldal a helyén"+(df.length?" → "+df.join(", "):""))}});
+ S.push({t:"Nyit–zár 15×",est:95,go:async function(){var n0=nEl(),miss=0;for(var i=0;i<15;i++){NOW("nyit–zár "+(i+1)+"/15");await kalOpen();if(!kalOn())miss++;await kalClose()}await settle(6000);
+   chk(miss===0,"mind a 15 alkalommal kinyílt ("+(15-miss)+"/15)");chk(nEl()-n0<15,"nem nő az elemek száma ("+n0+" → "+nEl()+")");chk(!junk(),"nem marad szemét")}});
+ S.push({t:"Majom 40 mp",est:52,go:async function(){await kalOpen();var end=Date.now()+40000,steps=0;
+   while(Date.now()<end){var r=Math.random();if(!kalOn()){await kalOpen()}else if(r<.45){var cs=cells();if(cs.length)cs[Math.floor(Math.random()*cs.length)].click()}else if(r<.65)await swipe(Math.random()<.5);
+     else if(r<.75){var m=q$("#kma");if(m)m.click()}else if(r<.88)realTap(Math.random()*innerWidth,Math.random()*innerHeight);else{var d=q$("#kdet.on");if(d)(q$("#kdet .hd")||d).click();else await kalClose()}
+     steps++;NOW("majom: "+steps+". lépés · "+kTitle());await sl(50+Math.random()*600)}
+   if(kalOn())await kalClose();await sl(1500);if(kalOn())await kalClose();await settle(6000);chk(!kalOn()&&!openWhat().length&&!junk(),"majom ("+steps+" lépés) után minden zárva, nincs szemét"+(openWhat().length?" → nyitva: "+openWhat().join(","):""));
+   var df=pdiff(posMain(),RS.base);chk(!df.length,"a főoldal a helyén"+(df.length?" → "+df.join(", "):""))}});
+})();
+/* ═════ 5 · NAPLÓ (PUSH / PULL / LEGS) ═════ */
+async function suite(nm,arg){var lab=(SUITES.filter(function(x){return x[0]===nm})[0]||[nm,nm])[1];
+  for(var pi=0;pi<PG.length;pi++){if(RUN&&RUN.stop)return;var pn=PG[pi];NOW(pn.toUpperCase()+" · "+lab);await openPage(pn);var save0=CUR;CUR=save0+" · "+pn.toUpperCase();var P=ctx(pn);
+    try{await S[nm](P,arg)}catch(e){chk(false,"elakadt: "+(e&&e.message||e))}CUR=save0}}
+PARTS.nap={n:"5 Napló",steps:[],qs:[
+ "Mentés után az űrlap kitöltve marad, a Törlés gombbal üríted. Kényelmes így?",
+ "A súly mezőben a vessző gomb halvány, amíg nem írható. Észrevehető?",
+ "A mentett edzés törléséhez 7 mp-ig kell nyomni. Nem túl hosszú?",
+ "Tipp-színek: piros = vegyél vissza, kék = maradj, zöld = emelhetsz. Egyértelmű?",
+ "A tippek az utolsó edzésből számolnak. Mi legyen, ha egy hétig kimaradtál?",
+ "Az időválasztóban a „MOST” gomb a pontos időre ugrik. Használod?",
+ "Csak az utolsó 5 edzés látszik. Elég?",
+ "A súly megnyitáskor kb. 4,6 mp alatt gördül be. Nem túl hosszú?",
+ "Bemelegítés csak néhány gyakorlatnál van. A többinél nem kell?",
+ "A levezetés lenyitásakor a kép 2 mp alatt úszik le. Jó tempó?",
+ "Ismétlés után 0,8 mp (1-esnél 2 mp) múlva ugrik a RIR-re. Jó így?"]};
+(function(){var St=PARTS.nap.steps;
+ St.push({t:"Előkészítés",est:12,reload:1,pre:{},mem:function(){return {}},go:async function(){await waitIntro(9000);await settle(8000);info("tiszta lappal indul, a valódi adatok érintetlenek")}});
+ SUITES.forEach(function(x){St.push({t:x[1],est:{layout:12,fill:10,empty:6,partial:20,values:12,kpad:10,date:24,time:8,clear:8,draft:10,hist:14,hints:12,deload:8,baddata:6,cross:6}[x[0]]*1.5||14,go:async function(){await suite(x[0])}})});
+ St.push({t:"Majom 20 mp oldalanként",est:95,go:async function(){await suite("monkey",20)}});
+ St.push({t:"Nyit–zár 30× oldalanként",est:235,go:async function(){await suite("leak")}});
+ St.push({t:"Vissza a főoldalra",est:4,go:async function(){await home();OFF=0;chk(!curName(),"a végén a főoldal látszik")}});
+})();
+PORD=["intro","main","kon","kal","nap"];
 })();
 </script>
 <link rel="apple-touch-icon" href="data:image/png;base64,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">
