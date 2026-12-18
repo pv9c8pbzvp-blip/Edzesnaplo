@@ -745,7 +745,7 @@ html.blx #kdet.d2 .bd{overscroll-behavior:none}
 #kdet.d2 svg.kbg path{fill:#111111;stroke:rgba(226,193,111,.4);stroke-width:1;stroke-linejoin:miter;stroke-miterlimit:8}
 #kdet.d2{isolation:isolate}
 #kdet.d2.grow{overflow:hidden!important;min-height:0!important}
-/* a buborék saját rétegen: a kibomlása nem rajzoltatja újra a naptárkártya homályos hátterét (kevesebb akadás) */#kdet.d2{will-change:transform;contain:layout paint style}#kdet.d2.gh>*:not(svg){display:none!important}html.blx #kdet.d2.grow{box-shadow:inset 1px 1px 0 rgba(214,220,228,.18)!important}html.blx #kdet.d2{transition:box-shadow .35s ease-out}#kal .box>i{will-change:transform,opacity}
+/* a buborék saját rétegen: a kibomlása nem rajzoltatja újra a naptárkártya homályos hátterét (kevesebb akadás) */#kdet.d2{will-change:transform;contain:layout paint style}#kdet.d2.gh>*:not(svg){display:none!important}html.blx #kdet.d2.grow{box-shadow:inset 1px 1px 0 rgba(214,220,228,.18)!important}html.blx #kdet.d2{transition:box-shadow .5s cubic-bezier(.4,0,.2,1)}#kal .box>i{will-change:transform,opacity}
 html.klow #kgr>div .n:not(.td){position:relative;transition:color 1.1s cubic-bezier(.45,0,.55,1),text-shadow 1.1s cubic-bezier(.45,0,.55,1),opacity 1.1s cubic-bezier(.45,0,.55,1)}
 html.klow #kgr>div .n:not(.td)::before{content:attr(data-t);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff5464;font-weight:600;text-shadow:0 0 10px rgba(255,84,100,.8),0 0 2px rgba(255,84,100,.6);opacity:0;transition:opacity 1.1s cubic-bezier(.45,0,.55,1);pointer-events:none}
 html.klow #kgr>div.sel .n:not(.td){box-shadow:none!important;opacity:1!important;color:transparent!important;text-shadow:none!important}
@@ -2329,7 +2329,7 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
    /* a buborék a kék csíkból nyílik: előtte semmi nem látszik; amikor a csík kirajzolódott, abból bomlik ki – a keret és a kerek sarkok végig a helyükön */
    var cs0=getComputedStyle(det),pt0=parseFloat(cs0.paddingTop)||0,pb0=parseFloat(cs0.paddingBottom)||0,bw0=(parseFloat(cs0.borderTopWidth)||0)+(parseFloat(cs0.borderBottomWidth)||0),HC=cs0.boxSizing==="border-box"?det.offsetHeight:Math.max(0,det.offsetHeight-pt0-pb0-bw0);det.classList.add("grow");
    var GA=det.animate([{height:"0px",opacity:0},{height:"0px",opacity:1,offset:.04},{height:HC+"px",opacity:1}],{duration:600,delay:420,easing:"cubic-bezier(.3,.7,.25,1)",fill:"backwards"});padSync(GA,pt0,pb0,bw0);GA.onfinish=function(){det.classList.remove("grow","gh");kbg()};det.classList.add("gh");
-   [].forEach.call(det.children,function(ch){if(ch.tagName==="svg")return;ch.animate([{opacity:0},{opacity:1}],{duration:320,delay:1020,easing:"ease-out",fill:"backwards"})})}
+   [].forEach.call(det.children,function(ch){if(ch.tagName==="svg")return;ch.animate([{opacity:0},{opacity:1}],{duration:460,delay:1090,easing:"cubic-bezier(.4,0,.2,1)",fill:"backwards"})})}
   GR.querySelectorAll(".sel").forEach(function(x){x.classList.remove("sel")});cell.classList.add("sel")}
  GR.addEventListener("click",function(e){var c=e.target.closest("div[data-iso]");if(!c||!c.dataset.v)return;
   if(c.dataset.iso>=today())return;
