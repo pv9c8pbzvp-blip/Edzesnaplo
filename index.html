@@ -149,7 +149,7 @@ function buildHud(){if(H||!document.body)return;css();H=el("div");H.id="tstH";if
   var r1=row();r1.appendChild(btn("◀7",function(){if(!RUN)setDay(T.d-7)},"tqar"));r1.appendChild(btn("◀",function(){if(!RUN)setDay(T.d-1)},"tqar"));
   var lb=el("div","tqlb");lbN=el("span","tqn");lbI=el("span","tqi");lb.appendChild(lbN);lb.appendChild(lbI);r1.appendChild(lb);
   r1.appendChild(btn("▶",function(){if(!RUN)setDay(T.d+1)},"tqar"));r1.appendChild(btn("7▶",function(){if(!RUN)setDay(T.d+7)},"tqar"));H.appendChild(r1);
-  var g=el("div","tqg tqx");[["self","Önteszt"],["monkey","Majom 60 mp"],["year","Éves naptár"],["leak","Nyit–zár 50×"],["midnight","Éjfél"],["bg","Háttérbe"],["bad","Rossz adat"],["cmp","Összevetés"],["newref","Új minta"]].forEach(function(x){var b=btn(x[1],function(){go(x[0])});TB[x[0]]=b;g.appendChild(b)});H.appendChild(g);
+  var g=el("div","tqg tqx");[["self","Önteszt"],["monkey","Majom 60 mp"],["year","Éves naptár"],["leak","Nyit–zár 50×"],["midnight","Éjfél"],["bg","Háttérbe"],["bad","Rossz adat"],["cmp","Összevetés"],["anim","Animációk"],["anim4","Animáció ¼×"],["newref","Új minta"]].forEach(function(x){var b=btn(x[1],function(){go(x[0])});TB[x[0]]=b;g.appendChild(b)});H.appendChild(g);
   RL=el("div","tqds tqx");H.appendChild(RL);
   var r9=row("tqx");bStop=btn("Leállítás",function(){if(RUN)RUN.stop=1},"tqfl");r9.appendChild(bStop);r9.appendChild(btn("Ma",function(){if(RUN)return;var r=idxOf(new RD(RD.now()).toISOString().slice(0,10));setDay(r>=0&&r<=LAST?r:7)}));
   r9.appendChild(btn("⋯",function(){T.mn=!T.mn;H.classList.toggle("tqMin",T.mn);save();RST(place,0)}));r9.appendChild(btn("⇅",function(){T.pos=T.pos==="t"?"b":"t";T.y=null;H.classList.toggle("tqTop",T.pos==="t");save();place()}));
@@ -213,6 +213,28 @@ function gaps(){try{var L=document.getElementById("view-launcher");if(!L||L.styl
   var hT=null;[].forEach.call(h.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())hT=W.inkV(n)});if(!hT){var hr=h.getBoundingClientRect();hT=[hr.top,hr.bottom]}
   var P=[[dT,dB],[orc.top,orc.bottom]].concat(fI?[[fI[0],fI[1]]]:[]).concat([[hT[0],hT[1]]]);var g=[P[0][0]-T0];for(var k=1;k<P.length;k++)g.push(P[k][0]-P[k-1][1]);g.push(B0-P[P.length-1][1]);return g}catch(e){return null}}
 
+
+/* ── Animáció-teszt ── */
+function animSample(){var mx=0,n=0;document.getAnimations().forEach(function(a){try{if(mine(a))return;var t=a.effect.getComputedTiming();if(t.iterations===Infinity||t.endTime>5000||a.playState==="finished")return;n++;if(t.endTime>mx)mx=t.endTime}catch(e){}});return {mx:Math.round(mx),n:n}}
+var LFD="";function animLeft(){var n=0;LFD="";document.getAnimations().forEach(function(a){try{if(mine(a))return;var t=a.effect.getComputedTiming();if(t.iterations===Infinity||t.endTime>5000)return;if(a.playState==="running"||a.playState==="pending"){n++;var tg=a.effect.target;LFD=(a.animationName||a.transitionProperty||"JS")+" @"+((tg&&(tg.id||(tg.className&&tg.className.baseVal!==undefined?tg.className.baseVal:tg.className)))||"?")+" "+Math.round(t.endTime)+"ms"}}catch(e){}});return n}
+function clkDay(k){var c=[].filter.call(document.querySelectorAll("#kgr>div[data-iso]"),function(x){return x.dataset.v&&x.dataset.iso<iso(T.d)});var e=c[Math.max(0,c.length-1-k)];return e?clk(e):false}
+function animRun(R,rate){var out=[],keep=T.d,e0=ERR.length,mxAll=[];
+ var S=[["Naptár megnyitása",function(){setDay(100);return closeAll().then(function(){return sl(400)}).then(function(){clk("#todaydate")})},3000],
+  ["Nap megnyitása (buborék)",function(){clkDay(2)},2600],["Másik nap (átcsúszás)",function(){clkDay(3)},2000],
+  ["Nap bezárása",function(){clk("#kdet .hd")||clk("#kdet")},2000],["Hónap lapozása",function(){clk("#kprev")},1900],
+  ["Naptár bezárása",function(){clk("#kcl")},2900],
+  ["Kontroll megnyitása",function(){setDay(81);return sl(400).then(function(){clk("#fntop")})},2900],
+  ["Kontroll: csempeváltás",function(){clk('#bsheet .tch [data-k="me"]')},900],
+  ["Kontroll: mentés",function(){clk("#bsheet .save")},1600],
+  ["Kontroll bezárása",function(){clk("#bsheet .dim")},2000],
+  ["Főoldal: következő nap",function(){setDay(T.d+1)},3000],["Főoldal: előző nap",function(){setDay(T.d-1)},3000]];
+ var i=0;setRate(rate);
+ var step=function(){if(R.stop||i>=S.length)return Promise.resolve();var s=S[i++],e1=ERR.length;prog(s[0]+" ("+i+" / "+S.length+")");
+  return Promise.resolve(s[1]()).then(function(){return sl(60)}).then(function(){var a=animSample();return sl(s[2]).then(function(){var w=0,pl=function(){if(animLeft()>0&&w++<10)return sl(500).then(pl)};return pl()}).then(function(){var lf=animLeft(),ne=ERR.length-e1;
+   if(a.mx)mxAll.push([s[0],a.mx]);
+   out.push(ne?no(s[0]+" – "+ne+" JS-hiba"):lf?no(s[0]+" – "+lf+" mozgás beragadt: "+LFD):ok(s[0]+" – "+(a.n?"leghosszabb mozgása "+a.mx+" ms ("+a.n+" db)":"nincs mérhető mozgás")))})}).then(step)};
+ return step().then(function(){return closeAll()}).then(function(){setRate(1);setDay(keep);
+  out.push("<span style='opacity:.7'>Sebesség: "+(rate===1?"valós":"¼×, lassítva")+". Az idők a mozgások tervezett hossza (a lassítástól függetlenek).</span>");return out})}
 var NAMEN={"Push":"PUSH","Pull":"PULL","Legs":"LEGS","Zone 2":"ZONE 2","Tempó":"TEMPÓ","Pull+Z2":"PULL"};
 var TESTS={
  /* 1. Önteszt */
@@ -323,6 +345,8 @@ var TESTS={
    for(var k2 in ref.s)if(!snap[k2])dd.push(k2+": eltűnt");
    out.push(dd.length?no(dd.length+" eltérés a "+ref.at+"-i mintához:"):ok("Mind a "+Object.keys(snap).length+" elem pontosan a helyén a "+ref.at+"-i mintához képest"));dd.slice(0,12).forEach(function(x){out.push(no(x))});
    out.push("<span style='opacity:.7'>Új minta: az „Új minta” gomb.</span>");return out})},
+ /* 10. Animációk: minden mozgás sorban, a leghosszabb idejükkel; lassítva is (¼×) */
+ anim:function(R){return animRun(R,1)},anim4:function(R){return animRun(R,.25)},
  newref:function(R){try{oR.call(LS,"edz.teszt.ref")}catch(e){}return TESTS.cmp(R)}
 };
 })();
@@ -2280,9 +2304,9 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
   var bl=det.classList.contains("bl"),br=BX.getBoundingClientRect(),dr=det.getBoundingClientRect(),ax=dr.width/2;det._cb=cb;
   [].forEach.call(det.children,function(ch){ch.animate([{opacity:1},{opacity:0}],{duration:220,easing:"ease-in",fill:"forwards"})});
   var cq=getComputedStyle(det),ptq=parseFloat(cq.paddingTop)||0,pbq=parseFloat(cq.paddingBottom)||0,bwq=(parseFloat(cq.borderTopWidth)||0)+(parseFloat(cq.borderBottomWidth)||0),HQ=cq.boxSizing==="border-box"?det.offsetHeight:Math.max(0,det.offsetHeight-ptq-pbq-bwq);det.classList.add("grow");
-  setTimeout(function(){if(det._a)det.classList.add("gh")},230);det._a=det.animate([{height:HQ+"px",paddingTop:ptq+"px",paddingBottom:pbq+"px",opacity:1},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:1,offset:.96},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}],{duration:520,delay:140,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"});
+  setTimeout(function(){if(det._a)det.classList.add("gh")},230);det._a=det.animate([{height:HQ+"px",paddingTop:ptq+"px",paddingBottom:pbq+"px",opacity:1},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:1,offset:.96},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}],{duration:780,delay:140,easing:"cubic-bezier(.55,0,.25,1)",fill:"forwards"});
   var ln=document.createElement("i");ln.style.cssText="position:absolute;z-index:6;pointer-events:none;height:1px;opacity:0;left:"+(dr.left-br.left)+"px;width:"+dr.width+"px;top:"+((bl?dr.top:dr.bottom-1)-br.top)+"px;background:linear-gradient(90deg,rgba(150,200,255,0),rgba(150,200,255,.9) 20%,rgba(150,200,255,.9) 80%,rgba(150,200,255,0));box-shadow:0 0 6px rgba(150,200,255,.5);transform-origin:"+ax+"px 50%";BX.appendChild(ln);
-  /* zárás = a nyitás tükörképe: a csík rögtön ott van a buborék szélén, a buborék visszahúzódik bele, utána a csík összehúzódik */ln.animate([{transform:"scaleX(1)",opacity:0},{transform:"scaleX(1)",opacity:1,offset:.12},{transform:"scaleX(1)",opacity:1,offset:.56,easing:"cubic-bezier(.4,0,.2,1)"},{transform:"scaleX(0)",opacity:0}],{duration:1000,fill:"backwards"});ln.getAnimations()[0].onfinish=ln.getAnimations()[0].oncancel=function(){ln.remove()};
+  /* zárás = a nyitás tükörképe: a csík rögtön ott van a buborék szélén, a buborék visszahúzódik bele, utána a csík összehúzódik */ln.animate([{transform:"scaleX(1)",opacity:0},{transform:"scaleX(1)",opacity:1,offset:.12},{transform:"scaleX(1)",opacity:1,offset:.62,easing:"cubic-bezier(.4,0,.2,1)"},{transform:"scaleX(0)",opacity:0}],{duration:1200,fill:"backwards"});ln.getAnimations()[0].onfinish=ln.getAnimations()[0].oncancel=function(){ln.remove()};
   det._a.onfinish=function(){det._a.cancel();det._a=null;det.classList.remove("on","grow","gh");var c=det._cb;det._cb=null;if(typeof c==="function")c()}}
  var SN={"Fekvenyomás sík padon rúddal":"Fekvenyomás","Ferdepados kézisúlyzós nyomás (30°)":"Ferde nyomás","Vállból nyomás ülve":"Vállból nyomás","Oldalemelés állva csigán":"Oldalemelés","Tárogatás csigán":"Tárogatás","Tricepsz fej felett csigán":"Tricepsz fej felett","Tricepsz letolás csigán":"Tricepsz letolás",
   "Melltámasztós evezés (30°)":"Evezés","Ferdepados bicepsz kézisúlyzóval (60°)":"Ferde bicepsz","Kalapács hajlítás csigán":"Kalapács","Guggolás súllyal":"Guggolás","Combhajlítás állva csigán":"Combhajlítás","Hasprés csigán":"Hasprés","Lábemelés függeszkedve":"Lábemelés"};
@@ -2314,11 +2338,11 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
    var dr=det.getBoundingClientRect(),ln=document.createElement("i");
    ln.style.cssText="position:absolute;z-index:6;pointer-events:none;height:1px;opacity:0;left:"+(dr.left-br.left)+"px;width:"+dr.width+"px;top:"+((bl?dr.top:dr.bottom-1)-br.top)+"px;background:linear-gradient(90deg,rgba(150,200,255,0),rgba(150,200,255,.9) 20%,rgba(150,200,255,.9) 80%,rgba(150,200,255,0));box-shadow:0 0 6px rgba(150,200,255,.5)";
    BX.appendChild(ln);
-   ln.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.42},{transform:"scaleX(1)",opacity:1,offset:.6},{transform:"scaleX(1)",opacity:0}],{duration:1000,easing:"cubic-bezier(.4,0,.2,1)"});ln.getAnimations()[0].onfinish=ln.getAnimations()[0].oncancel=function(){ln.remove()};
+   ln.animate([{transform:"scaleX(0)",opacity:1},{transform:"scaleX(1)",opacity:1,offset:.318},{transform:"scaleX(1)",opacity:1,offset:.455},{transform:"scaleX(1)",opacity:0}],{duration:1320,easing:"cubic-bezier(.4,0,.2,1)"});ln.getAnimations()[0].onfinish=ln.getAnimations()[0].oncancel=function(){ln.remove()};
    /* a buborék a kék csíkból nyílik: előtte semmi nem látszik; amikor a csík kirajzolódott, abból bomlik ki – a keret és a kerek sarkok végig a helyükön */
    var cs0=getComputedStyle(det),pt0=parseFloat(cs0.paddingTop)||0,pb0=parseFloat(cs0.paddingBottom)||0,bw0=(parseFloat(cs0.borderTopWidth)||0)+(parseFloat(cs0.borderBottomWidth)||0),HC=cs0.boxSizing==="border-box"?det.offsetHeight:Math.max(0,det.offsetHeight-pt0-pb0-bw0);det.classList.add("grow");
-   var GA=det.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:1,offset:.04},{height:HC+"px",paddingTop:pt0+"px",paddingBottom:pb0+"px",opacity:1}],{duration:600,delay:420,easing:"cubic-bezier(.3,.7,.25,1)",fill:"backwards"});GA.onfinish=function(){det.classList.remove("grow","gh")};det.classList.add("gh");
-   [].forEach.call(det.children,function(ch){ch.animate([{opacity:0},{opacity:1}],{duration:460,delay:1090,easing:"cubic-bezier(.4,0,.2,1)",fill:"backwards"})})}
+   var GA=det.animate([{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0},{height:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:1,offset:.04},{height:HC+"px",paddingTop:pt0+"px",paddingBottom:pb0+"px",opacity:1}],{duration:900,delay:420,easing:"cubic-bezier(.3,.7,.25,1)",fill:"backwards"});GA.onfinish=function(){det.classList.remove("grow","gh")};det.classList.add("gh");
+   [].forEach.call(det.children,function(ch){ch.animate([{opacity:0},{opacity:1}],{duration:520,delay:1390,easing:"cubic-bezier(.4,0,.2,1)",fill:"backwards"})})}
   GR.querySelectorAll(".sel").forEach(function(x){x.classList.remove("sel")});cell.classList.add("sel")}
  GR.addEventListener("click",function(e){var c=e.target.closest("div[data-iso]");if(!c||!c.dataset.v)return;
   if(c.dataset.iso>=today())return;
@@ -2326,13 +2350,13 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
   if(det.classList.contains("on")&&!det._a&&!det._g){slideTo(c);return}
   if(det.classList.contains("on")){closeDet(function(){show(c)});return}
   show(c)});
- function slideTo(c){det._g=true;var br=BX.getBoundingClientRect(),o=det.getBoundingClientRect(),ob=det.classList.contains("bl"),E="cubic-bezier(.45,0,.2,1)",D=620;
+ function slideTo(c){det._g=true;var br=BX.getBoundingClientRect(),o=det.getBoundingClientRect(),ob=det.classList.contains("bl"),E="cubic-bezier(.45,0,.2,1)",D=900;
   show(c,true);var n=det.getBoundingClientRect(),nb=det.classList.contains("bl");
   if(nb!==ob){det._g=false;det.animate([{opacity:0},{opacity:1}],{duration:500,easing:"ease-out"});return}
   det.style.boxSizing="border-box";
   var k0={height:o.height+"px"},k1={height:n.height+"px"};if(nb){k0.top=(o.top-br.top)+"px";k1.top=(n.top-br.top)+"px"}else{k0.bottom=(br.bottom-o.bottom)+"px";k1.bottom=(br.bottom-n.bottom)+"px"}
   det.animate([k0,k1],{duration:D,easing:E}).onfinish=function(){det._g=false};
-  [].forEach.call(det.children,function(ch){if(ch.tagName!=="svg")ch.animate([{opacity:0,filter:"blur(2px)"},{opacity:1,filter:"blur(0)"}],{duration:480,delay:220,easing:"ease-out",fill:"backwards"})})}
+  [].forEach.call(det.children,function(ch){if(ch.tagName!=="svg")ch.animate([{opacity:0,filter:"blur(2px)"},{opacity:1,filter:"blur(0)"}],{duration:560,delay:360,easing:"ease-out",fill:"backwards"})})}
  det.addEventListener("click",function(e){if(!e.target.closest("ul"))closeDet()});
  BX.addEventListener("click",function(e){if(det.classList.contains("on")&&!e.target.closest("#kdet")&&!e.target.closest("#kgr div[data-iso]")&&!e.target.closest("#kprev,#knext"))closeDet()});
  document.getElementById("kcl").addEventListener("click",function(){closeDet()});
