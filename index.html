@@ -2834,6 +2834,8 @@ positionTodayDate();
   if(window.visualViewport)visualViewport.addEventListener("resize",soon);
   if(window.ResizeObserver){var g=document.querySelector(".launchergroup");if(g)new ResizeObserver(soon).observe(g)}
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(re);
+  /* hideg indítás (12+ óra után az iPhone újraindítja az appot): a felső/alsó biztonsági sáv (Dynamic Island, alsó csík) és a magasság értéke csak az indítás után pár tized mp-cel áll be, és erről nem jön esemény – ezért az első 15 mp-ben figyeljük, és ha változik, még a nyitókép alatt, észrevétlenül újraszámoljuk a főoldal helyét */
+  (function(){var K=function(){return safeT()+"|"+safeB()+"|"+(window.__VH?__VH():innerHeight)+"|"+innerWidth},k0=K(),t0=Date.now(),iv=setInterval(function(){var k=K();if(k!==k0){k0=k;re()}if(Date.now()-t0>15000)clearInterval(iv)},50)})();
   var day=today();function chk(){if(today()!==day){day=today();re()}}
   (function atMidnight(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);setTimeout(function(){chk();atMidnight()},m-n)})();
   setInterval(chk,20000);
