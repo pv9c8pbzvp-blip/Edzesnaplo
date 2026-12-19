@@ -36,7 +36,7 @@ function slowMo(S){var p0=RPN();
   var oa=Element.prototype.animate;Element.prototype.animate=function(){var a=oa.apply(this,arguments);try{a.playbackRate=1/S}catch(e){}return a};
   var seen=new WeakSet();(function lp(){try{document.getAnimations().forEach(function(a){if(seen.has(a))return;seen.add(a);if(a.playbackRate===1)a.playbackRate=1/S})}catch(e){}RRAF(lp)})()}
 function pre(o){REC={t0:RPN(),sp:null,end:null,fr:[],last:null,s2:null,h1:null,vis:[],taps:[],o:o};
-  if(o.slow)slowMo(o.slow);if(o.step)vtOn();if(o.stress)stressOn(o.stress);if(o.monkey)monkeyOn();if(o.kibe)kibeOn();
+  if(o.at){var cv=document.createElement("style");cv.id="tstCv";cv.textContent="html{visibility:hidden!important;background:#000!important}";(document.head||document.documentElement).appendChild(cv)}if(o.slow)slowMo(o.slow);if(o.step)vtOn();if(o.stress)stressOn(o.stress);if(o.monkey)monkeyOn();if(o.kibe)kibeOn();
   if(o.busy){var be=RPN()+5000,bi=RSI(function(){var e=RPN()+10;while(RPN()<e){}if(RPN()>be)RCI(bi)},16)}
   if(o.kill)RST(function(){RS.res.push({ok:true,i:1,t:((PARTS[RS.part]||{steps:[]}).steps[RS.si]||{t:"Gyors újraindítás"}).t+": megszakítva "+o.kill+" ms-nál"});RS.si++;RS.preFor=null;RS.pre=null;RS.ss=null;rsave();location.reload()},o.kill);
   document.addEventListener("visibilitychange",function(){REC.vis.push([Math.round(RPN()-REC.t0),document.hidden?"rejtve":"látszik",REC.end==null])});
@@ -655,7 +655,7 @@ PARTS.iRun.steps.push({t:"Nagyon lassan (8×)",est:60,reload:1,pre:{slow:8},mem:
   await introCheck({max:90000,noN:1,noFr:1})}});
 PARTS.iRun.steps.push({t:"Képkockánként (te léptetsz)",est:120,reload:1,pre:{step:1},mem:introFix,go:async function(){
   for(var i=0;i<60&&document.readyState!=="complete";i++)await sl(50);
-  if(RS.pre&&RS.pre.at){NOW("előreléptetek "+(RS.pre.at/1000).toFixed(2)+" mp-ig…");await sl(30);VRUN(RS.pre.at)}
+  if(RS.pre&&RS.pre.at){NOW("előreléptetek "+(RS.pre.at/1000).toFixed(2)+" mp-ig…");await sl(30);VRUN(RS.pre.at);var cvv=document.getElementById("tstCv");if(cvv)cvv.remove()}
   STEPON=1;NOW("léptess a gombokkal · 1 képkocka = 1/60 mp · ha végeztél: Kész");hud();arDraw();
   await new Promise(function(r){STEPDONE=r});STEPON=0;PLAY=0;info("léptetés vége: "+vtTxt())}});
 
