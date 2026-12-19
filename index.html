@@ -66,7 +66,7 @@ FD.prototype=RD.prototype;FD.now=function(){return RD.now()+OFF};FD.UTC=RD.UTC;F
 if(T.on){W.addEventListener("error",function(e){addErr((e.message||"Hiba")+(e.lineno?" (sor "+e.lineno+")":""))});
   W.addEventListener("unhandledrejection",function(e){addErr("Promise: "+(e.reason&&e.reason.message||e.reason))});
   var ce=console.error;console.error=function(){addErr([].slice.call(arguments).join(" "));return ce.apply(console,arguments)};
-  hookStore();MEM=RS&&RS.mem?Object.assign({},RS.mem):{};OFF=RS&&RS.off||0;W.Date=FD;
+  hookStore();MEM=RS&&RS.mem?Object.assign({},RS.mem):{};OFF=RS&&RS.off||0;W.Date=FD;fingerOn();
   if(RS&&!RS.done&&!RS.stop&&RS.preFor===RS.si&&RS.pre)pre(RS.pre)}
 function start(){T.on=true;save();location.reload()}
 function quit(){T.on=false;save();try{location.reload()}catch(e){}}
@@ -390,6 +390,21 @@ function anReport(){var A=(RS&&RS.an)||{},ks=Object.keys(A);if(!ks.length){info(
   var grp={};ks.forEach(function(k){var d=A[k].d,b=d<0?"végtelen":d<=300?"≤ 0,3 mp (villanás)":d<=700?"0,3–0,7 mp (gyors)":d<=1300?"0,7–1,3 mp (közepes)":d<=2500?"1,3–2,5 mp (lassú)":"> 2,5 mp (nagyon lassú)";(grp[b]=grp[b]||[]).push(k)});
   ["≤ 0,3 mp (villanás)","0,3–0,7 mp (gyors)","0,7–1,3 mp (közepes)","1,3–2,5 mp (lassú)","> 2,5 mp (nagyon lassú)","végtelen"].forEach(function(b){var L=grp[b];if(!L)return;L.sort(function(x,y){return A[x].d-A[y].d});
     info(b+": "+L.length+" féle – "+L.slice(0,6).map(function(k){var p=k.split(" · ");return p[0]+" "+(A[k].d>0?(A[k].d/1000).toFixed(2)+" mp":"")+(A[k].n>1?" ×"+A[k].n:"")}).join("; ")+(L.length>6?" …":""))})}
+/* ═════ ujj-jel: ahová a teszt koppint / húz, ott egy kék kör villan (különben a próbák láthatatlanok) ═════ */
+var FG={t:0,x:-99,y:-99};
+function finger(x,y,drag){if(!document.body||!isFinite(x)||!isFinite(y))return;var n=RPN();if(Math.abs(x-FG.x)<6&&Math.abs(y-FG.y)<6&&n-FG.t<160)return;FG={t:n,x:x,y:y};
+  var d=document.createElement("div");d.style.cssText="position:fixed;left:"+(x-17)+"px;top:"+(y-17)+"px;width:34px;height:34px;border-radius:50%;pointer-events:none;z-index:2147482999;border:2px solid rgba(150,200,255,.95);background:rgba(150,200,255,"+(drag?".12":".28")+");box-shadow:0 0 14px rgba(150,200,255,.7)";
+  document.body.appendChild(d);try{d.animate([{transform:"scale(.6)",opacity:1},{transform:"scale(1)",opacity:1,offset:.25},{transform:"scale(1.25)",opacity:0}],{duration:drag?380:650,easing:"ease-out"}).onfinish=function(){d.remove()}}catch(e){RST(function(){d.remove()},650)}}
+function fingerOn(){function ctr(e){var t=e.target;if(!t||!t.getBoundingClientRect||(t.closest&&t.closest("#tstH")))return null;var r=t.getBoundingClientRect();return r.width||r.height?[r.left+r.width/2,r.top+r.height/2]:null}
+  addEventListener("click",function(e){if(e.isTrusted||!RS||RS.done||RS.stop)return;var p=e.clientX||e.clientY?[e.clientX,e.clientY]:ctr(e);if(p)finger(p[0],p[1])},true);
+  addEventListener("touchstart",function(e){if(e.isTrusted||!RS||RS.done||RS.stop)return;var t=e.changedTouches&&e.changedTouches[0];if(t)finger(t.clientX,t.clientY)},true);
+  addEventListener("touchmove",function(e){if(e.isTrusted||!RS||RS.done||RS.stop)return;var t=e.changedTouches&&e.changedTouches[0];if(t)finger(t.clientX,t.clientY,1)},true);
+  addEventListener("focusin",function(e){if(!RS||RS.done||RS.stop||!e.target.matches||!e.target.matches("input"))return;var p=ctr(e);if(p)finger(p[0],p[1])},true)}
+/* ═════ diagnosztika a főoldal elcsúszásához: minden helyszámításnál feljegyzi a képernyő-méreteket ═════ */
+var DIAG=[];
+function diagOn(){if(!W.positionTodayDate||W.positionTodayDate.__w)return;var o=W.positionTodayDate;W.positionTodayDate=function(){var L=q$("#view-launcher"),s={ih:innerHeight,ch:document.documentElement.clientHeight,vv:W.visualViewport?Math.round(visualViewport.height*10)/10:null,sh:screen.height,st:W.safeT?W.safeT():null,sb:W.safeB?W.safeB():null,sy:Math.round(scrollY),lh:L?Math.round(L.getBoundingClientRect().height):null,t:Math.round(RPN())};
+  var r=o.apply(this,arguments);var h=q$("#fejbtn");s.h1=h?Math.round(h.getBoundingClientRect().top*10)/10:null;DIAG.push(s);if(DIAG.length>40)DIAG.shift();return r};W.positionTodayDate.__w=1}
+function dstr(s){return s?"magasság "+s.ih+" · clientHeight "+s.ch+" · visualViewport "+s.vv+" · felső sáv "+s.st+" · alsó sáv "+s.sb+" · görgetés "+s.sy+" · főoldal "+s.lh+" · cím teteje "+s.h1:"nincs adat"}
 /* ═════ 5 RÉSZES TESZT – közös segédek ═════ */
 function q$(s){return document.querySelector(s)}function qa$(s){return [].slice.call(document.querySelectorAll(s))}
 function rect(e){if(!e)return null;var r=e.getBoundingClientRect();return [r.left,r.top,r.width,r.height].map(function(v){return Math.round(v*100)/100})}
@@ -426,6 +441,7 @@ function startPart(id){if(RUN||(RS&&!RS.done&&!RS.stop))return;RS={part:id,si:0,
 async function go(){var P=PARTS[RS.part];if(!P)return;RUN={stop:0};hud();
   while(RS.si<P.steps.length){var st=P.steps[RS.si];if(RUN.stop||RS.stop)break;
     if(st.reload&&RS.preFor!==RS.si){RS.pre=st.pre||{};RS.mem=st.mem?st.mem():{};RS.off=st.off?st.off():0;RS.preFor=RS.si;RS.ss=Date.now();rsave();NOW("újraindítás…");RST(function(){location.reload()},250);return}
+    if(!st.reload&&(q$("#splash")||document.body.classList.contains("splashing"))){NOW("megvárom az intró végét…");for(var wi=0;wi<100&&(q$("#splash")||document.body.classList.contains("splashing"));wi++)await sl(150);await sl(1500)}
     CUR=st.t;R=[];RS.ss=RS.ss||Date.now();NOW(st.t);var e0=st.reload?0:ERR.length;
     try{await st.go()}catch(e){chk(false,"a teszt elakadt: "+(e&&e.message||e))}
     if(ERR.length>e0)chk(false,"JS-hiba: "+ERR.slice(e0).slice(0,2).join(" | "));
@@ -448,7 +464,7 @@ function el(tag,cls,txt2){var e=document.createElement(tag);if(cls)e.className=c
 function btn(t,fn,cls){var b=el("div","tqb"+(cls?" "+cls:""),t);b.setAttribute("role","button");b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();fn(b)});return b}
 function css(){if(document.getElementById("tstCss"))return;var s=el("style");s.id="tstCss";s.textContent="#tstH,#tstH *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;box-sizing:border-box}"+
  "#tstH{position:fixed;z-index:2147483000;width:min(372px,calc(100vw - 12px));background:rgba(7,8,11,.9);border:1px solid rgba(150,200,255,.4);border-radius:14px;padding:7px 8px;font:12px/1.4 -apple-system,Inter,sans-serif;color:#d6dce4;display:flex;flex-direction:column;gap:6px;max-height:70vh;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);touch-action:none}"+
- "#tstH .tqhd{display:flex;gap:6px;align-items:center}#tstH .tqst{flex:1;min-width:0}#tstH .tqst b{font-weight:600}#tstH .tqnow{color:#96C8FF;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}"+
+ "#tstH .tqhd{display:flex;gap:6px;align-items:center}#tstH .tqst{flex:1;min-width:0}#tstH .tqst b{font-weight:600}#tstH .tqnow{color:#96C8FF;font-size:12px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}"+
  "#tstH .tqr{display:flex;gap:5px;flex-wrap:wrap}#tstH .tqb{padding:7px 9px;border:1px solid rgba(150,200,255,.35);border-radius:9px;background:rgba(150,200,255,.07);color:#d6dce4;font-size:12px;white-space:nowrap;text-align:center}"+
  "#tstH .tqb:active{background:rgba(150,200,255,.25)}#tstH .tqfl{flex:1}#tstH .tqoff{opacity:.35;pointer-events:none}#tstH .tqsel{border-color:#96C8FF;background:rgba(150,200,255,.22)}"+
  "#tstH .tqbody{display:flex;flex-direction:column;gap:6px;min-height:0}#tstH.tqMin .tqbody{display:none}"+
@@ -456,7 +472,7 @@ function css(){if(document.getElementById("tstCss"))return;var s=el("style");s.i
  "#tstH .tqok{color:#1FB58A}#tstH .tqbad{color:#FF5464}#tstH .tqi{color:#96C8FF}#tstH .tqq{border:1px solid rgba(150,200,255,.18);border-radius:9px;padding:6px;margin:5px 0}#tstH .tqq .tqr{margin-top:5px}#tstH .tqq .tqb{padding:5px 7px;font-size:11px}#tstH .tqh{color:#96C8FF;font-weight:600;margin-top:6px}";
  document.head.appendChild(s)}
 function place(){var w=H.offsetWidth,h=H.offsetHeight,x=T.x==null?(innerWidth-w)/2:T.x,y=T.y==null?innerHeight-h-30:T.y;x=Math.max(2,Math.min(innerWidth-w-2,x));y=Math.max(2,Math.min(innerHeight-40,y));H.style.left=x+"px";H.style.top=y+"px"}
-function buildHud(){if(H||!document.body)return;css();H=el("div");H.id="tstH";if(T.mn!==false)H.classList.add("tqMin");
+function buildHud(){if(H||!document.body)return;css();diagOn();H=el("div");H.id="tstH";if(T.mn!==false)H.classList.add("tqMin");
   var hd=el("div","tqhd"),st=el("div","tqst");LB=el("div","","");NL=el("div","tqnow","");st.appendChild(LB);st.appendChild(NL);hd.appendChild(st);
   var mb=btn(H.classList.contains("tqMin")?"▸":"▾",function(b){H.classList.toggle("tqMin");T.mn=H.classList.contains("tqMin");save();b.textContent=T.mn?"▸":"▾";place()});hd.appendChild(mb);
   hd.appendChild(btn("✕",function(){if(RUN||(RS&&!RS.done)){RS&&(RS.stop=1);rsave();if(RUN)RUN.stop=1}T.on=false;save();sput(RK,null);try{location.reload()}catch(e){}}));H.appendChild(hd);
@@ -474,7 +490,7 @@ function hudLite(){if(!LB)return;var id=(RS&&!RS.done&&RS.part)||T.sel||"intro",
   else if(RS&&RS.part===id&&(RS.done||RS.stop)){var f2=RS.res.filter(function(x){return !x.ok}).length,n2=RS.res.filter(function(x){return !x.i}).length;LB.innerHTML="<b>"+P.n+"</b> · "+n2+" próba · <span class="+(f2?"tqbad":"tqok")+">"+(f2?f2+" BUKOTT":"mind sikerült ✓")+"</span>"+(RS.stop&&!RS.done?" (leállítva)":"")}
   else LB.innerHTML="<b>Teszt</b> · "+(P?P.n+" · ~"+mmss(estAll(id)):"");
   NL.textContent=NOWT?"Most: "+NOWT:(RS&&!RS.done?"":"Koppints ide a menüért · húzd, ha útban van")}
-function hud(){if(!H)return;hudLite();var busy=!!RUN||(RS&&!RS.done&&!RS.stop);
+function hud(){if(!H)return;if(H.querySelector("textarea")&&document.activeElement&&document.activeElement.tagName==="TEXTAREA"){hudLite();return}hudLite();var busy=!!RUN||(RS&&!RS.done&&!RS.stop);
   [].forEach.call(H.querySelectorAll(".tqpart"),function(b){b.classList.toggle("tqsel",b.dataset.p===((busy&&RS.part)||T.sel||"intro"));b.classList.toggle("tqoff",busy)});
   var g=H.querySelector(".tqgo");if(g)g.classList.toggle("tqoff",busy);
   var id=(busy&&RS.part)||T.sel||"intro",P=PARTS[id];if(!P||!RL)return;var h="";
@@ -487,7 +503,9 @@ function hud(){if(!H)return;hudLite();var busy=!!RUN||(RS&&!RS.done&&!RS.stop);
   var qa=QA[id]||{},qs=P.qs||[],na=qs.filter(function(q,i){return qa[i]&&qa[i].a}).length,qh=el("div","tqh","Kérdések ("+na+"/"+qs.length+" megválaszolva)");RL.insertBefore(qh,RL.firstChild);
   var qbox=el("div");qs.forEach(function(q,i){var c=el("div","tqq");c.appendChild(el("div","",(i+1)+". "+q));var r=el("div","tqr");
     ["Szándékos, maradjon","Változtasd","Nem tudom"].forEach(function(a){var b=btn(a,function(){QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{a:a});qsave();hud()},"tqfl");if((qa[i]||{}).a===a)b.classList.add("tqsel");r.appendChild(b)});
-    r.appendChild(btn("✎",function(){var v=W.prompt("Megjegyzés a "+(i+1)+". kérdéshez:",(qa[i]||{}).n||"");if(v==null)return;QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{n:v});qsave();hud()}));
+    r.appendChild(btn("✎",function(){/* nem felugró ablak: az megállítaná az appot és a tesztet */if(c.querySelector("textarea"))return;var ta=el("textarea");ta.value=(qa[i]||{}).n||"";ta.placeholder="Megjegyzés…";
+      ta.style.cssText="width:100%;margin-top:5px;min-height:44px;font-size:16px;background:#000;color:#d6dce4;border:1px solid rgba(150,200,255,.4);border-radius:8px;padding:6px;-webkit-user-select:text!important;user-select:text!important";
+      var ok=btn("Kész",function(){QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{n:ta.value.trim()});qsave();hud()});c.appendChild(ta);c.appendChild(ok);ta.focus()}));
     c.appendChild(r);if((qa[i]||{}).n)c.appendChild(el("div","tqi","✎ "+qa[i].n));qbox.appendChild(c)});
   RL.insertBefore(qbox,qh.nextSibling);place()}
 /* ═════ 1 · INTRÓ ═════ */
@@ -509,7 +527,7 @@ async function introCheck(o){o=o||{};var ok=await waitIntro(o.max||15000);chk(ok
   chk(!/undefined|NaN|\[object/.test(mainTxt()),"nincs „undefined / NaN” a főoldalon")}
 PARTS.intro={n:"1 Intró",steps:[],qs:[
  "Miért pont 3 mp az intró? Miért nem lehet átugrani egy koppintással?",
- "Az elején arany vonal nő, aztán kettéválik és kék lesz. Miért vált színt?",
+ "Középen egy jégkék vonal nő, aztán kettéválik, és a felirat két oldalára úszik. Kell ez a vonal?",
  "A betűk 0,4 mp után jönnek elő. Miért nem rögtön?",
  "A betűk körül 1,8 mp-ig fénykör van. Kell?",
  "A háttér 1,9 mp alatt „kapcsol fel” a feketéből. Ez lámpát akar utánozni?",
@@ -521,7 +539,7 @@ PARTS.intro={n:"1 Intró",steps:[],qs:[
 (function(){var S=PARTS.intro.steps;
  for(var i=1;i<=5;i++)(function(i){S.push({t:"Normál indítás "+i+"/5",est:10,reload:1,pre:{},mem:introFix,go:async function(){NOW("nézd: normál intró ("+i+"/5)");await introCheck()}})})(i);
  S.push({t:"Lassítva, 4×",est:24,reload:1,pre:{slow:4},mem:introFix,go:async function(){
-   var ph=[[0,"fekete kép, felkapcsol a lámpa"],[60,"arany vonal nő középen"],[380,"megjelennek a betűk, körülöttük fénykör"],[1450,"a vonal kettéválik, kékre vált, a felirat két oldalára úszik"],[2120,"a felirat lefelé úszik és összemegy, a cím helyére"],[3000,"átadás: eltűnik a nyitókép, beúsznak a főoldal elemei"],[3100,"fény fut végig a csempéken egymás után"]];
+   var ph=[[0,"fekete kép, felkapcsol a lámpa"],[60,"jégkék vonal nő középen"],[380,"megjelennek a betűk, körülöttük fénykör"],[1450,"a vonal kettéválik, és a felirat két oldalára úszik"],[2120,"a felirat lefelé úszik és összemegy, a cím helyére"],[3000,"átadás: eltűnik a nyitókép, beúsznak a főoldal elemei"],[3100,"fény fut végig a csempéken egymás után"]];
    ph.forEach(function(p){RST(function(){if(REC&&REC.end==null||p[0]>=3000)NOW("("+(p[0]/1000).toFixed(1)+" mp) "+p[1])},(p[0]*4)-((RPN()-REC.t0)))});
    [1500,4000,7000,10000,13000].forEach(function(ms){RST(function(){colorScan(q$("#splash")||document.body,"intró "+(ms/4000).toFixed(1)+" mp")},Math.max(0,ms-(RPN()-REC.t0)))});
    await introCheck({max:30000,noN:1,noFr:1})}});
@@ -560,7 +578,7 @@ PARTS.main={n:"2 Főoldal",steps:[],qs:[
  "Mérés után a KONTROLL felirat a nap végéig kint marad (hogy javíthass). Így jó, vagy tűnjön el?",
  "Deload és Kontroll egyszerre: a felirat 4 mp-enként váltakozik. Jó, vagy egyszerre látszódjanak?",
  "Ha lemaradtál, a lenti szöveg más színű (piros), ha előrébb vagy, másmilyen. Érthető így?",
- "Az elemek függőleges helyét a kód számolja ki a tartalomtól függően. Fix legyen minden helyzetben?",
+ "Az elemek függőleges helyét a kód számolja ki a képernyő magasságából. Fix legyen minden helyzetben?",
  "Mi történjen éjfélkor, ha épp nyitva van az app?",
  "Fent a dátum: év, hónap + nap, a hét napja. Kell mind a három?",
  "Koppintáskor kék vonal fut a csempe szélén, a felirat arany. Miért kék?",
@@ -568,7 +586,7 @@ PARTS.main={n:"2 Főoldal",steps:[],qs:[
  "Az „Edzésnapló” címre koppintva most semmi nem történik (a Fejlődés ki van kapcsolva). Így jó?"]};
 (function(){var S=PARTS.main.steps;
  S.push({t:"Alapállapot",est:12,reload:1,pre:{},mem:function(){return FX(9)},off:function(){return offFor(9)},go:async function(){NOW("indul a főoldal, megvárom, amíg nyugalomba áll");await waitIntro(9000);await settle(8000);await sl(500);
-   RS.base=posMain();rsave();info("alap: ciklus 10. napja (Push) – pozíciók rögzítve");okText("alap");chk(fnText()===fnLabel(9),"a lenti szöveg: „"+fnText()+"” (elvárt: „"+fnLabel(9)+"”)")}});
+   RS.base=posMain();redraw();RS.bdiag=DIAG[DIAG.length-1]||null;rsave();info("alap: ciklus 10. napja (Push) – pozíciók rögzítve");info("alap mérete: "+dstr(RS.bdiag));okText("alap");chk(fnText()===fnLabel(9),"a lenti szöveg: „"+fnText()+"” (elvárt: „"+fnLabel(9)+"”)")}});
  S.push({t:"A ciklus minden napja",est:16,go:async function(){var bad=[];for(var t=9;t<=17;t++){var s=await stateAt(t,{},"ciklusnap");
      if(s.got!==s.exp)bad.push((t+1)+". nap: „"+s.got+"” (elvárt „"+s.exp+"”)");if(String(s.n)!==String(t%9+1))bad.push((t+1)+". nap: a nagy szám "+s.n+" (elvárt "+(t%9+1)+")");
      if(s.act||s.b)bad.push((t+1)+". nap: KONTROLL/jelzés látszik, pedig nem kell ("+s.b+")");if(s.g!==glowExp(s.exp))bad.push((t+1)+". nap: a csillogó csempe „"+(s.g||"egyik sem")+"” (elvárt „"+(glowExp(s.exp)||"egyik sem")+"”)");
@@ -619,7 +637,8 @@ PARTS.main={n:"2 Főoldal",steps:[],qs:[
      realTap(r.left+r.width/2,r.top+r.height/2);await sl(140);fx=runningA().length;await sl(2600);o=openWhat();if(rep2===2||!o.length)break;await closeAll();await settle(6000);await sl(300)}
      info(tg[i][0]+": "+(o.length?"megnyílt: "+o.join(", "):"nem nyílt meg semmi")+(fx?"":" · visszajelző animáció nem látszott"));
      if(o.length){NOW("bezárom: "+o.join(", "));await closeAll();await settle(6000);await sl(400)}
-     var df=pdiff(posMain(),RS.base);chk(!df.length&&!openWhat().length&&!junk(),tg[i][0]+": visszatérés után a főoldal ugyanúgy áll"+(df.length?" → "+df.join(", "):"")+(junk()?" → szemét: "+junk():""));
+     var df=pdiff(posMain(),RS.base);if(df.length){info(tg[i][0]+" után – visszatéréskor számolt méret: "+dstr(DIAG[DIAG.length-1]));var before=DIAG.slice(-4).map(function(x){return x.ih+"/"+x.st+"/"+x.h1}).join(" → ");info(tg[i][0]+" – utolsó 4 számítás (magasság/felső sáv/cím): "+before);redraw();await sl(300);info(tg[i][0]+" – újraszámolva most: "+dstr(DIAG[DIAG.length-1])+" · eltérés újraszámolás után: "+(pdiff(posMain(),RS.base).join(", ")||"nincs"))}
+     chk(!df.length&&!openWhat().length&&!junk(),tg[i][0]+": visszatérés után a főoldal ugyanúgy áll"+(df.length?" → "+df.join(", "):"")+(junk()?" → szemét: "+junk():""));
      if(n0&&nEl()-n0>15)chk(false,tg[i][0]+": a 3. nyitás–zárás után is nőtt az elemek száma ("+n0+" → "+nEl()+")")}}});
  S.push({t:"Dupla koppintás",est:12,go:async function(){var e=q$("#view-launcher .day");var r=e.getBoundingClientRect();NOW("gyors dupla koppintás a Push csempére");realTap(r.left+r.width/2,r.top+r.height/2);await sl(60);realTap(r.left+r.width/2,r.top+r.height/2);await sl(2800);
    var o=openWhat();chk(o.length===1&&o[0]==="push","dupla koppintásra pontosan egy oldal nyílik ("+(o.join(", ")||"semmi")+")");await closeAll();await settle(6000);sameMain("dupla koppintás után")}});
@@ -637,7 +656,7 @@ PARTS.main={n:"2 Főoldal",steps:[],qs:[
 /* ═════ 3 · KONTROLL ═════ */
 var KT=36;
 function kOpen(){var t=q$("#fntop");if(!t||!t.classList.contains("act"))return false;var r=t.getBoundingClientRect();t.click();return true}
-async function kClose(){var x=q$("#bsheet .bsx");if(x)x.click();else{var d=q$("#bsheet .dim");if(d)d.click()}await sl(1900)}
+async function kClose(){/* úgy zár, ahogy te: koppintás a sötét részre, a laptól távol */var sh=q$("#bsheet .sh");var r=sh?sh.getBoundingClientRect():{top:400};var y=Math.max(20,r.top-60);if(r.top<90)y=Math.min(innerHeight-20,r.bottom+60);realTap(innerWidth/2,y);await sl(1900)}
 function kOn(){return !!q$("#bsheet.on")}
 function kCur(){var b=q$("#bsheet .tch button.on");return b?b.dataset.k:(q$("#bsheet .kwh")?"w":null)}
 function kVal(){var i=q$("#bsheet .tbig input");return i?i.value:null}
@@ -654,7 +673,7 @@ PARTS.kon={n:"3 Kontroll",steps:[],qs:[
  "Heti mérésnapon csak a testsúly kell. Elég?",
  "A mérőszalag az előző érték ±10%-áig megy. Mi van, ha ennél nagyobb a változás?",
  "Ha egy méretet kihagysz, a KONTROLL felirat fent marad. Ez jó, vagy zavaró?",
- "A lap bezárható a háttérre koppintva és az X-szel is. Kell mindkettő?"]};
+ "A lap csak a sötét részre koppintva zárul be (a lap szélétől 28 px-en belül nem). Elég egyértelmű, vagy kell látható X vagy lehúzás?"]};
 (function(){var S=PARTS.kon.steps;
  S.push({t:"Megnyitás",est:16,reload:1,pre:{},mem:function(){return FX(KT,{noM:[KT],noW:[KT]})},off:function(){return offFor(KT)},go:async function(){await waitIntro(9000);await settle(8000);await sl(400);RS.base=posMain();rsave();
    chk(q$("#fntop").classList.contains("act"),"Kontroll-napon a KONTROLL felirat aktív");NOW("megnyitom a Kontrollt");var t0=RPN();kOpen();await sl(300);var w=await settle(8000);
@@ -688,7 +707,8 @@ PARTS.kon={n:"3 Kontroll",steps:[],qs:[
    kOpen();await sl(4000);chk(!!q$("#bsheet .kwh")&&!qa$("#bsheet .tch button").length,"csak a testsúly mérhető");kPm(1);await sl(200);var v=kNum();q$("#bsheet .save").click();await sl(800);
    chk(kStore().w[W.isoAt(45)]===v,"a testsúly mentődik ("+v+")");await kClose();await settle(6000);info("heti mérés után a KONTROLL felirat: "+(q$("#fntop").classList.contains("act")?"a nap végéig kint marad (javításhoz)":"eltűnik"))}});
  S.push({t:"Bezárás animáció közben",est:16,go:async function(){await kFresh();NOW("nyitás, és 0,3 mp múlva már bezárom");kOpen();await sl(300);await kClose();await sl(100);kOpen();await sl(200);await kClose();await sl(3000);
-   if(kOn()){await kClose();await sl(2000)}chk(!kOn()&&!junk(),"kapkodás után a lap rendben bezárul"+(junk()?" (szemét: "+junk()+")":""));kOpen();await sl(4000);chk(kOn(),"utána újra megnyitható");await kClose();await settle(6000)}});
+   if(kOn()){await kClose();await sl(2000)}if(!kOn()){kOpen();await sl(4000)}var sr=q$("#bsheet .sh").getBoundingClientRect();NOW("koppintás a lap széle mellé (15 px) – nem szabad bezárulnia");realTap(sr.left+sr.width/2,sr.top-15);await sl(1500);chk(kOn(),"a lap szélétől 15 px-re koppintva nem zárul be (véletlen zárás elleni védelem)");await kClose();await sl(500);
+   chk(!kOn()&&!junk(),"kapkodás után a lap rendben bezárul"+(junk()?" (szemét: "+junk()+")":""));kOpen();await sl(4000);chk(kOn(),"utána újra megnyitható");await kClose();await settle(6000)}});
  S.push({t:"Nyit–zár 20×",est:75,go:async function(){await kFresh();var n0=nEl(),e0=ERR.length,miss=0;for(var i=0;i<20;i++){NOW("nyit–zár "+(i+1)+"/20");kOpen();await sl(1700);if(!kOn())miss++;await kClose();await sl(300)}
    await settle(6000);chk(miss===0,"mind a 20 alkalommal kinyílt ("+(20-miss)+"/20)");chk(nEl()-n0<15,"20× nyit–zár után nem nő az elemek száma ("+n0+" → "+nEl()+")");chk(!junk(),"nem marad szemét")}});
  S.push({t:"Majom 40 mp",est:50,go:async function(){await kFresh();kOpen();await sl(3500);var end=Date.now()+40000,steps=0;
@@ -705,7 +725,7 @@ PARTS.kon={n:"3 Kontroll",steps:[],qs:[
 /* ═════ 4 · NAPTÁR ═════ */
 function kalOn(){return !!q$("#kal.on")}
 async function kalOpen(){var t=q$("#todaydate"),r=t.getBoundingClientRect();realTap(r.left+r.width/2,r.top+r.height/2);await sl(3200)}
-async function kalClose(){if(W.__kalClose)W.__kalClose();await sl(2800)}
+async function kalClose(){/* úgy zár, ahogy te: koppintás a naptáron kívülre */var bx=q$("#kal .box"),r=bx?bx.getBoundingClientRect():{top:300,bottom:600};var y=r.top>80?r.top/2:Math.min(innerHeight-20,r.bottom+(innerHeight-r.bottom)/2);realTap(innerWidth/2,y);await sl(2800);if(kalOn()&&W.__kalClose){W.__kalClose();await sl(2800)}}
 function kTitle(){return (q$("#kttl")||{}).textContent+" "+(q$("#kyr")||{}).textContent}
 function cells(){return qa$("#kgr>div[data-iso]")}
 async function swipe(up){var g=q$("#kgr"),r=g.getBoundingClientRect(),x=r.left+r.width/2,y0=r.top+r.height*(up?.75:.25),y1=r.top+r.height*(up?.25:.75);
