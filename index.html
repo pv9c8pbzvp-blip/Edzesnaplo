@@ -1372,7 +1372,7 @@ input[data-kp].kpon{box-shadow:0 0 0 1px rgba(150,200,255,.6),0 0 14px rgba(150,
 /* ════════════════════════════════════════════════════════════════════════════
    JS 1 · ALAP – téma, közös animáció-segédek, görgetés
    ════════════════════════════════════════════════════════════════════════════ */
-document.documentElement.classList.add("blk","blk2","blt","blt2","blx");document.documentElement.classList.add("pg2","cbg");window.__nearCard=function(e,el,m){if(!el)return false;m=m==null?28:m;var r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY;if(x==null)return false;return x>r.left-m&&x<r.right+m&&y>r.top-m&&y<r.bottom+m};
+document.documentElement.classList.add("blk","blk2","blt","blt2","blx");document.documentElement.classList.add("pg2","cbg");/* a kijelző valódi magassága: az iPhone kezdőképernyős módban néha 59 px-lel kisebbet mond (a felső sáv nélkül), és ez oda-vissza vált – ezért az intró és a főoldal ebből számol, nem a pillanatnyi magasságból */window.__VH=function(){var h=window.innerHeight;try{if((navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches))&&innerWidth<innerHeight&&screen.height>h)h=screen.height}catch(e){}return h};window.__nearCard=function(e,el,m){if(!el)return false;m=m==null?28:m;var r=el.getBoundingClientRect(),x=e.clientX,y=e.clientY;if(x==null)return false;return x>r.left-m&&x<r.right+m&&y>r.top-m&&y<r.bottom+m};
 (function(){var sa=navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches);if(!sa)return;
  var maxH=innerHeight,busy=0;
  function portrait(){return innerWidth<innerHeight}
@@ -1739,7 +1739,9 @@ function positionTodayDate(){
   if(!el||!g||!o||!fn||!h)return;
   var td=todayIdx();fn.dataset.n=td>=0&&!fn.classList.contains("idle")?td%9+1:"";
   g.style.position="relative";g.style.top="0px";
-  var T=safeT(),B=window.innerHeight-safeB();
+  /* a kijelző valódi magasságából (lásd __VH); a főoldal magassága is ehhez rögzül, így a változó iPhone-magasság nem tolja el */
+  var VH=window.__VH();if(VH!==window.innerHeight)L.style.setProperty("height",VH+"px","important");else L.style.removeProperty("height");
+  var T=safeT(),B=VH-safeB();
   var y=el.querySelector(".y"),w=el.querySelector(".w");if(!y||!w)return;
   var dT=y.getBoundingClientRect().top-13,dB=(inkRef(w,"H")||inkV(w)||[0,w.getBoundingClientRect().bottom])[1];
   var orc=o.getBoundingClientRect();
@@ -1756,6 +1758,7 @@ function positionTodayDate(){
 positionTodayDate();
 (function(){var B=document.body,L=document.getElementById("view-launcher");if(!L||L.style.display==="none")return;
  positionTodayDate();var h=L.querySelector("h1"),txt=h.textContent.toUpperCase(),sp=document.createElement("div"),W=350;sp.id="splash";
+ /* a nyitókép a kijelző valódi magasságához igazodik (lásd __VH), így a felirat és a vonal nem ugrál, ha az iPhone menet közben más magasságot mond */var VH0=window.__VH();if(VH0===screen.height){sp.style.bottom="auto";sp.style.height=VH0+"px"}
  B.classList.add("splashing");
  var hls=(parseFloat(getComputedStyle(h).letterSpacing)||0)/(parseFloat(getComputedStyle(h).fontSize)||10);
  sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms;letter-spacing:0;padding-left:0">'+txt.split("").map(function(c){return "<span>"+c+"</span>"}).join("")+'</div>';B.appendChild(sp);void sp.offsetWidth;
