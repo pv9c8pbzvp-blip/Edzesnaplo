@@ -466,7 +466,7 @@ function mmss(s){return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
 function copyOut(){var id=(RS&&RS.part)||T.sel,P=PARTS[id];if(!P)return;var L=["TESZT – "+P.n+" – "+new RD().toLocaleString("hu-HU")];
   if(RS&&RS.part===id){var f=RS.res.filter(function(x){return !x.ok}).length,n=RS.res.filter(function(x){return !x.i}).length;L.push(n+" próba, "+(f?f+" BUKOTT":"mind sikerült")+(RS.dur?" ("+RS.dur+" mp)":" (még fut)"));
     RS.res.forEach(function(x){L.push((x.ok?(x.i?(x.sw?"■ ":"ℹ "):"✓ "):"✗ ")+x.t)})}
-  L.push("","KÉRDÉSEK");(P.qs||[]).forEach(function(q,i){var a=(QA[id]||{})[i]||{};L.push((i+1)+". "+q+" → "+(a.a||"–")+(a.n?" ("+a.n+")":""))});
+  
   var t=L.join("\n");try{navigator.clipboard.writeText(t).then(function(){flash("Kimásolva ✓")},function(){showTxt(t)})}catch(e){showTxt(t)}}
 function showTxt(t){var a=el("textarea");a.value=t;a.style.cssText="width:100%;height:160px;font-size:11px;background:#000;color:#d6dce4;border:1px solid #345";RL.innerHTML="";RL.appendChild(a);a.focus();a.select();flash("Jelöld ki és másold")}
 function flash(m){NOW(m);RST(function(){if(NOWT===m)NOW("")},2500)}
@@ -520,14 +520,7 @@ function hud(){if(!H)return;var ir0=H.querySelector(".tqir"),sb0=H.querySelector
     L.filter(function(x){return x.ok&&!x.i}).forEach(function(x){h+="<div><span class=tqok>✓</span> "+x.t.replace(/</g,"&lt;")+"</div>"})}
   else h+="<div>"+P.steps.length+" lépés, kb. "+mmss(estAll(id))+". A valódi adataidhoz nem nyúl.</div>"+P.steps.map(function(s,i){return "<div>"+(i+1)+". "+s.t+"</div>"}).join("");
   RL.innerHTML=h;
-  var qa=QA[id]||{},qs=P.qs||[],na=qs.filter(function(q,i){return qa[i]&&qa[i].a}).length,qh=el("div","tqh","Kérdések ("+na+"/"+qs.length+" megválaszolva)");RL.insertBefore(qh,RL.firstChild);
-  var qbox=el("div");qs.forEach(function(q,i){var c=el("div","tqq");c.appendChild(el("div","",(i+1)+". "+q));var r=el("div","tqr");
-    ["Szándékos, maradjon","Változtasd","Nem tudom"].forEach(function(a){var b=btn(a,function(){QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{a:a});qsave();hud()},"tqfl");if((qa[i]||{}).a===a)b.classList.add("tqsel");r.appendChild(b)});
-    r.appendChild(btn("✎",function(){/* nem felugró ablak: az megállítaná az appot és a tesztet */if(c.querySelector("textarea"))return;var ta=el("textarea");ta.value=(qa[i]||{}).n||"";ta.placeholder="Megjegyzés…";
-      ta.style.cssText="width:100%;margin-top:5px;min-height:44px;font-size:16px;background:#000;color:#d6dce4;border:1px solid rgba(150,200,255,.4);border-radius:8px;padding:6px;-webkit-user-select:text!important;user-select:text!important";
-      var ok=btn("Kész",function(){QA[id]=QA[id]||{};QA[id][i]=Object.assign({},QA[id][i],{n:ta.value.trim()});qsave();hud()});c.appendChild(ta);c.appendChild(ok);ta.focus()}));
-    c.appendChild(r);if((qa[i]||{}).n)c.appendChild(el("div","tqi","✎ "+qa[i].n));qbox.appendChild(c)});
-  RL.insertBefore(qbox,qh.nextSibling);place()}
+  place()}
 /* ═════ 1 · INTRÓ ═════ */
 function introFix(){return FX(10)}
 async function introCheck(o){o=o||{};var ok=await waitIntro(o.max||15000);chk(ok,"az intró befejeződik");if(!ok)return;
