@@ -36,7 +36,7 @@ function slowMo(S){var p0=RPN();
   var oa=Element.prototype.animate;Element.prototype.animate=function(){var a=oa.apply(this,arguments);try{a.playbackRate=1/S}catch(e){}return a};
   var seen=new WeakSet();(function lp(){try{document.getAnimations().forEach(function(a){if(seen.has(a))return;seen.add(a);if(a.playbackRate===1)a.playbackRate=1/S})}catch(e){}RRAF(lp)})()}
 function pre(o){REC={t0:RPN(),sp:null,end:null,fr:[],last:null,s2:null,h1:null,vis:[],taps:[],o:o};
-  if(o.at){var cv=document.createElement("style");cv.id="tstCv";cv.textContent="html{visibility:hidden!important;background:#000!important}";(document.head||document.documentElement).appendChild(cv)}if(o.slow)slowMo(o.slow);if(o.step)vtOn();if(o.stress)stressOn(o.stress);if(o.monkey)monkeyOn();if(o.kibe)kibeOn();
+  if(o.at){var cv=document.createElement("style");cv.id="tstCv";cv.textContent="html{visibility:hidden!important;background:#000!important}";(document.head||document.documentElement).appendChild(cv)}if(o.slow)slowMo(o.slow);if(o.step){vtOn();/* a háttér CSS-animációi (sarki fény, szemcse) nem várhatnak az első léptetésig: addig valós időben futnának, és a léptetett kép eltérne a visszatekert képtől */(function pr(){if(VT>0)return;try{vtAn(0)}catch(e){}RRAF(pr)})()}if(o.stress)stressOn(o.stress);if(o.monkey)monkeyOn();if(o.kibe)kibeOn();
   if(o.busy){var be=RPN()+5000,bi=RSI(function(){var e=RPN()+10;while(RPN()<e){}if(RPN()>be)RCI(bi)},16)}
   if(o.kill)RST(function(){RS.res.push({ok:true,i:1,t:((PARTS[RS.part]||{steps:[]}).steps[RS.si]||{t:"Gyors újraindítás"}).t+": megszakítva "+o.kill+" ms-nál"});RS.si++;RS.preFor=null;RS.pre=null;RS.ss=null;rsave();location.reload()},o.kill);
   document.addEventListener("visibilitychange",function(){REC.vis.push([Math.round(RPN()-REC.t0),document.hidden?"rejtve":"látszik",REC.end==null])});
@@ -494,7 +494,7 @@ function buildHud(){if(H||!document.body)return;css();if(T.on)diagOn();H=el("div
   hd.addEventListener("pointerup",function(){if(dg&&dg.m)save();dg=null});hd.addEventListener("pointercancel",function(){dg=null});
   BODY=el("div","tqbody");var pr=el("div","tqr");PORD.forEach(function(id){var b=btn(PARTS[id].n,function(){if(id==="intro"){T.ir=!T.ir;save();hud();return}pickPart(id)},"tqfl tqpart");b.dataset.p=id;pr.appendChild(b)});BODY.appendChild(pr);
   /* az Intró saját sora */
-  var ir=el("div","tqr tqir");ir.appendChild(btn("Indítás",function(){pickPart("iRun")},"tqfl"));ir.appendChild(btn("Arányok",function(){arSet(!T.ar)},"tqfl tqar"));
+  var ir=el("div","tqr tqir");ir.appendChild(btn("Gyors",function(){pickPart("iGyors")},"tqfl"));ir.appendChild(btn("Lassú",function(){pickPart("iLassu")},"tqfl"));ir.appendChild(btn("Léptetős",function(){pickPart("iLep")},"tqfl"));ir.appendChild(btn("Arányok",function(){arSet(!T.ar)},"tqfl tqar"));
   ir.appendChild(btn("Terhelés",function(){pickPart("iStress")},"tqfl"));ir.appendChild(btn("Majom",function(){pickPart("iMonkey")},"tqfl"));ir.appendChild(btn("Ki-be",function(){pickPart("iKibe")},"tqfl"));BODY.appendChild(ir);
   /* léptető sor (csak képkockánkénti módban) */
   var sb=el("div","tqr tqsb");[["|◀",function(){stepBack(1e9)}],["◀10",function(){stepBack(10)}],["◀",function(){stepBack(1)}],["▶",function(){VS(FR);hudLite();arDraw()}],["▶10",function(){for(var i=0;i<10;i++)VS(FR);hudLite();arDraw()}],["▶▶",function(){playT()}],["Ar",function(){arSet(!T.ar)}],["Kész",function(){if(STEPDONE){var r=STEPDONE;STEPDONE=null;r()}}]].forEach(function(p){sb.appendChild(btn(p[0],p[1],"tqfl"))});BODY.appendChild(sb);
@@ -659,6 +659,7 @@ PARTS.iRun.steps.push({t:"Képkockánként (te léptetsz)",est:120,reload:1,pre:
   STEPON=1;NOW("léptess a gombokkal · 1 képkocka = 1/60 mp · ha végeztél: Kész");hud();arDraw();
   await new Promise(function(r){STEPDONE=r});STEPON=0;PLAY=0;info("léptetés vége: "+vtTxt())}});
 
+PARTS.iGyors={n:"Intró · Gyors",steps:[PARTS.iRun.steps[0]],qs:PARTS.intro.qs};PARTS.iLassu={n:"Intró · Lassú",steps:[PARTS.iRun.steps[1]],qs:PARTS.intro.qs};PARTS.iLep={n:"Intró · Léptetős",steps:[PARTS.iRun.steps[2]],qs:PARTS.intro.qs};
 PARTS.iStress={n:"Intró · Terhelés",steps:[],qs:[]};
 PARTS.iStress.steps.push({t:"Normál intró (összehasonlításnak)",est:12,reload:1,pre:{frT:3500},mem:introFix,go:async function(){NOW("normál intró – mérem a képkockákat");await introCheck({noN:1});RS.fs={n:fst(REC.fr)};rsave();info("normál: "+fsTxt(RS.fs.n))}});
 PARTS.iStress.steps.push({t:"Minden processzormag foglalt",est:14,reload:1,pre:{stress:1,frT:3500},mem:introFix,go:async function(){NOW("a telefon összes magja teljes erővel dolgozik (háttérben) – nézd, akad-e");await introCheck({noDur:1,noFr:1,noN:1});var f=fst(REC.fr);stressOff();RS.fs.a=f;rsave();info("minden mag foglalt: "+fsTxt(f))}});
