@@ -2849,7 +2849,8 @@ window.__poV=1;
     open()};
   var top=document.getElementById("fntop");if(top)top.addEventListener("click",function(e){if(!top.classList.contains("act"))return;e.stopPropagation();window.openBody("m",+top.dataset.d,top.dataset.m)});
 })();
-if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js").catch(function(){});
+/* Offline-mód (service worker) egyelőre kikapcsolva: a korábban telepítettet leállítja és törli a mentett példányát */
+try{if("serviceWorker" in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister()})}).catch(function(){});if(window.caches)caches.keys().then(function(ks){ks.forEach(function(k){if(/^edzesnaplo-/.test(k))caches.delete(k)})}).catch(function(){})}}catch(e){}
 </script>
 <script>
 /* ════════════════════════════════════════════════════════════════════════════
