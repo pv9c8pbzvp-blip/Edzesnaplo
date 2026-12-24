@@ -1,0 +1,78 @@
+# Edzésnapló – leírás annak, aki először látja (ember vagy AI)
+
+Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Egyetlen felhasználója van, iPhone 15 Pro-n.
+**Az app még készül, élesben nem használták.** Ezt a fájlt minden viselkedést érintő módosításnál frissíteni kell.
+
+## 1. Szabályok, mielőtt bármihez nyúlsz
+1. **Feltölteni (push) és törölni csak a felhasználó kifejezett igenje után szabad.** A `main` ágra feltöltött változat azonnal az élő app.
+2. Minden feltöltés előtt fusson le: `python3 teszt/ellenorzes.py`. Csak „MINDEN JÓ” után kérj engedélyt.
+3. Egyszerű, rövid magyar mondatokban írj a felhasználónak. Ne adj neki végigpróbálandó listát.
+4. Ami csak iPhone-on látszik, azt ne nevezd késznek gépi teszt alapján. Kérj képernyőfelvételt, és nézd meg kockánként.
+5. A főoldal elemeinek helye és a kinézet (négy sarokfény, üveggombok) eldöntött dolog. Ne változtasd meg kérés nélkül.
+6. Színek: fekete #000, platina #D6DCE4, jégkék #96C8FF, piros #FF5464, zöld #1FB58A.
+
+## 2. Fájlok
+- `index.html` – az egész app (kinézet, HTML, működés). A tetején tartalomjegyzék van, minden rész kereshető fejléccel kezdődik („JS 4 ·”).
+- `teszt/ellenorzes.py` – a teljes gépi ellenőrzés.
+- `LEIRAS.md` – ez a fájl.
+
+## 3. A terv logikája (JS 2 · ADAT)
+- **Kezdőnap:** `CYCLE_START`, a kódban rögzítve (2026-12-19).
+- **9 napos ciklus:** Push, Pull, Legs, pihenő, Push, Zone 2, Pull, Tempó, pihenő (`SLOT`).
+- **`plan(n)`** a kezdőnaptól minden alkalommal újraszámolja a tervet a kimaradt és az előre dolgozott napokból. A terv nincs elmentve, csak ez a két lista.
+- **Kimaradt nap** (`cycle.miss`): az edzés nem vész el, a sor egy nappal csúszik. Ha már nem férne ki a ciklusban, a Zone 2 összeolvad a következő Pull-lal („Pull + Z2”).
+- **Előre dolgozás** (`cycle.fwd`): pihenőnapon edzel, a pihenő „eltevődik”. A következő kimaradt nap ezt használja el, nem csúszik a terv.
+- **Korlát:** legfeljebb 10 edzésnap lehet egymás után (`MAXRUN`).
+- **Deload:** minden 10. ciklus. A súly 75% (fél kilóra kerekítve), gyakorlatonként eggyel kevesebb sorozat, nincs RIR.
+
+## 4. Lapok
+- **Intro:** kb. 3 mp, a felirat és a két vonal a főoldali helyére repül. Nem hagyható ki. Vészkijárat nincs, a felhasználó nem kérte.
+- **Főoldal:** fent KONTROLL és/vagy DELOAD (ha mindkettő van, váltakozik), dátum (Naptár), három gomb (naplók), lent a mai nap száma és neve (Vészüzemmód). A mai név piros, ha a terv csúszik, zöld, ha előre dolgoztál. Az EDZÉSNAPLÓ felirat nem nyit semmit: a Fejlődés oldal ki van kapcsolva (`FEJ_OFF`).
+- **Naptár:** csak a múltbeli napok nyithatók. A buborék mindig ugyanakkora, minden sor 17,5 px. Napról napra a buborék a pillanatnyi helyéről alakul át (`freeze`, `slideTo`).
+- **Naplók (Push / Pull / Legs):** csak mára vagy tegnapra lehet menteni. Minden mező kötelező: súly 0–999,5 (tizedes csak ,5), ismétlés 1–999, RIR 0–10. Ugyanarra a napra újramentésnél rákérdez. Minden edzés megmarad, a lapon az utolsó 5 látszik.
+- **Kontroll:** testsúly 9 naponta. Méretek a kezdőnapon, a 36. napon, majd 45 naponta. A felirat addig marad kint, amíg nincs kitöltve, előre nem figyelmeztet. A MENTÉS csak a kiválasztott csempét menti, és a következő üresre lép.
+- **Vészüzemmód:** Tegnap / Ma kimaradtnak jelölése nyomva tartással, pihenőnapon előre dolgozás.
+
+## 5. Rejtett viselkedések (szándékosak, a képernyőn semmi nem jelzi őket)
+- **28 px-es védőzóna a kártyák körül** (Naptár, dátumválasztó, Kontroll; `__nearCard`): ha kicsivel a kártya mellé koppintasz, nem zár be. Így egy félrenyúlás nem léptet ki. Bezárni ennél távolabb, a sötét háttérre koppintva lehet.
+- **Naptár lapozása:** függőleges húzás, felfelé a következő hónap, lefelé az előző. A kezdőhónapnál korábbra és 12 hónapnál előbbre nem enged. Nyitott buboréknál nem lapoz.
+- **Buborék bezárása:** a buborékra (a gyakorlatlistán kívül), a kiválasztott napra vagy a naptár üres részére koppintva.
+- **MA felirat:** csak másik hónapban látszik, a mai hónapra visz vissza.
+- **Főoldal:** egy koppintás után 0,9 mp-ig nem fogad újabbat, hogy ne nyíljon meg két lap. Az intro alatt semmi nem koppintható.
+- **Mentett edzés törlése:** 5 mp nyomva tartás, majd további 2 mp piros kitöltés, utána rákérdez.
+- **Napló Törlés gombja:** a beírtakat üríti, és kb. 5 mp-ig vissza lehet vonni ugyanazzal a gombbal.
+- **Vészüzemmód gombjai (Tegnap / Ma / Pihenő):** nyomva tartás. Kb. 1,5 mp után elengedve is végigfut. Ugyanígy lehet visszavonni.
+
+## 6. Tippek a naplóban (a legutóbbi, nem deload edzésből)
+| Mi történt | Mit ír |
+|---|---|
+| minden sorozat elérte a felső határt, a RIR rendben | Emelhetsz |
+| elérte, de a RIR túl alacsony volt | Ne emelj még |
+| nem minden sorozat érte el a felső határt | Maradj ennél |
+| egy-két sorozat az alsó határ alatt | Legközelebb érd el az alsó határt |
+| minden sorozat az alsó határ alatt, vagy kétszer egymás után volt alatta ugyanazon a súlyon | Vegyél vissza |
+
+## 7. Tárolt adatok (localStorage, csak a telefonon)
+| Kulcs | Tartalom |
+|---|---|
+| `pushlog.hist`, `pulllog.hist`, `legslog.hist` | mentett edzések: `{date, st, en, dur, w:{gyakorlat: súly}, s:{"gyakorlat-sorozat": {w, r, i}}, dl}` (`r` ismétlés, `i` RIR, `dl` deload) |
+| `pushlog.draft` stb. | félkész, még nem mentett napló |
+| `cycle.miss`, `cycle.fwd` | kimaradt és előre dolgozott napok dátumai |
+| `body.w`, `body.m` | testsúly és méretek dátum szerint (`bk` bal, `jk` jobb, `me` mellkas, `de` derék, `co` comb, `va` vádli) |
+| `body.last` | az utolsó mérés napja |
+| `teszt.on` | a tesztmód be van kapcsolva |
+
+A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik külön tárolja az adatait.
+
+## 8. iPhone-hibák, amiket már megoldottunk – ne rontsd el újra
+- **59 px-szel rövidebb képernyő:** az iPhone néha a valódinál kisebb magasságot mond. Teljes képernyőnél `window.__VH()` és a `--vhf` változó a helyes, nem az `innerHeight`.
+- **Villogó alsó sáv:** ismétlődő (50 ms-os) képernyőmérés okozta. Az intro alatt ne legyen ismétlődő mérés, a változást `ResizeObserver` figyeli.
+- **Késve beálló biztonsági sáv** hideg indításnál: ugyanez a `ResizeObserver` kezeli.
+- **Lemaradó vonalak:** ami együtt mozog, azt azonos módon mozgasd (`transform`), különben iPhone-on egy képkockát késik.
+- **Fehér villanás indításkor:** a `html` háttere a legelső stílusblokkban fekete. Ott kell maradnia.
+- **Lassú indulás:** a régi offline mód (`sw.js`) minden indításnál a netre várt, ezért kikerült.
+
+## 9. Ideiglenes és hátralévő dolgok
+- **T gomb** a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában. A végén ki kell venni (keresés: `TESZT`, `tstbtn`).
+- **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
+- Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.

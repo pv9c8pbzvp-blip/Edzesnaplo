@@ -1951,7 +1951,7 @@ document.addEventListener("touchmove",function(e){if(!document.querySelector("#k
   [].forEach.call(BX.children,function(c,n){if(c.id==="kmah")return;c.animate([{opacity:0},{opacity:0,offset:oc},{opacity:1}],{duration:DO+n*50,easing:"cubic-bezier(.4,0,.2,1)"})})};
  var closing=false;
  function closeAnim(){if(closing)return;closing=true;var CH=[].slice.call(BX.children),OP=CH.map(function(c){return +getComputedStyle(c).opacity});/* ha épp hónapot vált, a pillanatnyi halványságból tűnik el, nem villan fel */[document.getElementById('kgr'),document.getElementById('kttl')].forEach(function(el){if(el)el.getAnimations().forEach(function(x){x.cancel()})});clearTimeout(BX.__ut);var r=BX.getBoundingClientRect(),AN=window.__kalAnchor,yy=AN||document.querySelector("#todaydate .y"),D=1500,w1=AN?Math.min(120,AN.getBoundingClientRect().width*.6)/46:1;
-  CH.forEach(function(c,n){if(c.id==="kmah")return;c.animate([{opacity:OP[n]},{opacity:0,offset:.3},{opacity:0}],{duration:D,easing:"ease-in",fill:"forwards"})});
+  CH.forEach(function(c,n){c.animate([{opacity:OP[n]},{opacity:0,offset:.3},{opacity:0}],{duration:D,easing:"ease-in",fill:"forwards"})});
   BX.style.transformOrigin="50% 0";
   BX.classList.add("unr");__anc(BX,K,r);BX.animate(__kf(BX,r.height,0,.6,.08),{duration:D,easing:"linear",fill:"forwards"});
   K.animate([{opacity:1},{opacity:1,offset:.2,easing:"cubic-bezier(.4,0,.6,1)"},{opacity:0}],{duration:D,fill:"forwards"});
@@ -2773,33 +2773,31 @@ window.__poV=1;
   function mk(i){var d=document.createElement("div");d.className="kl2 "+(i?"kr":"kl");document.body.appendChild(d);return d}
   function T(x,y,w){return "translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) scaleX("+(w/100).toFixed(4)+")"}
   function hideLab(on){var t=document.getElementById("fntop");if(t)t.classList.toggle("klh",on)}
-  var KQ=[{D:1500,a:.36,b:.6,c:.78,ov:0,cz:.62},{D:1000,a:.4,b:.56,c:.74,ov:.28,cz:.6}];
   var busy=false;
   function close(){if(busy)return;cancelAnimationFrame(window.__kraf||0);if(!box.classList.contains("fl")){box.classList.remove("show");setTimeout(function(){box.classList.remove("on");sh.innerHTML=""},380);return}
-    busy=true;clearTimeout(sh.__ut);var r=sh.getBoundingClientRect(),S2=sides(),Q=window.KAQ||KQ[0],D=Q.D,R2=22,hw=r.width/2-R2,cx=r.left+r.width/2;hideLab(true);
-    [].forEach.call(sh.children,function(c){c.animate([{opacity:1},{opacity:0,offset:.2},{opacity:0}],{duration:D,easing:"ease-in",fill:"forwards"})});
-    __anc(sh,box,r);sh.style.transformOrigin="50% 0";sh.animate(__kf(sh,r.height,0,.36),{duration:D,fill:"forwards"});
+    /* zárás a Naptár mintájára: a kártya a magasságához illő tempóban húzódik vissza, a két vonal egyetlen mozdulattal száll vissza a felirathoz */
+    busy=true;clearTimeout(sh.__ut);var r=sh.getBoundingClientRect(),S2=sides(),R2=22,hw=r.width/2-R2,cx=r.left+r.width/2,CD=Math.round(Math.max(700,Math.min(1000,r.height*2.1))),D=Math.round(CD/.52),LT=900;hideLab(true);
+    [].forEach.call(sh.children,function(c){var o=+getComputedStyle(c).opacity;c.animate([{opacity:o},{opacity:0,offset:.3},{opacity:0}],{duration:D,easing:"ease-in",fill:"forwards"})});
+    __anc(sh,box,r);sh.style.transformOrigin="50% 0";sh.animate(__kf(sh,r.height,0,.6,.08),{duration:D,easing:"linear",fill:"forwards"});
     box.querySelector(".dim").animate([{opacity:1},{opacity:1,offset:.2,easing:"cubic-bezier(.4,0,.6,1)"},{opacity:0}],{duration:D,fill:"forwards"});
-    var DL=D*.86,lns=[],left=2;[[r.left+R2,S2[0]],[cx,S2[1]]].forEach(function(q,i){var ln=mk(i);lns.push(ln);ln.animate([
-      {transform:T(q[0],r.top,hw),opacity:0},{transform:T(q[0],r.top,hw),opacity:1,offset:.36/.86,easing:"cubic-bezier(.45,0,.25,1)"},
-      {transform:T(q[1].x,r.top,q[1].w),opacity:1,offset:Q.cz/.86,easing:"cubic-bezier(.3,0,.2,1)"},
+    var t1=.6*D,DL=t1+LT,lns=[],left=2;[[r.left+R2,S2[0]],[cx,S2[1]]].forEach(function(q,i){var ln=mk(i);lns.push(ln);ln.animate([
+      {transform:T(q[0],r.top,hw),opacity:0},{transform:T(q[0],r.top,hw),opacity:0,offset:(t1-160)/DL},{transform:T(q[0],r.top,hw),opacity:1,offset:t1/DL,easing:"cubic-bezier(.45,0,.2,1)"},
       {transform:T(q[1].x,q[1].y,q[1].w),opacity:1}],{duration:DL,fill:"forwards"}).onfinish=function(){if(--left)return;
-       hideLab(false);lns.forEach(function(l){l.remove()})}});
-    setTimeout(function(){__unanc(sh);box.classList.remove("show","on");[sh,box.querySelector(".dim")].concat([].slice.call(sh.children)).forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});sh.innerHTML="";busy=false},D)}
+       hideLab(false);lns.forEach(function(l){l.remove()});busy=false}});
+    setTimeout(function(){__unanc(sh);box.classList.remove("show","on");[sh,box.querySelector(".dim")].concat([].slice.call(sh.children)).forEach(function(e){e.getAnimations().forEach(function(a){a.cancel()})});sh.innerHTML=""},D)}
   box.querySelector(".dim").addEventListener("click",function(e){if(window.__nearCard&&window.__nearCard(e,sh))return;close()});
   function open(){box.classList.add("on");
-    {box.classList.add("show");var r=sh.getBoundingClientRect(),S2=sides(),Q=window.KAQ||KQ[0],D=Q.D,R2=22,hw=r.width/2-R2,cx=r.left+r.width/2;hideLab(true);
-      [[S2[0],r.left+R2],[S2[1],cx]].forEach(function(q,i){var ln=mk(i),kf=[{transform:T(q[0].x,q[0].y,q[0].w),opacity:0},{transform:T(q[0].x,q[0].y,q[0].w),opacity:1,offset:.04,easing:"cubic-bezier(.45,0,.25,1)"}];
-        if(Q.ov)kf.push({transform:T(q[0].x,r.top-(r.top-q[0].y)*.06,q[0].w),opacity:1,offset:Q.ov,easing:"cubic-bezier(.3,0,.2,1)"});
-        kf.push({transform:T(q[0].x,r.top,q[0].w*(Q.ov?1.6:1)),opacity:1,offset:Q.a,easing:"cubic-bezier(.45,0,.7,.8)"},{transform:T(q[1],r.top,hw),opacity:1,offset:Q.b},{transform:T(q[1],r.top,hw),opacity:1,offset:Q.b+.12},{transform:T(q[1],r.top,hw),opacity:0});
-        ln.animate(kf,{duration:D,fill:"forwards"}).onfinish=function(){ln.remove()}});
-      box.querySelector(".dim").animate([{opacity:0},{opacity:1}],{duration:900,easing:"cubic-bezier(.4,0,.2,1)"});
-      var DO=D+520,ob=Q.b*D/DO,oc=Q.c*D/DO;
+    /* nyitás a Naptár mintájára: a két vonal megállás nélkül, egyszerre száll le és szélesedik ki, a kártya ugyanazzal a lendülettel bomlik ki belőle; a magasabb kártya arányosan tovább nyílik */
+    {box.classList.add("show");var r=sh.getBoundingClientRect(),S2=sides(),LT=850,CT=Math.round(Math.max(1150,Math.min(1650,r.height*3.45))),DO=LT+CT,R2=22,hw=r.width/2-R2,cx=r.left+r.width/2;hideLab(true);
+      [[S2[0],r.left+R2],[S2[1],cx]].forEach(function(q,i){var ln=mk(i);
+        ln.animate([{transform:T(q[0].x,q[0].y,q[0].w),opacity:1,easing:"cubic-bezier(.42,0,.72,.72)"},{transform:T(q[1],r.top,hw),opacity:1,offset:.5,easing:"cubic-bezier(.4,0,.2,1)"},{transform:T(q[1],r.top,hw),opacity:0}],{duration:LT*2,fill:"forwards"}).onfinish=function(){ln.remove()}});
+      box.querySelector(".dim").animate([{opacity:0},{opacity:1}],{duration:LT,easing:"cubic-bezier(.4,0,.2,1)"});
+      var ob=LT/DO,oc=(LT+130)/DO,s0=Math.max(.25,Math.min(1.6,(Math.max(0,r.top-S2[0].y)/LT)/(r.height/CT)));
       __anc(sh,box,r);clearTimeout(sh.__ut);sh.__ut=setTimeout(function(){__unanc(sh)},DO);sh.style.transformOrigin="50% 0";
-      var KF=__kf(sh,r.height,1,ob);KF[2].easing="cubic-bezier(.3,.14,.2,1)";sh.animate(KF,{duration:DO});
-      [].forEach.call(sh.children,function(c,n){c.animate([{opacity:0},{opacity:0,offset:oc},{opacity:1}],{duration:DO+n*30,easing:"cubic-bezier(.4,0,.2,1)"})});
+      var KF=__kf(sh,r.height,1,ob);KF[1].offset=ob-.0015;KF[2].easing="cubic-bezier(.3,"+(.3*s0).toFixed(3)+",.2,1)";sh.animate(KF,{duration:DO,easing:"linear"});
+      [].forEach.call(sh.children,function(c,n){c.animate([{opacity:0},{opacity:0,offset:oc},{opacity:1}],{duration:DO+n*50,easing:"cubic-bezier(.4,0,.2,1)"})});
       }}
-  window.openBody=function(kind,di,mode){var d=isoAt(di),lab=shortDate(di),WO=mode==="w";sh.className="sh";box.classList.toggle("kwo",WO);box.classList.add("fl","kc4","klw","gx3");
+  window.openBody=function(kind,di,mode){if(busy)return;var d=isoAt(di),lab=shortDate(di),WO=mode==="w";sh.className="sh";box.classList.toggle("kwo",WO);box.classList.add("fl","kc4","klw","gx3");
     {var M=ld("body.m",{}),pk2=prevDueK(d),pm=pk2&&M[pk2]?Object.assign({},M[pk2]):{},cm=M[d]||{},KV=5,VAL={};MF.forEach(function(m){VAL[m[0]]=cm[m[0]]!=null?f1(cm[m[0]]):""});
       sh.className="sh kv"+KV;
       function doSave(){var k=cur,v=num(VAL[k]);if(v==null&&pm[k]!=null)v=pm[k];

@@ -1,0 +1,170 @@
+"""Edzésnapló - teljes ellenőrzés. Minden feltöltés előtt futtatandó.
+Futtatás:  python3 teszt/ellenorzes.py [mappa a képeknek]
+Kell hozzá: Python 3, playwright csomag, Chrome (vagy CHROME=/ut/a/chrome). Kb. 5-6 perc.
+Mit néz: 42 állapot (kilógás, átfedés, kódhiba), minden nap buborékja, gyors nyomkodás, mentés és újranyitás.
+Mit NEM lát: az iPhone (Safari) saját hibáit - ahhoz képernyőfelvétel kell a telefonról.
+"""
+import json,random,sys,itertools
+from datetime import date,timedelta
+from playwright.sync_api import sync_playwright
+import os,tempfile,shutil
+U='file://'+os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'));KEP=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp();os.makedirs(KEP,exist_ok=True)
+CHROME=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium');S0=date(2026,12,19)
+iso=lambda i:(S0+timedelta(i)).isoformat()
+FIN="()=>document.getAnimations().forEach(a=>{try{var t=a.effect.getComputedTiming();if(t.iterations!==Infinity)a.finish()}catch(e){}})"
+out=[]
+with sync_playwright() as p:
+    b=p.chromium.launch(executable_path=CHROME,args=['--no-sandbox'])
+    def new(day,st,T=False):
+        c=b.new_context(viewport={'width':393,'height':852},device_scale_factor=1.5,has_touch=True)
+        d=S0+timedelta(day);t="new RD(%d,%d,%d,18,0,0).getTime()"%(d.year,d.month-1,d.day)
+        c.add_init_script("""(function(){var RD=Date,off=%s-RD.now();function D(){var a=arguments;if(!(this instanceof D))return new RD(RD.now()+off).toString();return a.length?new (Function.prototype.bind.apply(RD,[null].concat([].slice.call(a)))):new RD(RD.now()+off)}D.prototype=RD.prototype;D.now=function(){return RD.now()+off};D.parse=RD.parse;D.UTC=RD.UTC;window.Date=D;
+        var s=%s;if(!localStorage.getItem('__s')){localStorage.clear();for(var k in s)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]));localStorage.setItem('__s','1')}
+        document.addEventListener('DOMContentLoaded',function(){var r=document.documentElement.style;r.setProperty('--sat','59px');r.setProperty('--sab','34px')})})();"""%(t,json.dumps(st)))
+        pg=c.new_page();pg._e=[];pg.on('pageerror',lambda e:pg._e.append(str(e)[:150]));pg.goto(U);pg.wait_for_timeout(4300);pg.evaluate("()=>{var b=document.getElementById('tstbtn');if(b)b.style.display='none'}");return pg
+    HOME="""()=>{var q=['#fntop','#todaydate','#view-launcher .day','#view-launcher .day:nth-of-type(3)','#footnote','#view-launcher h1'],o=[],last=-1e9,W=innerWidth;
+     q.forEach(function(s){var e=document.querySelector(s);if(!e||!e.textContent.trim())return;var r=document.createRange();r.selectNodeContents(e);var x=r.getBoundingClientRect();if(x.top<last-1)o.push('átfedés: '+s);last=x.bottom;if(x.left<0||x.right>W)o.push('kilóg: '+s)});return o}"""
+    def add(cs,nm,why,pg,chk=None,clip=None,full=False):
+        f=os.path.join(KEP,'%02d.jpg'%len(out));pg.screenshot(path=f,type='jpeg',quality=72,full_page=full);bad=list(chk or [])+pg._e;out.append([cs,nm,why,f,bad]);bad and print('HIBA:',cs,'|',nm,'|',bad)
+        
+    allBM=lambda n:{'body.m':{iso(q):{'bk':36,'jk':36.5,'me':104,'de':88,'co':59,'va':39} for q in range(n)},'body.w':{iso(q):82.4 for q in range(n)}}
+    # --- tervkeresés
+    pg=new(20,{})
+    P=pg.evaluate("""()=>{function sh(t){var r=plan(t+20),off=false;for(var j=t;j<r.length;j++)if(r[j]!==SLOT[j%9]){off=true;break}return [r[t],off,!!(off&&((r.bk&&r.bk[t]>0)||(r.fw&&r.fw[t])))]}
+      var F={};function T(m,f){localStorage.setItem('cycle.miss',JSON.stringify(m.map(isoAt)));localStorage.setItem('cycle.fwd',JSON.stringify(f.map(isoAt)));for(var t=0;t<30;t++){var x=sh(t),k=x[0]==='Pull+Z2'?'pz':x[2]?'ahead':x[1]?'warn':null;if(k&&!F[k])F[k]=[t,m,f,x[0]]}}
+      for(var a=0;a<12;a++){T([a],[]);T([],[a]);for(var c=a+1;c<14;c++){T([a,c],[]);T([],[a,c])}}localStorage.removeItem('cycle.miss');localStorage.removeItem('cycle.fwd');return F}""")
+    pg.context.close()
+    # --- FŐOLDAL
+    G='Főoldal'
+    names=['Push','Pull','Legs','Pihenő','Push','Zone 2','Pull','Tempó','Pihenő']
+    for d in (1,2,3,5,7):
+        pg=new(d,allBM(8));add(G,'Alul: '+names[d],'nincs teendő fent',pg,pg.evaluate(HOME));pg.context.close()
+    pg=new(4,{});add(G,'Fent: KONTROLL','van elmaradt mérés',pg,pg.evaluate(HOME));pg.context.close()
+    pg=new(82,allBM(120));add(G,'Fent: DELOAD','deload hét',pg,pg.evaluate(HOME));pg.context.close()
+    pg=new(82,{});e=pg.evaluate(HOME);add(G,'Fent: DELOAD és KONTROLL váltakozva (1)','deload hét és mérés is van',pg,e);pg.wait_for_timeout(5300);add(G,'Fent: DELOAD és KONTROLL váltakozva (2)','ugyanaz, 4 mp-cel később',pg,pg.evaluate(HOME));pg.context.close()
+    for k,nm,w in (('pz','Alul: Pull + Z2','összevont nap kihagyás után'),('warn','Eltolt terv (kimaradt nap után)','a jelzés színe más'),('ahead','Előre dolgoztál','a jelzés színe más')):
+        if k in P:
+            t,m,f,v=P[k];pg=new(t,dict(allBM(120),**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f]}));add(G,nm,w,pg,pg.evaluate(HOME));pg.context.close()
+    pg=new(-3,{});add(G,'A ciklus kezdete előtt','alul nincs nap',pg,pg.evaluate(HOME));pg.context.close()
+    # --- adatok
+    ex=None;pg=new(1,{});ex=pg.evaluate("()=>Object.fromEntries(Object.keys(EXCFG).map(k=>[k,EXCFG[k].map(e=>[e[2],e[1],e[3]])]))");SL=pg.evaluate("()=>{var r=plan(130);return r.slice(0,130)}");pg.context.close()
+    def rec(k,i,mode,dl=False,w=60):
+        r={'date':iso(i),'st':'17:00','en':'18:21','dur':'81','s':{},'w':{}}
+        if dl:r['dl']=1
+        for n,(rg,sets,thr) in enumerate(ex[k]):
+            lo,hi=map(int,rg.split('–'));ww=str(w-n*5+.5)
+            r['w'][str(n)]=ww
+            for q in range(sets-(1 if dl else 0)):
+                rr=hi if mode in('up','rir') else lo+1 if mode=='stay' else (lo-1 if q==0 else hi) if mode=='warn' else lo-1
+                x={'w':ww,'r':str(rr)}
+                if not dl:x['i']=str(thr if mode!='rir' else 0)
+                r['s']['%d-%d'%(n,q)]=x
+        return r
+    H={'Push':[],'Pull':[],'Legs':[]}
+    for i in range(0,89):
+        k=SL[i]
+        if k in H and i not in(29,): H[k].append(rec(k,i,['stay','up','rir'][i%3],dl=81<=i<90))
+    full=dict(allBM(120),**{k.lower()+'log.hist':v for k,v in H.items()})
+    # --- NAPTÁR
+    G='Naptár'
+    KAL="()=>{var o=[],B=document.querySelector('#kal .box').getBoundingClientRect();document.querySelectorAll('#kgr .sb').forEach(e=>{var p=e.parentNode.getBoundingClientRect(),r=e.getBoundingClientRect();if(r.width>p.width+2)o.push('felirat szélesebb a cellánál: '+e.textContent);if(r.bottom>B.bottom-2)o.push('kilóg alul: '+e.textContent)});return [...new Set(o)]}"
+    BUB="()=>{var d=document.getElementById('kdet'),o=[];if(!d.classList.contains('on'))return ['nem nyílt meg'];var x=d.getBoundingClientRect(),B=document.querySelector('#kal .box').getBoundingClientRect(),b=d.querySelector('.bd');if(x.top<B.top||x.bottom>B.bottom)o.push('kilóg a kártyából');if(b.scrollHeight>b.clientHeight+1)o.push('nem fér ki minden sor');d.querySelectorAll('li>*').forEach(e=>{if(e.scrollWidth>e.clientWidth+1&&e.clientWidth)o.push('levágott szöveg: '+e.textContent)});return o}"
+    def kal(day,st,nav=0):
+        pg=new(day,st);pg.evaluate("openKal()");pg.wait_for_timeout(2600)
+        for _ in range(abs(nav)): pg.evaluate("document.getElementById('%s').click()"%('knext' if nav>0 else 'kprev'));pg.wait_for_timeout(1500)
+        pg.evaluate(FIN);pg.wait_for_timeout(150);return pg
+    pg=kal(5,full);add(G,'5 soros hónap','december',pg,pg.evaluate(KAL));pg.context.close()
+    pg=kal(50,full);add(G,'4 soros hónap','2027 február, hétfőn kezdődik',pg,pg.evaluate(KAL));pg.context.close()
+    pg=kal(163,full);add(G,'6 soros hónap','2027 május: a sorok szűkebbek',pg,pg.evaluate(KAL));pg.context.close()
+    pg=kal(50,full,1);add(G,'Másik hónap: megjelenik a MA gomb','visszavisz a mai naphoz',pg,pg.evaluate(KAL));pg.context.close()
+    if 'pz' in P:
+        t,m,f,v=P['pz'];pg=kal(t,dict(full,**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f]}));add(G,'Kimaradt nap és Pull+Z2 nap','piros vonal, összevont felirat',pg,pg.evaluate(KAL));pg.context.close()
+    def bub(day,target,st,nm,w):
+        pg=kal(day,st);q=iso(target)
+        pg.evaluate("i=>{var e=document.querySelector('#kgr div[data-iso=\"'+i+'\"]');e&&e.click()}",q);pg.wait_for_timeout(150);pg.evaluate(FIN);pg.wait_for_timeout(250);add(G,nm,w,pg,pg.evaluate(BUB));pg.context.close()
+    f=lambda k,a,z:[i for i in range(a,z) if SL[i]==k][0]
+    bub(60,f('Push',50,58),full,'Buborék: Push','7 gyakorlat');bub(60,f('Pull',50,58),full,'Buborék: Pull','6 gyakorlat');bub(60,f('Legs',44,60),full,'Buborék: Legs','8 gyakorlat, a leghosszabb')
+    dl=f('Legs',81,89);bub(88,dl,full,'Buborék: Legs + Deload','8 gyakorlat és plusz felirat: itt szűkebbek a sorok')
+    bub(88,f('Push',81,89),full,'Buborék: Push + Deload','eggyel kevesebb sorozat')
+    ns=dict(full);kk=SL[f('Legs',44,60)];ns['legslog.hist']=[r for r in H['Legs'] if r['date']!=iso(f('Legs',44,60))];bub(60,f('Legs',44,60),ns,'Buborék: nincs mentett edzés','elfelejtett mentés')
+    bub(60,[i for i in range(50,60) if SL[i] is None][0],full,'Buborék: Pihenő','nincs lista');bub(60,f('Zone 2',48,60),full,'Buborék: Zone 2','nincs lista')
+    if 'warn' in P:
+        ms=dict(full);ms['cycle.miss']=[iso(46)];bub(60,46,ms,'Buborék: Kimaradt','piros felirat')
+    # --- PPL
+    G='Push / Pull / Legs lap'
+    PPL="()=>{var o=[],v=[...document.querySelectorAll('main.daylog')].find(e=>getComputedStyle(e).display!=='none');if(!v)return ['nem nyílt meg'];if(document.documentElement.scrollWidth>innerWidth)o.push('vízszintesen kilóg');v.querySelectorAll('h2,.t,.hint *,.warm *,.dlt *').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&(r.left<0||r.right>innerWidth))o.push('kilóg: '+e.textContent.slice(0,30));if(e.scrollWidth>e.clientWidth+1&&e.clientWidth&&getComputedStyle(e).overflow==='hidden')o.push('levágott: '+e.textContent.slice(0,30))});return [...new Set(o)]}"
+    def ppl(day,k,st,nm,w):
+        pg=new(day,st);pg.evaluate("k=>document.querySelector('#view-launcher .day[data-target='+k+']').click()",k.lower());pg.wait_for_timeout(4200);pg.evaluate(FIN);pg.wait_for_timeout(200);add(G,nm,w,pg,pg.evaluate(PPL));pg.context.close()
+    ppl(0,'Push',{},'Első edzés','még nincs előző adat, nincs tipp')
+    for mode,nm,w in (('up','Tipp: Emelhetsz','minden sorozat elérte a felső határt'),('stay','Tipp: Maradj ennél','nem lett meg mindenhol'),('rir','Tipp: Ne emelj még','a RIR szerint bukásközeli'),('warn','Tipp: figyelmeztetés','egy sorozat az alsó határ alatt'),('down','Tipp: Vegyél vissza','minden sorozat az alsó határ alatt')):
+        ppl(4,'Push',dict(allBM(9),**{'pushlog.hist':[rec('Push',0,mode)]}),nm,w)
+    ppl(dl,'Legs',full,'Deload hét','eggyel kevesebb sorozat, 75% súly, nincs RIR')
+    # --- KONTROLL
+    G='Kontroll'
+    KB="()=>{var s=document.getElementById('bsheet');var o=[];if(!s||getComputedStyle(s).display==='none')return ['nem nyílt meg'];s.querySelectorAll('*').forEach(e=>{var r=e.getBoundingClientRect();if(r.width&&r.height&&e.children.length===0&&e.textContent.trim()&&(r.top<0||r.bottom>innerHeight))o.push('kilóg: '+e.textContent.slice(0,20))});return [...new Set(o)]}"
+    def kon(day,st,nm,w):
+        pg=new(day,st);pg.evaluate("document.getElementById('fntop').click()");pg.wait_for_timeout(3200);add(G,nm,w,pg,pg.evaluate(KB));pg.context.close()
+    kon(0,{},'Teljes mérés','testsúly és 6 méret')
+    w0=allBM(1);kon(9,w0,'Csak testsúly','9 naponta')
+    m0=allBM(1);m0['body.m'][iso(0)].pop('va');m0['body.m'][iso(0)].pop('de');kon(2,m0,'Félig kitöltött','a mentett csempék már számot mutatnak')
+    # --- VÉSZ
+    G='Vészüzemmód'
+    def ves(day,st,nm,w):
+        pg=new(day,st);pg.evaluate("document.getElementById('footnote').click()");pg.wait_for_timeout(4500);er=pg.evaluate("()=>{var v=document.getElementById('view-cycle');return getComputedStyle(v).display==='none'?['nem nyílt meg']:document.documentElement.scrollWidth>innerWidth?['vízszintesen kilóg']:[]}");add(G,nm,w,pg,er);pg.context.close()
+    ves(5,allBM(9),'Átlagos nap','Tegnap és Ma gomb');ves(0,allBM(9),'Legelső nap','nincs tegnap');ves(3,allBM(9),'Pihenőnap','a Ma gomb más');ves(82,allBM(120),'Deload hét','')
+    if 'pz' in P:
+        t,m,f2,v=P['pz'];ves(t,dict(allBM(120),**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f2]}),'Kimaradt nap után','eltolt kör')
+    # --- minden múltbeli nap buborékja + gyors nyomkodás
+    CK="i=>document.querySelector('#kgr div[data-iso=\"'+i+'\"]').click()"
+    pg=new(88,full);pg.evaluate("openKal()");pg.wait_for_timeout(2600);n=0;bad=[];mag=set()
+    for m in range(4):
+        if m: pg.evaluate("document.getElementById('kprev').click()");pg.wait_for_timeout(1500)
+        for i in pg.evaluate("()=>[...document.querySelectorAll('#kgr div.past[data-iso]')].filter(e=>e.dataset.v).map(e=>e.dataset.iso)"):
+            pg.evaluate(CK,i);pg.wait_for_timeout(50);pg.evaluate(FIN);pg.wait_for_timeout(50);n+=1;bad+=[(i,x) for x in pg.evaluate(BUB)]
+            mag|=set(pg.evaluate("()=>[...document.querySelectorAll('#kdet li small')].map(e=>Math.round(e.getBoundingClientRect().height*10)/10)"))
+            pg.evaluate("()=>document.getElementById('kdet').click()");pg.wait_for_timeout(50);pg.evaluate(FIN);pg.wait_for_timeout(50)
+    if len(mag)!=1: bad.append('nem egységes sormagasság: %s'%sorted(mag))
+    extra=[('Naptár: %d nap buborékja'%n,bad+pg._e)]
+    random.seed(3)
+    for _ in range(200):
+        a=random.random()
+        if a<.72: pg.evaluate("n=>{var c=document.querySelectorAll('#kgr div.past[data-iso]');if(c.length)c[n%c.length].click()}",random.randrange(100))
+        elif a<.86: pg.evaluate("document.getElementById(Math.random()<.6?'kprev':'knext').click()")
+        else: pg.evaluate("document.getElementById('kdet').click()")
+        pg.wait_for_timeout(random.choice([15,60,150,300,600]))
+    pg.wait_for_timeout(2500);pg.evaluate("()=>document.getElementById('kdet').click()");pg.wait_for_timeout(1500)
+    r=pg.evaluate("()=>[document.getElementById('kdet').classList.contains('on')?1:0,document.querySelectorAll('#kal .box>i').length,document.querySelectorAll('#kgr .sel').length,+getComputedStyle(document.getElementById('kgr')).opacity]")
+    extra.append(('Naptár: 200 gyors nyomás',([] if r==[0,0,0,1] else ['beragadt: %s'%r])+pg._e));pg.context.close()
+    # --- rejtett védőzóna: 28 px-en belül nem zár, távolabb igen
+    for nm,op,card,on in (('Naptár',"openKal()",'#kal .box',"document.getElementById('kal').classList.contains('on')"),('Kontroll',"document.getElementById('fntop').click()",'#bsheet .sh',"document.getElementById('bsheet').classList.contains('on')")):
+        pg=new(0,{});e=[];pg.evaluate(op);pg.wait_for_timeout(3000)
+        x,y=pg.evaluate("q=>{var r=document.querySelector(q).getBoundingClientRect();return [r.left+r.width/2,r.bottom]}",card)
+        pg.touchscreen.tap(x,y+20);pg.wait_for_timeout(2600)
+        if not pg.evaluate(on): e.append('20 px-re mellé koppintva bezárt')
+        pg.touchscreen.tap(x,y+45);pg.wait_for_timeout(2800)
+        if pg.evaluate(on): e.append('45 px-re koppintva nem zárt be')
+        extra.append(('Védőzóna: '+nm,e+pg._e));pg.context.close()
+    # --- mentés: beírás -> MENTÉS -> tároló -> újranyitás -> naptár
+    for k,day in (('Push',0),('Pull',1),('Legs',2)):
+        pg=new(day,allBM(9));e=[];lo=k.lower()
+        pg.evaluate("k=>document.querySelector('#view-launcher .day[data-target='+k+']').click()",lo);pg.wait_for_timeout(3000)
+        SAVE="k=>document.querySelector('#view-'+k+' [data-role=save]').click()";GET="k=>JSON.parse(localStorage.getItem(k+'log.hist')||'[]')"
+        pg.evaluate(SAVE,lo);pg.wait_for_timeout(400)
+        if pg.evaluate(GET,lo): e.append('üresen is mentett')
+        pg.evaluate("""k=>{var v=document.getElementById('view-'+k),S=(n,x)=>{n.value=x;n.dispatchEvent(new Event('input',{bubbles:true}))};S(v.querySelector('[data-role=st]'),'17:00');
+          v.querySelectorAll('.wr input').forEach((n,i)=>S(n,(40+i*2.5+'').replace('.',',')));v.querySelectorAll('.row[data-k] input').forEach(n=>S(n,n.dataset.f==='r'?'9':'2'))}""",lo);pg.wait_for_timeout(300)
+        pg.evaluate(SAVE,lo);pg.wait_for_timeout(1200);h=pg.evaluate(GET,lo)
+        if len(h)!=1 or h[0]['date']!=iso(day): e.append('nem mentett jól: %s'%str(h)[:120])
+        else:
+            want=sum(x[1] for x in ex[k])
+            if len(h[0]['s'])!=want: e.append('sorozatok: %d a %d helyett'%(len(h[0]['s']),want))
+            if any(x['r']!='9' or x['i']!='2' for x in h[0]['s'].values()) or h[0]['w'].get('1')!='42.5': e.append('rossz érték a mentésben')
+        pg.evaluate(SAVE,lo);pg.wait_for_timeout(500)
+        if not pg.evaluate("k=>!!document.querySelector('#view-'+k+' [data-role=ovyes]')",lo): e.append('nem kérdez rá a felülírásra')
+        pg.reload();pg.wait_for_timeout(4300)
+        if pg.evaluate(GET,lo)!=h: e.append('újranyitás után más az adat')
+        extra.append(('Mentés: '+k,e+pg._e));pg.context.close()
+    b.close()
+hib=[x for x in out if x[4]]+[x for x in extra if x[1]]
+for nm,e in extra: print(('HIBA: ' if e else 'jó: ')+nm,e or '')
+print('%d állapot lefotózva, ebből hibás: %d'%(len(out),sum(1 for x in out if x[4])));print('KÉPEK:',KEP);print('EREDMÉNY:','MINDEN JÓ' if not hib else '%d HIBA'%len(hib));sys.exit(1 if hib else 0)
