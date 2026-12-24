@@ -1339,8 +1339,6 @@ html.lgN .daylog h1 .nt::after{margin-left:-.42em}
 html.pg2 .daylog section.ex .warm{--B:111,214,204;color:#6fd6cc!important}
 html.pg2 .daylog section.ex .warm .wln b,html.pg2 .daylog section.ex .warm .ws>b{color:rgba(111,214,204,.9)!important}
 
-/* iPhone webapp, ha az iOS levágja az app alját (és a visszaállítás sem sikerült): az alsó 44 px-en a fény lágyan belesimul a feketébe – nincs éles vágás */
-html.vpshort:root body::before{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.85) 0%,rgba(0,0,0,.85) calc(100% - 44px),transparent 100%);mask-image:linear-gradient(to bottom,rgba(0,0,0,.85) 0%,rgba(0,0,0,.85) calc(100% - 44px),transparent 100%)}
 
 /* ── SAJÁT SZÁMBILLENTYŰZET – az app saját stílusában: áttetsző, homályosított lap; a gombok átlátszók, csak a keretük látszik, mint a napló mezőinél; a gombok kerete
       ugyanaz, mint a mezőké és gomboké (vékony jégkék perem, fent-balra platina csillanás); platina számok halvány fénnyel.
@@ -1777,7 +1775,7 @@ positionTodayDate();
    var inL=tr.left+lb,inR=innerWidth-inL,room=Math.min(inL,innerWidth-inR)-10,sg=Math.max(8,Math.min(gap0/k0,room*gap0/(gap0+lwF0))),sw=Math.max(10,Math.min(lwF0/k0,room-sg));
    var LC="150,200,255";
    var ds=[[g.left,g.width/2,inL-sg-sw],[g.left+g.width/2,g.width/2,inR+sg]].map(function(a,n){var d=document.createElement("div");
-    d.style.cssText="position:absolute;transform:translateZ(0);backface-visibility:hidden;will-change:left,top,width,opacity;height:1px;top:"+g.top+"px;left:"+a[0]+"px;width:"+a[1]+"px;background:linear-gradient(90deg,"+(n?"rgb("+LC+"),rgba("+LC+",0)":"rgba("+LC+",0),rgb("+LC+")")+");background-repeat:no-repeat;background-size:100% 100%;transition:left .6s cubic-bezier(.3,.4,.35,1),width .6s cubic-bezier(.3,.4,.35,1),top .6s cubic-bezier(.75,0,.55,1)";
+    d.style.cssText="position:absolute;transform:translateZ(0);backface-visibility:hidden;will-change:transform,opacity;transform-origin:0 0;height:1px;top:"+g.top+"px;left:"+a[0]+"px;width:"+a[1]+"px;background:linear-gradient(90deg,"+(n?"rgb("+LC+"),rgba("+LC+",0)":"rgba("+LC+",0),rgb("+LC+")")+");background-repeat:no-repeat;background-size:100% 100%;transition:left .6s cubic-bezier(.3,.4,.35,1),width .6s cubic-bezier(.3,.4,.35,1),top .6s cubic-bezier(.75,0,.55,1)";
     sp.appendChild(d);void d.offsetWidth;d.style.left=a[2]+"px";d.style.width=sw+"px";d.style.top=(ty-.5)+"px";return d});
    setTimeout(function(){
     var hc=getComputedStyle(h),hb=h.getBoundingClientRect(),hrg=document.createRange();hrg.selectNodeContents(h);var hr=hrg.getBoundingClientRect(),
@@ -1797,7 +1795,9 @@ positionTodayDate();
     [[sx,tx1,ty1,k],[s2,tx,ty2,1]].forEach(function(q){q[0].style.transition="transform .85s "+M;q[0].style.transform="translate("+q[1]+"px,calc(-50% + "+q[2]+"px)) scale("+q[3]+")"});
     s2.animate([{opacity:0},{opacity:0,offset:.12},{opacity:1,offset:.55},{opacity:1}],{duration:850,fill:"forwards"});
     sx.animate([{opacity:1},{opacity:1,offset:.3},{opacity:0,offset:.72},{opacity:0}],{duration:850,fill:"forwards"});
-    ds.forEach(function(d,n){d.style.transition="left .85s "+M+",top .85s "+M+",width .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.left=Lx[n]+"px";d.style.top=Ly+"px";d.style.width=lwF+"px";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow})},670);
+    /* a vonalak ugyanúgy transformmal repülnek, mint a felirat: left/top-pal az iPhone-on egy képkockát (max. ~18 px) késtek mögötte */
+    var dpr=window.devicePixelRatio||1,Lyr=Math.round(Ly*dpr)/dpr;
+    ds.forEach(function(d,n){var l0=parseFloat(d.style.left),t0=parseFloat(d.style.top),w0=parseFloat(d.style.width);d.style.transition="transform .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.transform="translate3d("+(Lx[n]-l0)+"px,"+(Lyr-t0)+"px,0) scaleX("+lwF/w0+")";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow})},670);
   },1350+W-250);
  W+=420;
  var swapped=false;function swap(){if(swapped)return;swapped=true;
