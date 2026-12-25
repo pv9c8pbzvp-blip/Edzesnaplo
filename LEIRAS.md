@@ -42,6 +42,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Mentett edzés törlése:** 5 mp nyomva tartás, majd további 2 mp piros kitöltés, utána rákérdez.
 - **Napló Törlés gombja:** a beírtakat üríti, és kb. 5 mp-ig vissza lehet vonni ugyanazzal a gombbal.
 - **Vészüzemmód gombjai (Tegnap / Ma / Pihenő):** nyomva tartás. Kb. 1,5 mp után elengedve is végigfut. Ugyanígy lehet visszavonni.
+- **Kontroll, dupla koppintás:** mentés után 0,7 mp-ig nem ment újra, hogy a következő csempe régi értéke ne mentődjön el véletlenül.
+- **Kontroll, késői mérés:** az érték az esedékes naphoz kerül, nem a mérés napjához. Javítani csak aznap lehet. Bezáráskor a nem mentett érték elvész. A szalag mindig a teljes tartományt mutatja, az előző értéknél áll.
 
 ## 6. Tippek a naplóban (a legutóbbi, nem deload edzésből)
 | Mi történt | Mit ír |
