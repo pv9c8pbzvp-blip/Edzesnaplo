@@ -4,12 +4,17 @@ Kell hozzá: Python 3, playwright csomag, Chrome (vagy CHROME=/ut/a/chrome). Kb.
 Mit néz: 42 állapot (kilógás, átfedés, kódhiba), minden nap buborékja, gyors nyomkodás, mentés és újranyitás.
 Mit NEM lát: az iPhone (Safari) saját hibáit - ahhoz képernyőfelvétel kell a telefonról.
 """
-import json,random,sys,itertools
+import json,random,re,sys,itertools
 from datetime import date,timedelta
 from playwright.sync_api import sync_playwright
-import os,tempfile,shutil
-U='file://'+os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','index.html'));KEP=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp();os.makedirs(KEP,exist_ok=True)
-CHROME=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium');S0=date(2026,12,19)
+import os,tempfile,shutil,http.server,threading,functools
+# helyi webszerverről fut, nem fájlból: fájlként megnyitva a Chrome néha üres tárolót ad újratöltéskor (téves riasztás)
+GY=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
+class _H(http.server.SimpleHTTPRequestHandler):
+    def log_message(self,*a): pass
+_srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(_H,directory=GY));threading.Thread(target=_srv.serve_forever,daemon=True).start()
+U='http://127.0.0.1:%d/index.html'%_srv.server_address[1];KEP=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp();os.makedirs(KEP,exist_ok=True)
+CHROME=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium');S0=date.fromisoformat(re.search(r'CYCLE_START="([\d-]+)"',open(os.path.join(GY,'index.html'),encoding='utf-8').read()).group(1))
 iso=lambda i:(S0+timedelta(i)).isoformat()
 FIN="()=>document.getAnimations().forEach(a=>{try{var t=a.effect.getComputedTiming();if(t.iterations!==Infinity)a.finish()}catch(e){}})"
 out=[]
@@ -74,8 +79,8 @@ with sync_playwright() as p:
         for _ in range(abs(nav)): pg.evaluate("document.getElementById('%s').click()"%('knext' if nav>0 else 'kprev'));pg.wait_for_timeout(1500)
         pg.evaluate(FIN);pg.wait_for_timeout(150);return pg
     pg=kal(5,full);add(G,'5 soros hónap','december',pg,pg.evaluate(KAL));pg.context.close()
-    pg=kal(50,full);add(G,'4 soros hónap','2027 február, hétfőn kezdődik',pg,pg.evaluate(KAL));pg.context.close()
-    pg=kal(163,full);add(G,'6 soros hónap','2027 május: a sorok szűkebbek',pg,pg.evaluate(KAL));pg.context.close()
+    pg=kal((date(2027,2,7)-S0).days,full);add(G,'4 soros hónap','2027 február, hétfőn kezdődik',pg,pg.evaluate(KAL));pg.context.close()
+    pg=kal((date(2027,5,31)-S0).days,full);add(G,'6 soros hónap','2027 május: a sorok szűkebbek',pg,pg.evaluate(KAL));pg.context.close()
     pg=kal(50,full,1);add(G,'Másik hónap: megjelenik a MA gomb','visszavisz a mai naphoz',pg,pg.evaluate(KAL));pg.context.close()
     if 'pz' in P:
         t,m,f,v=P['pz'];pg=kal(t,dict(full,**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f]}));add(G,'Kimaradt nap és Pull+Z2 nap','piros vonal, összevont felirat',pg,pg.evaluate(KAL));pg.context.close()
@@ -164,6 +169,15 @@ with sync_playwright() as p:
         pg.reload();pg.wait_for_timeout(4300)
         if pg.evaluate(GET,lo)!=h: e.append('újranyitás után más az adat')
         extra.append(('Mentés: '+k,e+pg._e));pg.context.close()
+    # --- a kezdőnap előttről maradt adat nem zavarhat be
+    old=(S0-timedelta(6)).isoformat();y=(S0-timedelta(1)).isoformat()
+    pg=new(0,{'body.w':{old:132},'body.m':{old:{'bk':35.3}},'body.last':{'on':y,'d':0,'m':''},'cycle.miss':[y],'cycle.fwd':[old]})
+    e=[];r=pg.evaluate("()=>[todayIdx(),plan(20).slice(0,9).join(),plan(20).slice(9,18).join(),SLOT.join(),document.getElementById('footnote').textContent.replace(/\\s+/g,' ').trim(),document.getElementById('fntop').textContent.trim()]")
+    if r[0]!=0 or r[1]!=r[3] or r[2]!=r[3] or 'Push' not in r[4] or 'Kontroll' not in r[5]: e.append(str(r))
+    pg.evaluate("document.getElementById('fntop').click()");pg.wait_for_timeout(3000)
+    v=pg.evaluate("()=>[...document.querySelectorAll('#bsheet .tch button em')].map(x=>x.textContent.trim())")
+    if len(v)!=7 or any(x!='–' for x in v): e.append('régi mérés látszik: %s'%v)
+    extra.append(('Első nap, régi adatokkal: '+' | '.join(map(str,r[4:])),e+pg._e));pg.context.close()
     b.close()
 hib=[x for x in out if x[4]]+[x for x in extra if x[1]]
 for nm,e in extra: print(('HIBA: ' if e else 'jó: ')+nm,e or '')

@@ -17,7 +17,7 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - `LEIRAS.md` – ez a fájl.
 
 ## 3. A terv logikája (JS 2 · ADAT)
-- **Kezdőnap:** `CYCLE_START`, a kódban rögzítve (2026-12-19).
+- **Kezdőnap:** `CYCLE_START`, a kódban rögzítve (2026-12-25). Áttenni csak ezt a sort kell; a kezdőnap előtti adatokat az app nem veszi figyelembe.
 - **9 napos ciklus:** Push, Pull, Legs, pihenő, Push, Zone 2, Pull, Tempó, pihenő (`SLOT`).
 - **`plan(n)`** a kezdőnaptól minden alkalommal újraszámolja a tervet a kimaradt és az előre dolgozott napokból. A terv nincs elmentve, csak ez a két lista.
 - **Kimaradt nap** (`cycle.miss`): az edzés nem vész el, a sor egy nappal csúszik. Ha már nem férne ki a ciklusban, a Zone 2 összeolvad a következő Pull-lal („Pull + Z2”).
@@ -60,7 +60,6 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 | `cycle.miss`, `cycle.fwd` | kimaradt és előre dolgozott napok dátumai |
 | `body.w`, `body.m` | testsúly és méretek dátum szerint (`bk` bal, `jk` jobb, `me` mellkas, `de` derék, `co` comb, `va` vádli) |
 | `body.last` | az utolsó mérés napja |
-| `teszt.on` | a tesztmód be van kapcsolva |
 
 A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik külön tárolja az adatait.
 
@@ -72,7 +71,6 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 - **Fehér villanás indításkor:** a `html` háttere a legelső stílusblokkban fekete. Ott kell maradnia.
 - **Lassú indulás:** a régi offline mód (`sw.js`) minden indításnál a netre várt, ezért kikerült.
 
-## 9. Ideiglenes és hátralévő dolgok
-- **T gomb** a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában. A végén ki kell venni (keresés: `TESZT`, `tstbtn`).
+## 9. Hátralévő dolgok
 - **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
 - Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.
