@@ -30,7 +30,7 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Főoldal:** fent KONTROLL és/vagy DELOAD (ha mindkettő van, váltakozik), dátum (Naptár), három gomb (naplók), lent a mai nap száma és neve (Vészüzemmód). A mai név piros, ha a terv csúszik, zöld, ha előre dolgoztál. Az EDZÉSNAPLÓ felirat nem nyit semmit: a Fejlődés oldal ki van kapcsolva (`FEJ_OFF`).
 - **Naptár:** csak a múltbeli napok nyithatók. A buborék mindig ugyanakkora, minden sor 17,5 px. Napról napra a buborék a pillanatnyi helyéről alakul át (`freeze`, `slideTo`).
 - **Naplók (Push / Pull / Legs):** csak mára vagy tegnapra lehet menteni. Minden mező kötelező: súly 0–999,5 (tizedes csak ,5), ismétlés 1–999, RIR 0–10. Ugyanarra a napra újramentésnél rákérdez. Minden edzés megmarad, a lapon az utolsó 5 látszik.
-- **Kontroll:** testsúly 9 naponta. Méretek a kezdőnapon, a 36. napon, majd 45 naponta. A felirat addig marad kint, amíg nincs kitöltve, előre nem figyelmeztet. A MENTÉS csak a kiválasztott csempét menti, és a következő üresre lép.
+- **Kontroll:** ugyanúgy nyílik, csukódik és ugyanúgy mosódik el mögötte a főoldal, mint a Naptárnál. Üres MENTÉS-re a csempe pirosan villog, az első beírt értéknél ez elhalványul. Testsúly 9 naponta. Méretek a kezdőnapon, a 36. napon, majd 45 naponta. A felirat addig marad kint, amíg nincs kitöltve, előre nem figyelmeztet. A MENTÉS csak a kiválasztott csempét menti, és a következő üresre lép.
 - **Vészüzemmód:** Tegnap / Ma kimaradtnak jelölése nyomva tartással, pihenőnapon előre dolgozás.
 
 ## 5. Rejtett viselkedések (szándékosak, a képernyőn semmi nem jelzi őket)
