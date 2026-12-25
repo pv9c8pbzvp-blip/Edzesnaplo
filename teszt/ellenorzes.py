@@ -178,17 +178,17 @@ with sync_playwright() as p:
     v=pg.evaluate("()=>[...document.querySelectorAll('#bsheet .tch button em')].map(x=>x.textContent.trim())")
     if len(v)!=7 or any(x!='–' for x in v): e.append('régi mérés látszik: %s'%v)
     extra.append(('Első nap, régi adatokkal: '+' | '.join(map(str,r[4:])),e+pg._e));pg.context.close()
-    # --- Kontroll: dupla koppintás a MENTÉS-re, elírt korábbi súly
-    pg=new(36,{'body.m':{iso(0):{'bk':36,'jk':36.5,'me':104,'de':88,'co':59,'va':39}},'body.w':{iso(i):132 for i in range(0,36,9)}});e=[]
+    # --- Kontroll: dupla koppintás a MENTÉS-re, ±10%-os szalag
+    pg=new(36,{'body.m':{iso(0):{'bk':36,'jk':36.5,'me':104,'de':88,'co':59,'va':39}},'body.w':{iso(i):82 for i in range(0,36,9)}});e=[]
     pg.evaluate("document.getElementById('fntop').click()");pg.wait_for_timeout(3000)
     l=pg.evaluate("[...document.querySelectorAll('#bsheet .ttk span')].map(x=>+x.textContent)")
-    if l[0]>50 or l[-1]<150: e.append('szűk szalag: %s-%s'%(l[0],l[-1]))
+    if (l[0],l[-1])!=(70,95): e.append('a ±10%%-os szalag nem jó: %s-%s'%(l[0],l[-1]))
     q=pg.evaluate("()=>{var r=document.querySelector('#bsheet .save').getBoundingClientRect();return [r.left+r.width/2,r.top+r.height/2]}")
     pg.touchscreen.tap(*q);pg.wait_for_timeout(180);pg.touchscreen.tap(*q);pg.wait_for_timeout(300)
     if iso(36) in pg.evaluate("localStorage.getItem('body.m')"): e.append('dupla koppintás a következőt is mentette')
     pg.wait_for_timeout(700);pg.touchscreen.tap(*q);pg.wait_for_timeout(300)
     if iso(36) not in pg.evaluate("localStorage.getItem('body.m')"): e.append('a következő mentés nem működik')
-    extra.append(('Kontroll: dupla koppintás, elírt súly',e+pg._e));pg.context.close()
+    extra.append(('Kontroll: dupla koppintás, ±10%-os szalag',e+pg._e));pg.context.close()
     # --- két gyors koppintás a főoldalon: csak egy dolog nyílhat
     e=[];Z=['#fntop','#todaydate','#view-launcher .day','#footnote']
     for x,y in itertools.permutations(Z,2):

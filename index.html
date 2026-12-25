@@ -2825,7 +2825,7 @@ window.__poV=1;
           function chv(k){var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
           var TOUCH={};
           function chips(){if(WO)return '<div class="tch two"><div class="kwh">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
-          function draw(){/* mindig a teljes tartomány, az előző értéknél állva: egy elírt korábbi mérés ne zárja ki a valódit */var r=RG[cur],s=.1,n=Math.round((r[1]-r[0])/s),lb='';for(var c=0;c<=n;c+=10)lb+='<span style="left:'+(c*TW)+'px">'+Math.round(r[0]+c*s)+'</span>';
+          function draw(){var r=(function(){var a=RG[cur],pv=pm[cur];if(pv==null)return a;return [Math.max(a[0],Math.floor(pv*.9/5)*5),Math.min(a[1],Math.ceil(pv*1.1/5)*5)]})(),s=.1,n=Math.round((r[1]-r[0])/s),lb='';for(var c=0;c<=n;c+=10)lb+='<span style="left:'+(c*TW)+'px">'+Math.round(r[0]+c*s)+'</span>';
             var REST='<div class="tbig"><button type="button" class="tpm" data-s="-1">−</button><input id="bm_'+cur+'" inputmode="none" readonly tabindex="-1" placeholder="–" value="'+VAL[cur]+'"><span class="tun">'+un(cur).toUpperCase()+'</span><button type="button" class="tpm" data-s="1">+</button></div><div class="sub" id="eds">'+subTxt(cur)+'</div>'+
               '<div class="trw"><div class="trl"><div class="ttk" style="width:'+(n*TW+1)+'px">'+lb+'</div></div><div class="tmid"></div></div>'+FOOT;
             var ot=sh.querySelector(".tch"),first=!ot;cancelAnimationFrame(window.__kraf||0);
