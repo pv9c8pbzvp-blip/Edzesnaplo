@@ -74,5 +74,6 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 - **Lassú indulás:** a régi offline mód (`sw.js`) minden indításnál a netre várt, ezért kikerült.
 
 ## 9. Hátralévő dolgok
+- **T gomb** (ideiglenes) a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában, a mai naphoz igazítva (ma a 131. nap). Kapcsolója a `teszt.on` kulcs. A végén ki kell venni (keresés: `TESZT`, `tstbtn`).
 - **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
 - Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.

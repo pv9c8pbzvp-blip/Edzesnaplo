@@ -14,7 +14,7 @@ class _H(http.server.SimpleHTTPRequestHandler):
     def log_message(self,*a): pass
 _srv=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(_H,directory=GY));threading.Thread(target=_srv.serve_forever,daemon=True).start()
 U='http://127.0.0.1:%d/index.html'%_srv.server_address[1];KEP=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp();os.makedirs(KEP,exist_ok=True)
-CHROME=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium');S0=date.fromisoformat(re.search(r'CYCLE_START="([\d-]+)"',open(os.path.join(GY,'index.html'),encoding='utf-8').read()).group(1))
+CHROME=os.environ.get('CHROME') or shutil.which('google-chrome') or shutil.which('chromium');S0=date.fromisoformat(re.search(r'CYCLE_START=(?:window\.__TESZT\|\|)?"([\d-]+)"',open(os.path.join(GY,'index.html'),encoding='utf-8').read()).group(1))
 iso=lambda i:(S0+timedelta(i)).isoformat()
 FIN="()=>document.getAnimations().forEach(a=>{try{var t=a.effect.getComputedTiming();if(t.iterations!==Infinity)a.finish()}catch(e){}})"
 out=[]
