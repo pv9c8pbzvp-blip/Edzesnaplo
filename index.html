@@ -886,6 +886,11 @@ body.splashdone #fntop{animation:fdI .5s ease-out}
 html.blx #kal .box,#bsheet.kc4.gx3 .sh{background-color:rgba(6,7,8,.88)!important}
 #bsheet.kc4 .tch em,#bsheet.kc4 .tch em.pv{opacity:1!important}
 #bsheet.kc4 .tbig input{pointer-events:none}
+/* a kiválasztott csempe kerete és a számok színe átúszik, nem ugrik */
+#bsheet.kc4.gx3 .tch button{transition:box-shadow .38s ease-in-out,transform .12s!important}
+/* amíg a kiválasztott csempe pirosan villan, a kék kerete elhalványul, hogy a két szín ne keveredjen */
+#bsheet.kc4.gx3 .tch .on.miss{box-shadow:inset 0 0 0 1px rgba(var(--gt),.26),inset 1px 1px 0 rgba(214,220,228,.32),inset -1px -1px 0 rgba(var(--gt),.14),inset 0 0 12px rgba(var(--gt),.06),0 0 12px rgba(var(--gt),0)!important}
+#bsheet.kc4 .tch em{transition:color .3s ease,-webkit-text-fill-color .3s ease,text-shadow .3s ease}
 #bsheet.kc4.gx3 .tbig.ch input{color:#96c8ff!important;-webkit-text-fill-color:#96c8ff!important}
 /* Kontroll: átállított vagy ma már mentett csempe kékkel, a többi fehér; kilépéskor a MENTÉS figyelmeztető villanása */
 #bsheet.kc4.gx3 .tch button.ch em{color:#96c8ff!important;-webkit-text-fill-color:#96c8ff!important;opacity:1!important;text-shadow:0 0 10px rgba(150,200,255,.7)}
@@ -2850,13 +2855,24 @@ window.__poV=1;
         {
           var TW=6,BWt=ld("body.w",{}),pwk=prevDueW(d),UN={w:"kg"},STP={w:.1},MID={w:5};RG.w=[50,150];DF.w=80;pm.w=pwk&&BWt[pwk]!=null?BWt[pwk]:null;VAL.w=BWt[d]!=null?f1(BWt[d]):"";NM.w="Testsúly";
           var KS=[["w","Testsúly"]].concat(MF);window.__kBW=BWt;function isSv(k){return k==="w"?BWt[d]!=null:cm[k]!=null}
-          window.__ksaved=function(ksv){var k=cur,nx=null;if(!WO&&isSv(k)){var ks=["w","bk","me","jk","co","de","va"],i=ks.indexOf(k);for(var j=1;j<ks.length;j++){var c=ks[(i+j)%ks.length];if(!isSv(c)){nx=c;break}}}
-            if(nx){cur=nx;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur])}draw();void sh.offsetWidth;ksv.forEach(function(q){var b=tile(q);if(b)b.classList.add("sav")});rest().forEach(redOn)};
-          function redOn(k){var b=tile(k);if(b)b.classList.add("miss")}
+          /* mentés után: ami mentődött, kéken, ami kimaradt, pirosan villan, egyszerre. A keret csak akkor úszik át a következő mentetlen csempére, amikor a piros már kialudt (ha közben nem nyúlt hozzá máshoz), így egy csempén sosem látszik egyszerre kék és piros */
+          window.__ksaved=function(ksv){clearTimeout(sh.__p1);var k=cur,ses=sh.__ses,tn=sh.__tn||0,
+              live=function(){return sh.__ses===ses&&!busy&&document.getElementById("bsheet").classList.contains("show")};
+            draw();void sh.offsetWidth;ksv.forEach(function(q){var b=tile(q);if(b)b.classList.add("sav")});rest().forEach(redOn);
+            sh.__p1=setTimeout(function adv(){if(!live()||WO||cur!==k||(sh.__tn||0)!==tn||!isSv(k))return;var ks=["w","bk","me","jk","co","de","va"],i=ks.indexOf(k);for(var j=1;j<ks.length;j++){var c=ks[(i+j)%ks.length];if(!isSv(c)){if(runs(c,/^kmiss$/)){sh.__p1=setTimeout(adv,60);return}go(c);break}}},1200)};
+          /* váltás másik csempére: a régi szám, különbség és vonalzó kialszik, utána jön fel az új (nem íródnak egymásra) */
+          function go(k){if(k===cur){return}cancelAnimationFrame(window.__kraf||0);
+            var old=[".tbig",".sub",".trw"].map(function(q){var e=sh.querySelector(q);if(!e)return null;var c=e.cloneNode(true),z=c.style;c.setAttribute("aria-hidden","true");[].forEach.call(c.querySelectorAll("[id]"),function(x){x.removeAttribute("id")});c.removeAttribute("id");c.classList.add("xold");
+              z.position="absolute";z.left=e.offsetLeft+"px";z.top=e.offsetTop+"px";z.width=e.offsetWidth+"px";z.height=e.offsetHeight+"px";z.margin="0";z.boxSizing="border-box";z.pointerEvents="none";
+              [].forEach.call(c.querySelectorAll(".tpm,.tmid"),function(x){x.style.visibility="hidden"});return c});
+            cur=k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw();
+            old.forEach(function(c){if(!c)return;sh.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).onfinish=function(){c.remove()}});
+            [].forEach.call(sh.querySelectorAll(".tbig:not(.xold) input,.tbig:not(.xold) .tun,.sub:not(.xold),.trw:not(.xold) .trl"),function(e){e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:230,delay:140,easing:"ease-out",fill:"backwards"})})}
+          function redOn(k){var b=tile(k);if(!b)return;b.classList.add("miss");if(!b.__rme){b.__rme=1;/* ha a piros kialudt, visszatérhet a kék keret */b.addEventListener("animationend",function(e){if(/^kmissT?$/.test(e.animationName))b.classList.remove("miss")})}}
           window.__kdraw=function(miss){draw();void sh.offsetWidth;miss.forEach(redOn)};cur="w";if(!WO&&BWt[d]!=null){var o0=["bk","me","jk","co","de","va"];for(var q0=0;q0<o0.length;q0++)if(cm[o0[q0]]==null){cur=o0[q0];break}}if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);
           function un(k){return UN[k]||"cm"}
           subTxt=function(k){var v=vOf(k),pv=pm[k],u=" "+un(k);if(pv==null)return "&nbsp;";var df=v==null?null:Math.round((v-pv)*10)/10,dn=k==="w"||k==="de",good=df!=null&&(dn?df<0:df>0),bad=df!=null&&(dn?df>0:df<0);return v==null?"&nbsp;":'<span class="dtx '+(good?"good":bad?"bad":"")+'">'+(df>0?"+":df<0?"−":"±")+f1(Math.abs(df))+u+'</span>'};
-          function chv(k){if(dirty(k))return "<em>"+f1(num(VAL[k]))+(k==="w"?" kg":"")+"</em>";var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
+          function chv(k){if(dirty(k))return "<em>"+f1(num(VAL[k]))+(k==="w"?" kg":"")+"</em>";var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em>'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
           var TOUCH={};
           function chips(){if(WO)return '<div class="tch two"><div class="kwh'+(runs("w",/^kmissT?$/)?" miss":"")+(runs("w",/^ksav/)?" sav":"")+'">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+(dirty(k)||isSv(k)?"ch ":"")+(runs(k,/^kmiss$/)?"miss ":"")+(runs(k,/^ksav/)?"sav ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
           function draw(){var r=(function(){var a=RG[cur],pv=pm[cur];if(pv==null)return a;return [Math.max(a[0],Math.floor(pv*.9/5)*5),Math.min(a[1],Math.ceil(pv*1.1/5)*5)]})(),s=.1,n=Math.round((r[1]-r[0])/s),lb='';for(var c=0;c<=n;c+=10)lb+='<span style="left:'+(c*TW)+'px">'+Math.round(r[0]+c*s)+'</span>';
@@ -2876,9 +2892,9 @@ window.__poV=1;
             function setV(v,show){pos=clampP((v-r[0])/s*TW);place();if(show){inp.value=f1(val());VAL[cur]=inp.value;upd()}}
             place();
             function tl(){if(WO){var tg=sh.querySelector(".tbig");if(tg)tg.classList.toggle("ch",dirty(cur)||isSv(cur))}
-              var cb=sh.querySelector('.tch [data-k="'+cur+'"]');if(cb){cb.classList.toggle("ch",dirty(cur)||isSv(cur));var ce=cb.querySelector("em"),ch=chv(cur);if(ce&&ce.outerHTML!==ch)ce.outerHTML=ch}}
+              var cb=sh.querySelector('.tch [data-k="'+cur+'"]');if(cb){cb.classList.toggle("ch",dirty(cur)||isSv(cur));var ce=cb.querySelector("em"),ch=chv(cur).replace(/<[^>]*>/g,"");if(ce&&ce.textContent!==ch)ce.textContent=ch}}
             tl();
-            function upd(){TOUCH[cur]=1;sh.__wrn=0;fit();tl();
+            function upd(){TOUCH[cur]=1;sh.__tn=(sh.__tn||0)+1;sh.__wrn=0;fit();tl();
               /* a hiányt jelző piros villogás elhalványul, amint van beírt érték */
               var mb=tile(cur);if(mb&&!mb.classList.contains("miss"))mb=null;if(mb&&vOf(cur)!=null){var mo=+getComputedStyle(mb,"::after").opacity||0;mb.classList.remove("miss");if(mo>.03&&mb.matches("button")){mb.style.setProperty("--mo",mo);mb.classList.add("missx");setTimeout(function(){mb.classList.remove("missx")},280)}}
               var ed=sh.querySelector("#eds");if(ed)ed.innerHTML=subTxt(cur)}
@@ -2898,12 +2914,12 @@ window.__poV=1;
             sh.querySelectorAll(".tpm").forEach(function(bt){bt.addEventListener("click",function(){cancelAnimationFrame(raf);var v=vOf(cur);if(v==null)v=val();v=Math.max(r[0],Math.min(r[1],Math.round((v+(+bt.dataset.s)*.1)*10)/10));inp.value=f1(v);VAL[cur]=inp.value;setV(v,false);upd()})});
             inp.addEventListener("input",function(){VAL[cur]=inp.value;upd();var v=vOf(cur);if(v!=null)setV(Math.max(r[0],Math.min(r[1],v)),false)});
             if(first&&WO){var kw=sh.querySelector(".kwh");if(kw)kw.addEventListener("click",function(){if(VAL.w===""&&pm.w!=null){VAL.w=f1(pm.w);TOUCH.w=1;draw()}})}
-            if(first)sh.querySelectorAll(".tch button").forEach(function(b){b.addEventListener("click",function(){cancelAnimationFrame(window.__kraf||0);cur=b.dataset.k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw()})});
+            if(first)sh.querySelectorAll(".tch button").forEach(function(b){b.addEventListener("click",function(){cancelAnimationFrame(window.__kraf||0);go(b.dataset.k)})});
             /* az elnyelt koppintásra az iPhone nagyítója se ugorjon fel */sh.querySelector(".save").addEventListener("touchstart",function(e){if(tooSoon())e.preventDefault()},{passive:false});sh.querySelector(".save").addEventListener("click",function(){doSave()});(function cen(){var tc=sh.querySelector(".tch"),on=tc&&tc.querySelector(".on");if(!tc||!on)return;if(!tc.clientWidth){requestAnimationFrame(cen);return}tc.scrollLeft=on.offsetLeft+on.offsetWidth/2-tc.clientWidth/2})()}
           draw()}
       }
       }
-    sh.__sat=sh.__stp=-1e9;sh.__wrn=0;open()};
+    sh.__sat=sh.__stp=-1e9;sh.__wrn=0;clearTimeout(sh.__p1);sh.__ses=(sh.__ses||0)+1;open()};
   var top=document.getElementById("fntop");if(top)top.addEventListener("click",function(e){if(!top.classList.contains("act"))return;e.stopPropagation();window.openBody("m",+top.dataset.d,top.dataset.m)});
 })();
 /* Offline-mód (service worker) egyelőre kikapcsolva: a korábban telepítettet leállítja és törli a mentett példányát */
