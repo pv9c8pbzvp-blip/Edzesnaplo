@@ -884,7 +884,10 @@ body.splashdone #fntop{animation:fdI .5s ease-out}
 #bsheet.kc4.gx3 .tch button,#bsheet.kc4.gx3 .tpm,#bsheet.kc4.gx3 .save{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(214,220,228,.045)!important}
 /* Naptár- és Kontroll-kártya: sötét alap, hogy a főoldal elmosott feliratai (PUSH, PULL, LEGS) ne üssenek át foltként */
 html.blx #kal .box,#bsheet.kc4.gx3 .sh{background-color:rgba(6,7,8,.88)!important}
-/* Kontroll: átállított, de még nem mentett csempe kékkel; kilépéskor a MENTÉS figyelmeztető villanása */
+#bsheet.kc4 .tch em,#bsheet.kc4 .tch em.pv{opacity:1!important}
+#bsheet.kc4 .tbig input{pointer-events:none}
+#bsheet.kc4.gx3 .tbig.ch input{color:#96c8ff!important;-webkit-text-fill-color:#96c8ff!important}
+/* Kontroll: átállított vagy ma már mentett csempe kékkel, a többi fehér; kilépéskor a MENTÉS figyelmeztető villanása */
 #bsheet.kc4.gx3 .tch button.ch em{color:#96c8ff!important;-webkit-text-fill-color:#96c8ff!important;opacity:1!important;text-shadow:0 0 10px rgba(150,200,255,.7)}
 #bsheet.kc4.gx3 .save.warn::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(150,200,255,.95);box-shadow:0 0 18px rgba(150,200,255,.6),inset 0 0 16px rgba(150,200,255,.3);opacity:0;animation:kmiss 1.4s ease-in-out 2}
 #bsheet .tch.two .kwh{cursor:pointer;padding:10px 18px;font-size:9px;font-weight:500;letter-spacing:.3em;padding-left:.3em;text-transform:uppercase;color:#d6dce4;-webkit-text-fill-color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.55)}
@@ -2811,21 +2814,24 @@ window.__poV=1;
       sh.className="sh kv"+KV;
       /* koppintás-sorozat: a mentés átlép a következő csempére, a további gyors koppintások ne mentsék el annak a régi értékét. Minden elnyelt koppintás újabb 400 ms-ot vár */
       function tooSoon(){var n=performance.now();if(n-(sh.__sat||-1e9)<700||n-(sh.__stp||-1e9)<400){sh.__stp=n;return true}return false}
-      /* átállított, de még nem mentett érték: eltér attól, ami a csempén alapból látszana (a mai mentés, annak híján az előző mérés) */
+      /* átállított, de még nem mentett érték: akkor is számít, ha hozzányúlt, de ugyanannyi maradt (így menthető a változatlan méret) */
       function savd(k){return k==="w"?BWt[d]:cm[k]}
-      function dirty(k){var v=num(VAL[k]),b=savd(k);if(b==null)b=pm[k];return v!=null&&(b==null||Math.abs(v-b)>.049)}
+      function dirty(k){var v=num(VAL[k]),b=savd(k);return v!=null&&(b==null?!!TOUCH[k]:Math.abs(v-b)>.049)}
+      function tile(k){return WO?sh.querySelector(".kwh"):sh.querySelector('.tch [data-k="'+k+'"]')}
+      /* éppen villan-e a csempe (kmiss = piros, ksav = kék): újrarajzoláskor nem szakadhat meg */
+      function runs(k,re){var b=tile(k);return !!b&&(b.getAnimations({subtree:true})||[]).some(function(a){return re.test(a.animationName||"")&&a.playState==="running"})}
+      function rest(){return (WO?["w"]:["w","bk","me","jk","co","de","va"]).filter(function(k){return savd(k)==null&&!dirty(k)})}
       function dirties(){return (WO?["w"]:["w","bk","me","jk","co","de","va"]).filter(dirty)}
-      /* egy MENTÉS minden átállított csempét elment; ha semmi nincs átállítva, akkor a kiválasztottat a látható (régi) értékével */
+      /* MENTÉS: minden átállított (kék) csempét elment, amihez még nem nyúlt, az mind pirosan villan és nem mentődik */
       function doSave(){if(tooSoon())return;var ks=dirties(),bad=[],nv={};
-        /* nincs új szám: az első MENTÉS-re a csempe pirosan villan, a következő menti el változatlanul a régi értéket */
-        if(!ks.length){if(savd(cur)==null&&pm[cur]!=null&&sh.__red!==cur){sh.__red=cur;sh.__stp=performance.now();if(window.__kdraw)window.__kdraw([cur]);return}ks=[cur]}
+        if(!ks.length){var rs=rest();if(rs.length){sh.__stp=performance.now();window.__kdraw(rs);return}ks=[cur]}
         ks.forEach(function(k){var v=num(VAL[k]);if(v==null&&pm[k]!=null)v=pm[k];
           if(v==null||(k==="w"?(v<25||v>300):(v<10||v>250)))bad.push(k);else nv[k]=Math.round(v*10)/10});
-        if(bad.length){if(window.__kdraw)window.__kdraw(bad);return}
+        if(bad.length){window.__kdraw(bad);return}
         if(nv.w!=null){var WW=ld("body.w",{});WW[d]=nv.w;if(!sv("body.w",WW)){sh.querySelector(".err").textContent="Hiba";return}if(window.__kBW)window.__kBW[d]=nv.w;VAL.w=f1(nv.w)}
         var mk2=ks.filter(function(k){return k!=="w"});
         if(mk2.length){M=ld("body.m",{});var o=Object.assign({},M[d]||{});mk2.forEach(function(k){o[k]=nv[k]});M[d]=o;if(!sv("body.m",M)){sh.querySelector(".err").textContent="Hiba";return}cm=o;mk2.forEach(function(k){VAL[k]=f1(nv[k])})}
-        sh.__sat=performance.now();sh.__wrn=0;sh.__red=null;
+        sh.__sat=performance.now();sh.__wrn=0;ks.forEach(function(k){TOUCH[k]=0});
         sv("body.last",{on:today(),d:di,m:WO?"w":""});
         try{renderCycleDay();positionTodayDate()}catch(x){}
         if(window.__ksaved)window.__ksaved(ks)}
@@ -2843,13 +2849,14 @@ window.__poV=1;
           var TW=6,BWt=ld("body.w",{}),pwk=prevDueW(d),UN={w:"kg"},STP={w:.1},MID={w:5};RG.w=[50,150];DF.w=80;pm.w=pwk&&BWt[pwk]!=null?BWt[pwk]:null;VAL.w=BWt[d]!=null?f1(BWt[d]):"";NM.w="Testsúly";
           var KS=[["w","Testsúly"]].concat(MF);window.__kBW=BWt;function isSv(k){return k==="w"?BWt[d]!=null:cm[k]!=null}
           window.__ksaved=function(ksv){var k=cur,nx=null;if(!WO&&isSv(k)){var ks=["w","bk","me","jk","co","de","va"],i=ks.indexOf(k);for(var j=1;j<ks.length;j++){var c=ks[(i+j)%ks.length];if(!isSv(c)){nx=c;break}}}
-            if(nx){cur=nx;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur])}draw();void sh.offsetWidth;(WO?["w"]:ksv).forEach(function(q){var b=WO?sh.querySelector(".kwh"):sh.querySelector('.tch [data-k="'+q+'"]');if(b)b.classList.add("sav")})};window.__kdraw=function(miss){draw();void sh.offsetWidth;miss.forEach(function(k){var b=sh.querySelector('.tch [data-k="'+k+'"]');if(b)b.classList.add("miss")});
-            if(WO&&miss.length){var kw=sh.querySelector(".kwh");if(kw)kw.classList.add("miss")}};cur="w";if(!WO&&BWt[d]!=null){var o0=["bk","me","jk","co","de","va"];for(var q0=0;q0<o0.length;q0++)if(cm[o0[q0]]==null){cur=o0[q0];break}}if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);
+            if(nx){cur=nx;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur])}draw();void sh.offsetWidth;ksv.forEach(function(q){var b=tile(q);if(b)b.classList.add("sav")});rest().forEach(redOn)};
+          function redOn(k){var b=tile(k);if(b)b.classList.add("miss")}
+          window.__kdraw=function(miss){draw();void sh.offsetWidth;miss.forEach(redOn)};cur="w";if(!WO&&BWt[d]!=null){var o0=["bk","me","jk","co","de","va"];for(var q0=0;q0<o0.length;q0++)if(cm[o0[q0]]==null){cur=o0[q0];break}}if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);
           function un(k){return UN[k]||"cm"}
           subTxt=function(k){var v=vOf(k),pv=pm[k],u=" "+un(k);if(pv==null)return "&nbsp;";var df=v==null?null:Math.round((v-pv)*10)/10,dn=k==="w"||k==="de",good=df!=null&&(dn?df<0:df>0),bad=df!=null&&(dn?df>0:df<0);return v==null?"&nbsp;":'<span class="dtx '+(good?"good":bad?"bad":"")+'">'+(df>0?"+":df<0?"−":"±")+f1(Math.abs(df))+u+'</span>'};
           function chv(k){if(dirty(k))return "<em>"+f1(num(VAL[k]))+(k==="w"?" kg":"")+"</em>";var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
           var TOUCH={};
-          function chips(){if(WO)return '<div class="tch two"><div class="kwh">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+(dirty(k)?"ch ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
+          function chips(){if(WO)return '<div class="tch two"><div class="kwh'+(runs("w",/^kmissT?$/)?" miss":"")+'">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+(dirty(k)||isSv(k)?"ch ":"")+(runs(k,/^kmiss$/)?"miss ":"")+(runs(k,/^ksav/)?"sav ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
           function draw(){var r=(function(){var a=RG[cur],pv=pm[cur];if(pv==null)return a;return [Math.max(a[0],Math.floor(pv*.9/5)*5),Math.min(a[1],Math.ceil(pv*1.1/5)*5)]})(),s=.1,n=Math.round((r[1]-r[0])/s),lb='';for(var c=0;c<=n;c+=10)lb+='<span style="left:'+(c*TW)+'px">'+Math.round(r[0]+c*s)+'</span>';
             var REST='<div class="tbig"><button type="button" class="tpm" data-s="-1">−</button><input id="bm_'+cur+'" inputmode="none" readonly tabindex="-1" placeholder="–" value="'+VAL[cur]+'"><span class="tun">'+un(cur).toUpperCase()+'</span><button type="button" class="tpm" data-s="1">+</button></div><div class="sub" id="eds">'+subTxt(cur)+'</div>'+
               '<div class="trw"><div class="trl"><div class="ttk" style="width:'+(n*TW+1)+'px">'+lb+'</div></div><div class="tmid"></div></div>'+FOOT;
@@ -2866,11 +2873,17 @@ window.__poV=1;
             function val(){return Math.round((r[0]+Math.round(pos/TW)*s)*10)/10}
             function setV(v,show){pos=clampP((v-r[0])/s*TW);place();if(show){inp.value=f1(val());VAL[cur]=inp.value;upd()}}
             place();
-            function upd(){TOUCH[cur]=1;sh.__wrn=0;sh.__red=null;fit();
-              var cb=sh.querySelector('.tch [data-k="'+cur+'"]');if(cb){cb.classList.toggle("ch",dirty(cur));var ce=cb.querySelector("em"),ch=chv(cur);if(ce&&ce.outerHTML!==ch)ce.outerHTML=ch}
+            function tl(){if(WO){var tg=sh.querySelector(".tbig");if(tg)tg.classList.toggle("ch",dirty(cur)||isSv(cur))}
+              var cb=sh.querySelector('.tch [data-k="'+cur+'"]');if(cb){cb.classList.toggle("ch",dirty(cur)||isSv(cur));var ce=cb.querySelector("em"),ch=chv(cur);if(ce&&ce.outerHTML!==ch)ce.outerHTML=ch}}
+            tl();
+            function upd(){TOUCH[cur]=1;sh.__wrn=0;fit();tl();
               /* a hiányt jelző piros villogás elhalványul, amint van beírt érték */
-              var mb=sh.querySelector('.tch .miss,.kwh.miss');if(mb&&vOf(cur)!=null){var mo=+getComputedStyle(mb,"::after").opacity||0;mb.classList.remove("miss");if(mo>.03&&mb.matches("button")){mb.style.setProperty("--mo",mo);mb.classList.add("missx");setTimeout(function(){mb.classList.remove("missx")},280)}}
+              var mb=tile(cur);if(mb&&!mb.classList.contains("miss"))mb=null;if(mb&&vOf(cur)!=null){var mo=+getComputedStyle(mb,"::after").opacity||0;mb.classList.remove("miss");if(mo>.03&&mb.matches("button")){mb.style.setProperty("--mo",mo);mb.classList.add("missx");setTimeout(function(){mb.classList.remove("missx")},280)}}
               var ed=sh.querySelector("#eds");if(ed)ed.innerHTML=subTxt(cur)}
+            /* koppintás a nagy számra: „megmértem, ugyanannyi” → kék, menthető; még egy koppintás visszavonja. Átállított vagy már mentett számnál nem csinál semmit */
+            sh.querySelector(".tbig").addEventListener("click",function(e){if(e.target.closest(".tpm"))return;var q=this.getBoundingClientRect();if(Math.abs(e.clientX-q.left-q.width/2)>80)return;
+              var v=vOf(cur);if(v==null||isSv(cur)||pm[cur]==null||Math.abs(v-pm[cur])>.049)return;
+              if(TOUCH[cur]){TOUCH[cur]=0;sh.__wrn=0;tl()}else upd()});
             var drag=null;
             function down(x){cancelAnimationFrame(raf);drag={x:x,p:pos,t:performance.now(),v:0,lx:x}}
             function move(x){if(!drag)return;var now=performance.now(),dt=Math.max(1,now-drag.t);drag.v=.8*((drag.lx-x)/dt)+.2*drag.v;drag.t=now;drag.lx=x;var last=val();pos=clampP(drag.p-(x-drag.x));place();var v=val();if(v!==last||inp.value===""){inp.value=f1(v);VAL[cur]=inp.value;upd()}}
@@ -2883,12 +2896,12 @@ window.__poV=1;
             sh.querySelectorAll(".tpm").forEach(function(bt){bt.addEventListener("click",function(){cancelAnimationFrame(raf);var v=vOf(cur);if(v==null)v=val();v=Math.max(r[0],Math.min(r[1],Math.round((v+(+bt.dataset.s)*.1)*10)/10));inp.value=f1(v);VAL[cur]=inp.value;setV(v,false);upd()})});
             inp.addEventListener("input",function(){VAL[cur]=inp.value;upd();var v=vOf(cur);if(v!=null)setV(Math.max(r[0],Math.min(r[1],v)),false)});
             if(first&&WO){var kw=sh.querySelector(".kwh");if(kw)kw.addEventListener("click",function(){if(VAL.w===""&&pm.w!=null){VAL.w=f1(pm.w);TOUCH.w=1;draw()}})}
-            if(first)sh.querySelectorAll(".tch button").forEach(function(b){b.addEventListener("click",function(){cancelAnimationFrame(window.__kraf||0);sh.__red=null;cur=b.dataset.k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw()})});
+            if(first)sh.querySelectorAll(".tch button").forEach(function(b){b.addEventListener("click",function(){cancelAnimationFrame(window.__kraf||0);cur=b.dataset.k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw()})});
             /* az elnyelt koppintásra az iPhone nagyítója se ugorjon fel */sh.querySelector(".save").addEventListener("touchstart",function(e){if(tooSoon())e.preventDefault()},{passive:false});sh.querySelector(".save").addEventListener("click",function(){doSave()});(function cen(){var tc=sh.querySelector(".tch"),on=tc&&tc.querySelector(".on");if(!tc||!on)return;if(!tc.clientWidth){requestAnimationFrame(cen);return}tc.scrollLeft=on.offsetLeft+on.offsetWidth/2-tc.clientWidth/2})()}
           draw()}
       }
       }
-    sh.__sat=sh.__stp=-1e9;sh.__wrn=0;sh.__red=null;open()};
+    sh.__sat=sh.__stp=-1e9;sh.__wrn=0;open()};
   var top=document.getElementById("fntop");if(top)top.addEventListener("click",function(e){if(!top.classList.contains("act"))return;e.stopPropagation();window.openBody("m",+top.dataset.d,top.dataset.m)});
 })();
 /* Offline-mód (service worker) egyelőre kikapcsolva: a korábban telepítettet leállítja és törli a mentett példányát */
