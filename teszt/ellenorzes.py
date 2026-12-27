@@ -208,6 +208,8 @@ with sync_playwright() as p:
     if g!={'jk':36.6,'me':104.1}: e.append('nem a két átállítottat mentette: %s'%g)
     g=pg.evaluate("[...document.querySelectorAll('#bsheet .tch button')].filter(x=>x.classList.contains('miss')).map(x=>x.dataset.k).sort().join()")
     if g!='bk,co,de,va': e.append('mentés után nem a maradék villan pirosan: %s'%g)
+    g=pg.evaluate("['me','de'].map(k=>{const c=getComputedStyle(document.querySelector('#bsheet [data-k='+k+']'),'::after');return [c.animationName,c.animationDuration,c.animationIterationCount,+c.opacity]})")
+    if [x[0] for x in g]!=['ksav','kmiss'] or g[0][1:3]!=g[1][1:3] or abs(g[0][3]-g[1][3])>.03: e.append('a kék és a piros nem egy ütemben villan: %s'%g)
     ON2=lambda:pg.evaluate("document.querySelector('#bsheet .tch .on').dataset.k")
     o1=ON2();pg.wait_for_timeout(3300);o2=ON2()
     if o1!='de': e.append('a keret nem a piros után lép tovább: %s %s'%(o1,o2))

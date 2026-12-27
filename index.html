@@ -857,7 +857,7 @@ html #view-launcher *:not(.fshine):not(#tstbtn),html #fntop .m2{text-shadow:0 0 
 #bsheet .tbig{display:flex;justify-content:center;margin-top:22px}
 #bsheet .tch button{position:relative}
 #bsheet .kwh.miss{animation:kmissT 1.4s ease-in-out 2}
-@keyframes ksav{0%,100%{opacity:0}35%{opacity:1}}#bsheet .tch button.sav::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(150,200,255,.95);box-shadow:0 0 14px rgba(150,200,255,.55),inset 0 0 12px rgba(150,200,255,.25);opacity:0;animation:ksav 1.1s ease-in-out 1}@keyframes ksavT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.55)}35%{color:#96c8ff;-webkit-text-fill-color:#96c8ff;text-shadow:0 0 12px rgba(150,200,255,.85)}}#bsheet .kwh.sav{animation:ksavT 1.1s ease-in-out 1}@keyframes kmissT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.65)}50%{color:#ff5464;-webkit-text-fill-color:#ff5464;text-shadow:0 0 12px rgba(255,84,100,.8)}}
+@keyframes ksav{0%,100%{opacity:0}50%{opacity:1}}#bsheet .tch button.sav::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(150,200,255,.95);box-shadow:0 0 14px rgba(150,200,255,.55),inset 0 0 12px rgba(150,200,255,.25);opacity:0;animation:ksav 1.4s ease-in-out 2}@keyframes ksavT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.55)}50%{color:#96c8ff;-webkit-text-fill-color:#96c8ff;text-shadow:0 0 12px rgba(150,200,255,.85)}}#bsheet .kwh.sav{animation:ksavT 1.4s ease-in-out 2}@keyframes kmissT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.65)}50%{color:#ff5464;-webkit-text-fill-color:#ff5464;text-shadow:0 0 12px rgba(255,84,100,.8)}}
 @keyframes kmissx{from{opacity:var(--mo,1)}to{opacity:0}}#bsheet .tch button.missx::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(255,84,100,.95);box-shadow:0 0 14px rgba(255,84,100,.55),inset 0 0 12px rgba(255,84,100,.25);opacity:0;animation:kmissx .26s ease-out 1}
 #bsheet .tch button.miss::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(255,84,100,.95);box-shadow:0 0 14px rgba(255,84,100,.55),inset 0 0 12px rgba(255,84,100,.25);opacity:0;animation:kmiss 1.4s ease-in-out 2}
 #bsheet .dtx{font-size:12px;font-weight:500;letter-spacing:.04em;color:#d6dce4;-webkit-text-fill-color:currentColor!important}
@@ -888,6 +888,7 @@ html.blx #kal .box,#bsheet.kc4.gx3 .sh{background-color:rgba(6,7,8,.88)!importan
 #bsheet.kc4 .tbig input{pointer-events:none}
 /* a kiválasztott csempe kerete és a számok színe átúszik, nem ugrik */
 #bsheet.kc4.gx3 .tch button{transition:box-shadow .38s ease-in-out,transform .12s!important}
+#bsheet .tbig.rolling{-webkit-mask-image:linear-gradient(transparent 0,#000 11px,#000 calc(100% - 11px),transparent 100%);mask-image:linear-gradient(transparent 0,#000 11px,#000 calc(100% - 11px),transparent 100%)}
 /* amíg a kiválasztott csempe pirosan villan, a kék kerete elhalványul, hogy a két szín ne keveredjen */
 #bsheet.kc4.gx3 .tch .on.miss{box-shadow:inset 0 0 0 1px rgba(var(--gt),.26),inset 1px 1px 0 rgba(214,220,228,.32),inset -1px -1px 0 rgba(var(--gt),.14),inset 0 0 12px rgba(var(--gt),.06),0 0 12px rgba(var(--gt),0)!important}
 #bsheet.kc4 .tch em{transition:color .3s ease,-webkit-text-fill-color .3s ease,text-shadow .3s ease}
@@ -2860,14 +2861,21 @@ window.__poV=1;
               live=function(){return sh.__ses===ses&&!busy&&document.getElementById("bsheet").classList.contains("show")};
             draw();void sh.offsetWidth;ksv.forEach(function(q){var b=tile(q);if(b)b.classList.add("sav")});rest().forEach(redOn);
             sh.__p1=setTimeout(function adv(){if(!live()||WO||cur!==k||(sh.__tn||0)!==tn||!isSv(k))return;var ks=["w","bk","me","jk","co","de","va"],i=ks.indexOf(k);for(var j=1;j<ks.length;j++){var c=ks[(i+j)%ks.length];if(!isSv(c)){if(runs(c,/^kmiss$/)){sh.__p1=setTimeout(adv,60);return}go(c);break}}},1200)};
-          /* váltás másik csempére: a régi szám, különbség és vonalzó kialszik, utána jön fel az új (nem íródnak egymásra) */
+          /* váltás másik csempére: a nagy szám gördül, a vonalzó áttűnik */
           function go(k){if(k===cur){return}cancelAnimationFrame(window.__kraf||0);
             var old=[".tbig",".sub",".trw"].map(function(q){var e=sh.querySelector(q);if(!e)return null;var c=e.cloneNode(true),z=c.style;c.setAttribute("aria-hidden","true");[].forEach.call(c.querySelectorAll("[id]"),function(x){x.removeAttribute("id")});c.removeAttribute("id");c.classList.add("xold");
               z.position="absolute";z.left=e.offsetLeft+"px";z.top=e.offsetTop+"px";z.width=e.offsetWidth+"px";z.height=e.offsetHeight+"px";z.margin="0";z.boxSizing="border-box";z.pointerEvents="none";
               [].forEach.call(c.querySelectorAll(".tpm,.tmid"),function(x){x.style.visibility="hidden"});return c});
-            cur=k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw();
-            old.forEach(function(c){if(!c)return;sh.appendChild(c);c.animate([{opacity:1},{opacity:0}],{duration:150,easing:"ease-in",fill:"forwards"}).onfinish=function(){c.remove()}});
-            [].forEach.call(sh.querySelectorAll(".tbig:not(.xold) input,.tbig:not(.xold) .tun,.sub:not(.xold),.trw:not(.xold) .trl"),function(e){e.animate([{opacity:0},{opacity:getComputedStyle(e).opacity}],{duration:230,delay:140,easing:"ease-out",fill:"backwards"})})}
+            var from=cur;cur=k;if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);draw();
+            /* a nagy szám úgy gördül, mint a kilométeróra: csak a saját sávjában látszik (maszk), a régi kicsúszik, az új utána érkezik; későbbi csempére felfelé, korábbira lefelé. A különbség és a vonalzó helyben tűnik át */
+            var O=["w","bk","me","jk","co","de","va"],dir=O.indexOf(k)>=O.indexOf(from)?1:-1,nb=sh.querySelector(".tbig:not(.xold)"),ns=sh.querySelector(".sub:not(.xold)"),nr=sh.querySelector(".trw:not(.xold) .trl"),H=nb.offsetHeight;
+            function roll(box,a,b){box.classList.add("rolling");[].forEach.call(box.querySelectorAll("input,.tun"),function(e){e.animate([{transform:"translateY("+a+"px)"},{transform:"translateY("+b+"px)"}],{duration:560,easing:"cubic-bezier(.5,0,.15,1)",fill:b?"forwards":"none"})})}
+            old.forEach(function(c,n){if(!c)return;if(n===1&&c.textContent===ns.textContent)return;sh.appendChild(c);
+              if(n===0)roll(c,0,-H*dir);else c.animate([{opacity:1},{opacity:0}],{duration:n===1?180:300,easing:"ease-in-out",fill:"forwards"});
+              setTimeout(function(){c.remove()},600)});
+            roll(nb,H*dir,0);setTimeout(function(){nb.classList.remove("rolling")},600);
+            if(old[1]&&old[1].parentNode)ns.animate([{opacity:0},{opacity:getComputedStyle(ns).opacity}],{duration:260,delay:180,easing:"ease-in-out",fill:"backwards"});
+            nr.animate([{opacity:0},{opacity:getComputedStyle(nr).opacity}],{duration:340,delay:140,easing:"ease-in-out",fill:"backwards"})}
           function redOn(k){var b=tile(k);if(!b)return;b.classList.add("miss");if(!b.__rme){b.__rme=1;/* ha a piros kialudt, visszatérhet a kék keret */b.addEventListener("animationend",function(e){if(/^kmissT?$/.test(e.animationName))b.classList.remove("miss")})}}
           window.__kdraw=function(miss){draw();void sh.offsetWidth;miss.forEach(redOn)};cur="w";if(!WO&&BWt[d]!=null){var o0=["bk","me","jk","co","de","va"];for(var q0=0;q0<o0.length;q0++)if(cm[o0[q0]]==null){cur=o0[q0];break}}if(VAL[cur]===""&&pm[cur]!=null)VAL[cur]=f1(pm[cur]);
           function un(k){return UN[k]||"cm"}
