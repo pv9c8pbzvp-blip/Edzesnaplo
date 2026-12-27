@@ -121,15 +121,24 @@ with sync_playwright() as p:
         t,m,f2,v=P['pz'];ves(t,dict(allBM(120),**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f2]}),'Kimaradt nap után','eltolt kör')
     # --- minden múltbeli nap buborékja + gyors nyomkodás
     CK="i=>document.querySelector('#kgr div[data-iso=\"'+i+'\"]').click()"
-    pg=new(88,full);pg.evaluate("openKal()");pg.wait_for_timeout(2600);n=0;bad=[];mag=set()
+    pg=new(88,full);pg.evaluate("openKal()");pg.wait_for_timeout(2600);n=0;bad=[];mag={}
     for m in range(4):
         if m: pg.evaluate("document.getElementById('kprev').click()");pg.wait_for_timeout(1500)
         for i in pg.evaluate("()=>[...document.querySelectorAll('#kgr div.past[data-iso]')].filter(e=>e.dataset.v).map(e=>e.dataset.iso)"):
             pg.evaluate(CK,i);pg.wait_for_timeout(50);pg.evaluate(FIN);pg.wait_for_timeout(50);n+=1;bad+=[(i,x) for x in pg.evaluate(BUB)]
-            mag|=set(pg.evaluate("()=>[...document.querySelectorAll('#kdet li small')].map(e=>Math.round(e.getBoundingClientRect().height*10)/10)"))
+            z=pg.evaluate("()=>{const d=document.getElementById('kdet'),u=d.querySelector('ul');if(!u||!u.children.length)return null;const g=document.createRange();return [d.querySelector('.tt').textContent+(/deload/i.test(d.textContent)?' deload':'')+' '+u.children.length,getComputedStyle(u.querySelector('span')).fontSize,Math.round(u.getBoundingClientRect().height/u.children.length*2)/2,Math.round(d.getBoundingClientRect().bottom-u.getBoundingClientRect().bottom),[...u.querySelectorAll('span')].filter(q=>{g.selectNodeContents(q);return g.getBoundingClientRect().width+2>q.getBoundingClientRect().width}).length]}")
+            if z:
+                mag.setdefault(z[0],set()).add(tuple(z[1:3]))
+                if z[3]>10: bad.append((i,'nem tölti ki alul: %s px'%z[3]))
+                if z[4]: bad.append((i,'levágott név'))
             pg.evaluate("()=>document.getElementById('kdet').click()");pg.wait_for_timeout(50);pg.evaluate(FIN);pg.wait_for_timeout(50)
-    if len(mag)!=1: bad.append('nem egységes sormagasság: %s'%sorted(mag))
+    bad+=['nem mindig egyforma: %s %s'%(k,sorted(v)) for k,v in mag.items() if len(v)>1]
     extra=[('Naptár: %d nap buborékja'%n,bad+pg._e)]
+    # gyors lapozás évhatáron: az évszám nem váltogathat tovább magától
+    pg2=new(88,full);pg2.evaluate("openKal()");pg2.wait_for_timeout(2600);z=pg2.evaluate("""async()=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),N=document.getElementById('knext'),P=document.getElementById('kprev'),Y=document.getElementById('kyr');let i=0;
+      while(new Date(Y.textContent,0).getFullYear()===+Y.textContent&&!/január/i.test(document.getElementById('kttl').textContent)&&i++<12){P.click();await w(950)}
+      for(const g of [120,300,60]){for(const b of [P,N,P,N,P,N]){b.click();await w(g)}}await w(2200);let c=0;const o=new MutationObserver(m=>c+=m.length);o.observe(Y,{childList:true,subtree:true,characterData:true});await w(2500);o.disconnect();return [Y.textContent,c]}""")
+    extra.append(('Naptár: gyors lapozás évhatáron',([] if z[1]==0 and len(z[0])==4 else ['az évszám magától váltogat: %s'%z])+pg2._e));pg2.context.close()
     random.seed(3)
     for _ in range(200):
         a=random.random()
