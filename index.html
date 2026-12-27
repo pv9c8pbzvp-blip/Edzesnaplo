@@ -1550,7 +1550,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
    ════════════════════════════════════════════════════════════════════════════ */
 var HU_DAYS=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
 var HU_MONTHS=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
-var CYCLE_START=window.__TESZT||"2026-12-25";
+var CYCLE_START=window.__TESZT||"2026-12-27";
 var SLOT=["Push","Pull","Legs",null,"Push","Zone 2","Pull","Tempó",null];
 var SESS=["Push","Pull","Legs","Push","Zone 2","Pull","Tempó"];
 function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -2824,7 +2824,9 @@ window.__poV=1;
       function dirties(){return (WO?["w"]:["w","bk","me","jk","co","de","va"]).filter(dirty)}
       /* MENTÉS: minden átállított (kék) csempét elment, amihez még nem nyúlt, az mind pirosan villan és nem mentődik */
       function doSave(){if(tooSoon())return;var ks=dirties(),bad=[],nv={};
-        if(!ks.length){var rs=rest();if(rs.length){sh.__stp=performance.now();window.__kdraw(rs);return}ks=[cur]}
+        if(!ks.length){var rs=rest();if(rs.length){sh.__stp=performance.now();window.__kdraw(rs);return}
+          /* már minden el van mentve: nincs mit menteni, mind egyszerre villan kéken („minden megvan”) */
+          sh.__stp=performance.now();window.__ksaved(WO?["w"]:["w","bk","me","jk","co","de","va"]);return}
         ks.forEach(function(k){var v=num(VAL[k]);if(v==null&&pm[k]!=null)v=pm[k];
           if(v==null||(k==="w"?(v<25||v>300):(v<10||v>250)))bad.push(k);else nv[k]=Math.round(v*10)/10});
         if(bad.length){window.__kdraw(bad);return}
@@ -2856,7 +2858,7 @@ window.__poV=1;
           subTxt=function(k){var v=vOf(k),pv=pm[k],u=" "+un(k);if(pv==null)return "&nbsp;";var df=v==null?null:Math.round((v-pv)*10)/10,dn=k==="w"||k==="de",good=df!=null&&(dn?df<0:df>0),bad=df!=null&&(dn?df>0:df<0);return v==null?"&nbsp;":'<span class="dtx '+(good?"good":bad?"bad":"")+'">'+(df>0?"+":df<0?"−":"±")+f1(Math.abs(df))+u+'</span>'};
           function chv(k){if(dirty(k))return "<em>"+f1(num(VAL[k]))+(k==="w"?" kg":"")+"</em>";var v=k==="w"?BWt[d]:cm[k];if(v!=null)return '<em>'+f1(v)+(k==="w"?" kg":"")+'</em>';if(pm[k]!=null)return '<em class="pv">'+f1(pm[k])+(k==="w"?" kg":"")+'</em>';return '<em>–</em>'}
           var TOUCH={};
-          function chips(){if(WO)return '<div class="tch two"><div class="kwh'+(runs("w",/^kmissT?$/)?" miss":"")+'">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+(dirty(k)||isSv(k)?"ch ":"")+(runs(k,/^kmiss$/)?"miss ":"")+(runs(k,/^ksav/)?"sav ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
+          function chips(){if(WO)return '<div class="tch two"><div class="kwh'+(runs("w",/^kmissT?$/)?" miss":"")+(runs("w",/^ksav/)?" sav":"")+'">Testsúly</div></div>';return '<div class="tch">'+KS.map(function(m){var k=m[0],v=vOf(k);return '<button type="button" class="'+(k===cur?"on ":"")+(isSv(k)?"ok ":"")+(dirty(k)||isSv(k)?"ch ":"")+(runs(k,/^kmiss$/)?"miss ":"")+(runs(k,/^ksav/)?"sav ":"")+"c-"+k+'" data-k="'+k+'"><b>'+m[1]+'</b>'+chv(k)+'</button>'}).join("")+'</div>'}
           function draw(){var r=(function(){var a=RG[cur],pv=pm[cur];if(pv==null)return a;return [Math.max(a[0],Math.floor(pv*.9/5)*5),Math.min(a[1],Math.ceil(pv*1.1/5)*5)]})(),s=.1,n=Math.round((r[1]-r[0])/s),lb='';for(var c=0;c<=n;c+=10)lb+='<span style="left:'+(c*TW)+'px">'+Math.round(r[0]+c*s)+'</span>';
             var REST='<div class="tbig"><button type="button" class="tpm" data-s="-1">−</button><input id="bm_'+cur+'" inputmode="none" readonly tabindex="-1" placeholder="–" value="'+VAL[cur]+'"><span class="tun">'+un(cur).toUpperCase()+'</span><button type="button" class="tpm" data-s="1">+</button></div><div class="sub" id="eds">'+subTxt(cur)+'</div>'+
               '<div class="trw"><div class="trl"><div class="ttk" style="width:'+(n*TW+1)+'px">'+lb+'</div></div><div class="tmid"></div></div>'+FOOT;

@@ -213,6 +213,11 @@ with sync_playwright() as p:
     C('[data-k=de]');BG();a1=CH();BG();a2=CH();BG();a3=CH();pg.wait_for_timeout(800);C('.save');pg.wait_for_timeout(200)
     g=pg.evaluate("JSON.parse(localStorage.getItem('body.m'))").get(iso(36))
     if [a1,a2,a3]!=[True,False,True] or g!={'jk':36.6,'me':104.1,'de':88}: e.append('nagy számra koppintás: %s %s'%([a1,a2,a3],g))
+    for k in ('w','bk','co','va'):
+        if pg.evaluate("k=>!document.querySelector('#bsheet [data-k='+k+']').classList.contains('ok')",k): C('[data-k=%s]'%k);C('.tpm[data-s="1"]')
+    pg.wait_for_timeout(3000);C('.save');pg.wait_for_timeout(3000);b0=pg.evaluate("localStorage.getItem('body.m')+localStorage.getItem('body.w')");C('.save');pg.wait_for_timeout(200)
+    r7=pg.evaluate("[...document.querySelectorAll('#bsheet .tch button')].filter(x=>x.getAnimations({subtree:true}).some(a=>/^ksav/.test(a.animationName)&&a.playState==='running')).length")
+    if r7!=7 or b0!=pg.evaluate("localStorage.getItem('body.m')+localStorage.getItem('body.w')"): e.append('minden mentve: %s csempe villan kéken 7 helyett'%r7)
     C('.dim');pg.wait_for_timeout(150)
     if ON(): e.append('mentés után elsőre nem zárt be')
     extra.append(('Kontroll: több csempe egy mentéssel, kilépés',e+pg._e));pg.context.close()
