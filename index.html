@@ -1392,6 +1392,22 @@ input[data-kp]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:n
 input[data-kp].kpon{box-shadow:0 0 0 1px rgba(150,200,255,.6),0 0 14px rgba(150,200,255,.32)!important;border-radius:8px}
 /* Kontroll: a számot a szalag és a +/− állítja, rá koppintva nem nyílik semmilyen billentyűzet */
 #bsheet .tbig input,#bwv{pointer-events:none;caret-color:transparent;-webkit-user-select:none;user-select:none}
+/* ── CSUKHATÓ GYAKORLATOK ── */
+.exb{display:flow-root}section.ex.shut>.exb{display:none}
+section.ex>.t,section.ex>.xs{transition:opacity .3s ease}
+section.ex>.xs{height:0;overflow:visible;position:relative;top:-16px;text-align:center;font-size:13px;line-height:16px;font-weight:500;letter-spacing:.02em;opacity:0;pointer-events:none;font-variant-numeric:tabular-nums;color:#96c8ff;white-space:nowrap;text-shadow:0 0 8px rgba(150,200,255,.25)!important}
+section.ex.part>.xs{color:rgba(214,220,228,.72)}
+html.pg2 .daylog section.ex:is(.shut,.shutting):is(.fin,.part)>.t{opacity:0!important}
+section.ex:is(.shut,.shutting):is(.fin,.part)>.xs{opacity:1}
+html.pg2 .daylog section.ex.shut{padding-bottom:14px!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.lgN .daylog section.ex.shut>.t,html.lgN .daylog section.ex.shutting>.t{margin-bottom:0}
+html.pg2 .daylog section.ex>h2{transition:opacity .3s ease}html.pg2 .daylog section.ex.shut.fin>h2{opacity:.62}
+html.pg2 .daylog section.ex.shut:has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
+/* múltkori értékek halványan a mezőkben */
+section.ex .wr input::placeholder,section.ex .row input::placeholder{color:rgba(214,220,228,.27)!important;-webkit-text-fill-color:rgba(214,220,228,.27)!important;font-weight:300;opacity:1;text-shadow:none!important}
+section.ex.gh .hint .hl{display:none}
+section.ex .warm .wlb{display:none}section.ex .warm.gone{display:none}
+html.pg2 .daylog section.ex .exb>.hint{margin-top:4px}html.pg2 .daylog section.ex .exb>.warm{margin:16px 0 0}html.pg2 .daylog section.ex .exb>.wr{margin-top:18px!important}
 </style>
 </head>
 <body>
@@ -2143,6 +2159,8 @@ function initTracker(root,cfg){
     var w=parseFloat(String(wStr||"").replace(",","."));
     var hasPct=wcfg.some(function(s){return typeof s[0]==="number"});
     if(hasPct&&!w)return "";
+    /* rúddal: az üres rúd kb. 20 kg, ennél nem nehezebb bemelegítő lépésnek nincs értelme utána */
+    if(wcfg.some(function(s){return s[0]==="bar"}))wcfg=wcfg.filter(function(s){return typeof s[0]!=="number"||w*s[0]>20});
     var parts=wcfg.map(function(s){
       if(s[0]==="bar")return {t:s[1]+" × üres rúd",p:""};
       if(s[0]==="bw")return {t:s[1]+" × testsúly",p:""};
@@ -2164,14 +2182,63 @@ function initTracker(root,cfg){
     if(nearFail)return '<span class="hl"><span class="okpill">'+w+' kg</span></span><span class="hs">RIR alapján bukásközeli volt.</span><span class="hs">Ne emelj még, maradj ezen a súlyon tovább.</span>';
     return '<span class="hl"><span class="okpill">'+w+' kg</span></span><span class="hs">Emelhetsz.</span>';
   }
+  /* ── CSUKHATÓ GYAKORLATOK ──
+     egyszerre egy gyakorlat van nyitva (op); a csukottra koppintva az nyílik ki. A múltkori súly és ismétlés halványan a mezőkben áll (helyőrző: sosem számít beírt értéknek).
+     Az első beírt ismétlésnél a bemelegítés összecsukódik (ha minden ismétlést kitörölsz, visszajön). Az utolsó mező után kb. 1 mp-cel becsukódik, és a következő hiányos nyílik ki. */
+  var op=-2,adv=0,busy=false,pend=null;
+  function secs(){return [].slice.call($("list").querySelectorAll(":scope > section.ex"))}
+  function vals(i){var c=secs()[i],q=function(f){return [].map.call(c.querySelectorAll('.row[data-k] input[data-f="'+f+'"]'),function(n){return n.value.trim()})};return {w:c.querySelector(".wr input").value.trim(),r:q("r"),i:q("i")}}
+  function full(i){var v=vals(i);return !!v.w&&v.r.every(Boolean)&&v.i.every(Boolean)}
+  function firstOpen(a){var n=EX.length;for(var k=1;k<=n;k++){var i=(a+k+n)%n;if(!full(i))return i}return -1}
+  function ghosts(i){var c=secs()[i],L=!DL&&last?last:null,w=L?String((L.w||{})[i]||"").replace(".",","):"",any=false;
+    c.querySelectorAll('.row[data-k] input').forEach(function(n){var x=L&&n.dataset.f==="r"?(L.s||{})[n.closest(".row").dataset.k]:null,g=x&&x.r?String(x.r):" ";if(g!==" ")any=true;n.setAttribute("placeholder",g)});
+    c.querySelector(".wr input").setAttribute("placeholder",any&&w?w:" ");c.classList.toggle("gh",any&&!!w)}
+  function sync(i,now){var c=secs()[i];if(!c)return;var v=vals(i),st=v.r.some(Boolean),f=full(i),wm=c.querySelector(".warm");
+    c.classList.toggle("fin",f);c.classList.toggle("part",st&&!f);
+    var tx=st?(v.w?v.w+" kg — ":"")+v.r.map(function(x){return x||"·"}).join("-"):"",xs=c.querySelector(".xs");if(st&&xs.textContent!==tx)xs.textContent=tx;
+    if(!wm||wm.classList.contains("gone")===st)return;
+    if(wm._a){wm._a.cancel();wm._a=null}
+    if(now||c.classList.contains("shut")||!wm.animate){wm.classList.toggle("gone",st);return}
+    wm.classList.remove("gone");var cs=getComputedStyle(wm),F={height:wm.offsetHeight+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,opacity:1},Z={height:"0px",marginTop:"0px",marginBottom:"0px",opacity:0};wm.style.overflow="hidden";
+    if(!st){wm._a=wm.animate([Z,F],{duration:520,easing:"cubic-bezier(.4,0,.2,1)"})}else wm._a=wm.animate([F,Z],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
+    var a=wm._a;a.onfinish=function(){if(wm._a!==a)return;if(st)wm.classList.add("gone");a.cancel();wm._a=null;wm.style.overflow=""}}
+  function openEx(n){
+    if(busy){pend=n;return}if(n===op)return;clearTimeout(adv);
+    var S=secs(),A=S[op]||null,B=S[n]||null,se=document.scrollingElement||document.documentElement;
+    if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;
+    if(root.style.display!=="block"||!root.animate){if(A)A.classList.add("shut");if(B)B.classList.remove("shut");return}
+    busy=true;
+    var s0=se.scrollTop,a0=A?A.offsetHeight:0,b0=B?B.offsetHeight:0,y0=B?B.getBoundingClientRect().top:0;
+    /* végső állapot: ebből derül ki a célmagasság és a cél-görgetés */
+    if(A)A.classList.add("shut");if(B)B.classList.remove("shut");
+    var a1=A?A.offsetHeight:0,b1=B?B.offsetHeight:0,D=0,hF=root.offsetHeight;
+    root.style.minHeight=(hF+a0+b1+Math.abs(s0)*0+200)+"px";
+    if(B){var y1=B.getBoundingClientRect().top+(se.scrollTop-s0),y=Math.max(84,Math.min(y0,innerHeight-24-b1));D=Math.max(-s0,Math.min(y1-y,Math.max(0,root.offsetTop+hF-innerHeight)-s0));se.scrollTop=s0+D;D=se.scrollTop-s0}
+    /* a csukódás, a nyílás és a görgetés egyetlen közös mozgás: mind elrendezéssel megy, így egy kockát sem csúsznak el egymáshoz képest */
+    var T={duration:620,easing:"cubic-bezier(.4,0,.2,1)"},an=null;
+    if(A){A.classList.remove("shut");A.classList.add("shutting");A.style.overflow="hidden";an=A.animate([{height:a0+"px"},{height:a1+"px"}],Object.assign({fill:"forwards"},T));A._h=an;A.querySelector(".exb").animate([{opacity:1},{opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"})}
+    if(B){B.style.overflow="hidden";var bn=B.animate([{height:b0+"px"},{height:b1+"px"}],T);B.querySelector(".exb").animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],{duration:700,easing:"ease-out"});an=an||bn}
+    if(D)root.animate([{top:D+"px"},{top:"0px"}],T);
+    var fin=0,done=function(){if(fin)return;fin=1;if(A){A.classList.add("shut");A.classList.remove("shutting");A.style.overflow="";A._h&&A._h.cancel();A.querySelector(".exb").getAnimations().forEach(function(x){x.cancel()})}if(B)B.style.overflow="";root.style.minHeight="";busy=false;if(pend!==null){var p=pend;pend=null;openEx(p)}};
+    an.onfinish=done;setTimeout(done,900)}
+  $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
+  /* gépelés után: összegzés, bemelegítés, és ha most telt meg, továbblépés */
+  function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);clearTimeout(adv);
+    if(i!==op||c.__wf||document.activeElement!==t||!full(i))return;
+    var v=t.value,top=+EX[i][2].split("–")[1],w=t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
+    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(document.activeElement))return;document.activeElement.blur();setTimeout(function(){if(i===op)openEx(firstOpen(i))},120)},w)}
+  /* újraépítéskor a lap magassága változhat: a görgetés úgy igazodik, hogy a Törlés / visszavonás gomb az ujj alatt maradjon */
+  function keepClear(fn){var b=$("clear"),se=document.scrollingElement||document.documentElement,vis=root.style.display==="block",y=vis?b.getBoundingClientRect().top:0;fn();if(!vis||y<0||y>innerHeight)return;var d=b.getBoundingClientRect().top-y;if(Math.abs(d)<1)return;
+    var room=se.scrollHeight-innerHeight-se.scrollTop;if(d>room){root.style.minHeight=(root.offsetHeight+d-room)+"px";setTimeout(function(){root.style.minHeight=""},6500)}
+    if(se.scrollTop+d<0)return;se.scrollTop+=d}
   function build(){
     DL=isDeload($("date").value,cfg.type);
     var h1=root.querySelector("h1"),mk=h1.querySelector(".m2");if(DL&&!mk)h1.insertAdjacentHTML("beforeend",'<span class="m2">Deload</span>');else if(!DL&&mk)mk.remove();
-    var h="";
+    var h="";op=-2;
     EX.forEach(function(e,i){
       var lw=last?(last.w||{})[i]:"",dw=DL?dl75(lw):"";
       var hi=DL?(dw?dlHint(lw,dw):""):hint(i),wu=warmupText(i);
-      h+='<section class="ex"><h2>'+e[0]+'</h2><div class="t">'+nSets(i)+' × '+e[2]+'</div>'+(hi?'<div class="hint">'+hi+'</div>':'')+(wu?'<div class="warm">'+wu+'</div>':'')
+      h+='<section class="ex shut"><h2>'+e[0]+'</h2><div class="t">'+nSets(i)+' × '+e[2]+'</div><div class="xs"></div><div class="exb">'+(hi?'<div class="hint">'+hi+'</div>':'')+(wu?'<div class="warm">'+wu+'</div>':'')
         +'<label class="wr">Súly (kg)<input inputmode="none" readonly data-kp="dec" autocomplete="off" autocorrect="off" spellcheck="false" data-num="dec" data-ex="'+i+'" value="'+String((draft.w||{})[i]||(DL?dw:prefillWeight(i))).replace(".",",")+'"></label>'
         +'<div class="row h"><span></span><span>Ismétlés</span><span'+(DL?' class="rirx"':'')+'>RIR</span></div>';
       for(var s=0;s<nSets(i);s++){
@@ -2180,17 +2247,18 @@ function initTracker(root,cfg){
           +'<input inputmode="none" readonly data-kp="int" autocomplete="off" autocorrect="off" spellcheck="false" data-num="int" data-f="r" value="'+(v.r||"")+'">'
           +(DL?'<div class="rirx-cell">–</div>':'<input inputmode="none" readonly data-kp="int" autocomplete="off" autocorrect="off" spellcheck="false" data-num="int" data-f="i" value="'+(v.i||"")+'">')+'</div>';
       }
-      h+='</section>';
+      h+='</div></section>';
     });
     $("list").innerHTML=h;mark();
+    clearTimeout(adv);busy=false;pend=null;secs().forEach(function(c,i){ghosts(i);sync(i,true)});op=firstOpen(-1);if(op>=0){secs()[op].classList.remove("shut");secs()[op].__wf=false}
   }
   /* mentés után a tippek és a bemelegítés azonnal az új edzésből számolnak (a beírt számok a helyükön maradnak) */
   function refreshTips(){
     [].forEach.call($("list").querySelectorAll(":scope > section.ex"),function(sec,i){
       var lw=last?(last.w||{})[i]:"",dw=DL?dl75(lw):"",hi=DL?(dw?dlHint(lw,dw):""):hint(i),wu=warmupText(i);
-      var t=sec.querySelector(":scope > .t"),hd=sec.querySelector(":scope > .hint"),wd=sec.querySelector(":scope > .warm");
-      if(hi){if(!hd){hd=document.createElement("div");hd.className="hint";t.after(hd)}if(hd.innerHTML!==hi)hd.innerHTML=hi}else if(hd)hd.remove();
-      if(wu){if(!wd){wd=document.createElement("div");wd.className="warm";(hd||t).after(wd)}if(wd.innerHTML!==wu)wd.innerHTML=wu}else if(wd)wd.remove();
+      var bx=sec.querySelector(".exb"),hd=bx.querySelector(":scope > .hint"),wd=bx.querySelector(":scope > .warm");
+      if(hi){if(!hd){hd=document.createElement("div");hd.className="hint";bx.prepend(hd)}if(hd.innerHTML!==hi)hd.innerHTML=hi}else if(hd)hd.remove();
+      if(wu){if(!wd){wd=document.createElement("div");wd.className="warm";if(hd)hd.after(wd);else bx.prepend(wd)}if(wd.innerHTML!==wu)wd.innerHTML=wu}else if(wd)wd.remove();ghosts(i);sync(i,true);
     })}
   function collect(){
     var o={date:$("date").value,dur:$("dur").value,st:$("st").value,en:$("en").value,s:{},w:{}};
@@ -2336,7 +2404,7 @@ function initTracker(root,cfg){
     var role=ev.target.dataset.role;
     if(role==="date"&&isDeload(ev.target.value,cfg.type)!==DL){draft=collect();draft.w={};sv(DK,draft);build()}
     if(role==="st"||role==="en"){var a=$("st").value,b=$("en").value;if(a&&b){var m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;$("dur").value=m}else{$("dur").value=""}updateDurSum()}
-    draft=collect();sv(DK,draft);mark();
+    draft=collect();sv(DK,draft);mark();onType(ev.target);
   });
 
   $("save").onclick=function(){if(performance.now()-(root.__svAt||-1e9)<1200)return;/* dupla koppintás a mentésre: ne kérdezze meg rögtön, hogy felülírja-e */
@@ -2387,7 +2455,7 @@ function initTracker(root,cfg){
   function restoreSnapshot(o){
     draft=o;sv(DK,draft);
     $("date").value=o.date||today();$("dur").value=o.dur||"";$("st").value=o.st||"";$("en").value=o.en||"";
-    updateDurSum();build();
+    updateDurSum();keepClear(build);
     clearTimeout(msgTimer);$("msg").textContent="";$("msg").className="msg";/* visszaállítás után nincs pipa */
   }
   var undoActive=false;$("clear").innerHTML='<span class="ct">Törlés</span><svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
@@ -2414,7 +2482,7 @@ function initTracker(root,cfg){
     clearTimeout(undoTimer);
     undoTimer=setTimeout(exitUndoState,5000+wait);
     wipeTimer=setTimeout(function(){
-      sN(LK,0);sN(OK,0);draft={};sv(DK,{});$("date").value=today();$("dur").value="";$("st").value="";$("en").value="";updateDurSum();build();
+      sN(LK,0);sN(OK,0);draft={};sv(DK,{});$("date").value=today();$("dur").value="";$("st").value="";$("en").value="";updateDurSum();keepClear(build);
     },wait);
   };
   build();renderHist();

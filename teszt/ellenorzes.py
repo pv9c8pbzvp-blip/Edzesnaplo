@@ -195,6 +195,27 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1300);pg.evaluate("()=>{const n=document.querySelector('#view-push .row[data-k] input');n.value='8';n.dispatchEvent(new Event('input',{bubbles:true}))}");pg.evaluate(SV);pg.wait_for_timeout(300)
     if not pg.evaluate(OV): e.append('megváltozott naplónál nem kérdez rá')
     extra.append(('Napló: dupla Törlés és dupla Mentés',e+pg._e));pg.context.close()
+    # --- csukható gyakorlatok
+    for lo,day in (('push',0),('pull',1),('legs',2),('push',81)):
+        pg=new(0,{'teszt.on':'1'}) if day<9 else new(day,full);e=[];pg.evaluate("k=>document.querySelector('#view-launcher .day[data-target='+k+']').click()",lo);pg.wait_for_timeout(3000)
+        OP=lambda:pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].map((c,i)=>c.classList.contains('shut')?-1:i).filter(i=>i>=0)",lo)
+        if OP()!=[0]: e.append('megnyitáskor nem csak az első van nyitva: %s'%OP())
+        u=pg.evaluate("""async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),S=[...document.querySelectorAll('#view-'+k+' section.ex')];let x=5,l=0;for(let i=0;i<40;i++){x=(x*1103515245+12345)&0x7fffffff;l=x%S.length;S[l].click();await w([0,40,150,400,700][x%5])}await w(2600);S[1].click();await w(1600);
+          return {nyitva:S.map((c,i)=>c.classList.contains('shut')?-1:i).filter(i=>i>=0),maradek:S.filter(c=>c.classList.contains('shutting')||c.style.overflow||c.getAnimations().length).length,minh:document.getElementById('view-'+k).style.minHeight,odo:document.querySelectorAll('#view-'+k+' section.shut .odo').length*0}}""",lo)
+        if u['nyitva']!=[1] or u['maradek'] or u['minh']: e.append('gyors váltogatás után: %s'%u)
+        # valódi beírás: az utolsó mező után a következő nyílik; a halvány szám nem számít értéknek
+        F="(a)=>{const n=document.querySelectorAll(a[0])[a[1]];n.focus({preventScroll:true});n.value=a[2];n.dispatchEvent(new Event('input',{bubbles:true}))}"
+        q='#view-%s section.ex:nth-of-type(2) '%lo;nn=pg.evaluate("q=>document.querySelectorAll(q+'.row[data-k] input').length",q)
+        pg.evaluate(F,[q+'.wr input',0,'40']);pg.evaluate(F,[q+'.row[data-k] input',0,'9']);pg.wait_for_timeout(800)
+        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&w.offsetHeight>0}",q): e.append('a bemelegítés nem tűnt el')
+        for i in range(1,nn): pg.evaluate(F,[q+'.row[data-k] input',i,'9' if day>9 or i%2==0 else '2'])
+        pg.wait_for_timeout(3400)
+        if OP()!=[2]: e.append('az utolsó mező után nem a következő nyílt ki: %s'%OP())
+        pg.evaluate("q=>document.querySelector(q).click()",q);pg.wait_for_timeout(1200);pg.evaluate(F,[q+'.row[data-k] input',0,'8']);pg.wait_for_timeout(3000)
+        if OP()!=[1]: e.append('kész gyakorlat javítása közben magától becsukódott: %s'%OP())
+        pg.evaluate("k=>document.querySelector('#view-'+k+' [data-role=save]').click()",lo);pg.wait_for_timeout(300)
+        if pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].filter(c=>c.querySelector('.invalid')).length",lo)!=pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1: e.append('a halvány számokat beírtnak vette mentéskor')
+        extra.append(('Csukható gyakorlatok: %s %s'%(lo,'deload' if day>9 else ''),e+pg._e));pg.context.close()
     # --- a kezdőnap előttről maradt adat nem zavarhat be
     old=(S0-timedelta(6)).isoformat();y=(S0-timedelta(1)).isoformat()
     pg=new(0,{'body.w':{old:132},'body.m':{old:{'bk':35.3}},'body.last':{'on':y,'d':0,'m':''},'cycle.miss':[y],'cycle.fwd':[old]})
