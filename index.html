@@ -1402,10 +1402,13 @@ section.ex:is(.shut,.shutting):is(.fin,.part)>.xs{opacity:1}
 html.pg2 .daylog section.ex.shut{padding-bottom:14px!important;cursor:pointer;-webkit-tap-highlight-color:transparent}
 html.lgN .daylog section.ex.shut>.t,html.lgN .daylog section.ex.shutting>.t{margin-bottom:0}
 html.pg2 .daylog section.ex>h2{transition:opacity .3s ease}html.pg2 .daylog section.ex.shut.fin>h2{opacity:.62}
-html.pg2 .daylog section.ex.shut:has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
+html.pg2 .daylog section.ex:is(.shut,.shutting):has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
 /* múltkori értékek halványan a mezőkben */
 section.ex .wr input::placeholder,section.ex .row input::placeholder{color:rgba(214,220,228,.27)!important;-webkit-text-fill-color:rgba(214,220,228,.27)!important;font-weight:300;opacity:1;text-shadow:none!important}
 section.ex.gh .hint .hl{display:none}
+section.ex .hint .hs{font-size:12.5px;text-wrap:balance}/* a leghosszabb tipp is kiférjen egy sorba az iPhone betűjével */
+/* a mezők tükörfénye gyakorlatonként csak az első kinyitáskor fut végig, amíg a lapon vagy */
+html.pg2:not(.o-tuk) .daylog.vinF section.ex.seen .wr input:placeholder-shown,html.pg2:not(.o-tuk) .daylog.vinF section.ex.seen .row input:placeholder-shown{animation:none}
 section.ex .warm .wlb{display:none}section.ex .warm.gone{display:none}
 html.pg2 .daylog section.ex .exb>.hint{margin-top:4px}html.pg2 .daylog section.ex .exb>.warm{margin:16px 0 0}html.pg2 .daylog section.ex .exb>.wr{margin-top:18px!important}
 </style>
@@ -2205,7 +2208,7 @@ function initTracker(root,cfg){
   function openEx(n){
     if(busy){pend=n;return}if(n===op)return;clearTimeout(adv);
     var S=secs(),A=S[op]||null,B=S[n]||null,se=document.scrollingElement||document.documentElement;
-    if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;
+    if(A)A.classList.add("seen");if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;
     if(root.style.display!=="block"||!root.animate){if(A)A.classList.add("shut");if(B)B.classList.remove("shut");return}
     busy=true;
     var s0=se.scrollTop,a0=A?A.offsetHeight:0,b0=B?B.offsetHeight:0,y0=B?B.getBoundingClientRect().top:0;
@@ -2404,6 +2407,8 @@ function initTracker(root,cfg){
     var role=ev.target.dataset.role;
     if(role==="date"&&isDeload(ev.target.value,cfg.type)!==DL){draft=collect();draft.w={};sv(DK,draft);build()}
     if(role==="st"||role==="en"){var a=$("st").value,b=$("en").value;if(a&&b){var m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;$("dur").value=m}else{$("dur").value=""}updateDurSum()}
+    /* Törlés után a Kezdés üres: az első beírt sorozat újra beírja (különben mentéskor hiányozna az idő) */
+    if(ev.target.dataset.f&&ev.target.value&&!$("st").value&&!$("en").value&&$("date").value===today()&&root.style.display==="block"){$("st").value=nowTime();sN(OK,Date.now());updateDurSum()}
     draft=collect();sv(DK,draft);mark();onType(ev.target);
   });
 
@@ -2493,7 +2498,7 @@ function initTracker(root,cfg){
   function dateRange(){$("date").min=yest();$("date").max=today()}
   function dateOk(v){return !!v&&v>=yest()&&v<=today()}
   /* edzést csak mára vagy tegnapra lehet írni: ami kívül esik, az mára áll vissza */
-  function dateToToday(){dateRange();if($("date").value&&!dateOk($("date").value)){$("date").value=today();if(draft&&draft.date){draft.date=today();sv(DK,draft)}}}
+  function dateToToday(){dateRange();if($("date").value&&!dateOk($("date").value)){$("date").value=today();if(draft&&draft.date){/* régi, félbehagyott edzés: a beírt sorozatok maradnak, de a napokkal ezelőtti kezdés nem ide tartozik */var od=draft.date;draft.date=today();if(od<today()){clearTimes();sN(OK,0);if(root.style.display==="block")stamp()}sv(DK,draft)}}}
   function hasSets(){return root.querySelectorAll(".row[data-k] input").length&&[].some.call(root.querySelectorAll(".row[data-k] input"),function(n){return n.value.trim()})}
   function clearTimes(){$("st").value="";$("en").value="";$("dur").value="";draft=collect();sv(DK,draft);updateDurSum()}
   /* kezdési idő:
@@ -2514,7 +2519,7 @@ function initTracker(root,cfg){
   /* a telefon lezárása / app-váltás nem számít kilépésnek (csak a címre koppintás); visszatéréskor csak az üres Kezdés íródik be */
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
     if(!document.hidden){onReturn();stamp()}});
-  root.enterView=function(){onReturn();
+  root.enterView=function(){secs().forEach(function(c){c.classList.remove("seen")});onReturn();
     dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
 }
@@ -4769,12 +4774,19 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    var f=fields(),i=f.indexOf(cur),hasN=inSheet(cur)?!!nextTile():(i>-1&&i<f.length-1),hasP=inSheet(cur)?!!prevTile():i>0;
    nx.classList.toggle("off",!hasN);pv.classList.toggle("off",!hasP);cms()}
  function finish(el){/* a végén álló vessző/pont kilépéskor lekerül */var v=el.value;if(/^\d+[.,]$/.test(v)){el.value=v.slice(0,-1);fire(el)}}
- function reveal(){if(!cur||inSheet(cur))return;var h=kp.offsetHeight;document.body.style.paddingBottom=(h+8)+"px";var r=cur.getBoundingClientRect(),lim=innerHeight-h-18;
+ var padT=0,cex=null;/* cex: amelyik csempe már középre állt */
+ function reveal(){if(!cur||inSheet(cur))return;var h=kp.offsetHeight;clearTimeout(padT);document.body.style.paddingBottom=(h+8)+"px";var r=cur.getBoundingClientRect(),lim=innerHeight-h-18;
+   /* napló: a nyitott csempe a szigetsáv és a billentyűzet közti hely közepére csúszik. Mezőről mezőre lépve nem mozdul (csak ha a csempe magassága közben megváltozott) */
+   var ex=cur.closest("section.ex");if(ex){var q=ex.getBoundingClientRect(),t0=(typeof safeT==="function"?safeT():0)+8,b0=innerHeight-h-8;
+     if(q.height<=b0-t0){var d=q.top+q.height/2-(t0+b0)/2;if(Math.abs(d)>(cex===ex?26:2))window.scrollBy({top:d,behavior:"smooth"});cex=ex;return}}
    if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:"smooth"});else if(r.top<70)window.scrollBy({top:r.top-90,behavior:"smooth"})}
  function open(el){clearTimeout(hideT);if(cur&&cur!==el){cur.classList.remove("kpon");finish(cur)}cur=el;el.classList.add("kpon");upd();kp.classList.add("on");document.documentElement.classList.add("kpopen");
    setTimeout(reveal,40);clearInterval(chk);chk=setInterval(function(){if(cur&&!document.contains(cur))close()},350)}
  function close(){clearTimeout(hideT);clearInterval(chk);var c=cur;cur=null;if(c){c.classList.remove("kpon");if(document.contains(c)){finish(c);try{c.blur()}catch(x){}}}
-   kp.classList.remove("on");document.documentElement.classList.remove("kpopen");document.body.style.paddingBottom=""}
+   kp.classList.remove("on");document.documentElement.classList.remove("kpopen");cex=null;
+   /* a lap alján a pótlék csak a visszacsúszás után tűnik el, különben ugrana a lap */
+   var pb=parseFloat(document.body.style.paddingBottom)||0,mx=document.documentElement.scrollHeight-pb-innerHeight;clearTimeout(padT);
+   if(pb&&c&&!inSheet(c)&&scrollY>mx+1){window.scrollTo({top:Math.max(0,mx),behavior:"smooth"});padT=setTimeout(function(){if(!cur)document.body.style.paddingBottom=""},520)}else document.body.style.paddingBottom=""}
  var AJ=0;/* ismétlés → RIR időzítő */
  function type(k){if(!cur)return;var v=cur.value,dec=cur.getAttribute("data-kp")==="dec";
    if(k==="del")cur.value=v.slice(0,-1);
@@ -4791,6 +4803,9 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
  function prev(){if(!cur)return;if(inSheet(cur)){var b=prevTile();if(b)goTile(b);return}var f=fields(),i=f.indexOf(cur);if(i>0){finish(cur);f[i-1].focus({preventScroll:true})}}
  function next(){if(!cur)return;if(inSheet(cur)){var b=nextTile();finish(cur);if(!b){close();return}b.click();setTimeout(function(){var n=document.querySelector("#bsheet input[data-kp]");if(n)n.focus();else close()},70);return}
    var f=fields(),i=f.indexOf(cur);if(i>-1&&i<f.length-1){finish(cur);f[i+1].focus({preventScroll:true})}else close()}
+ /* koppintás a mezőre: a fókuszt mi adjuk, görgetés nélkül. Ha az iPhone tenné, megrántaná a lapot a billentyűzettel együtt, a már kijelölt mezőnél pedig feldobná az „Automatikus kitöltés” buborékot */
+ var ts=null;document.addEventListener("touchstart",function(e){var t=e.touches[0];ts=e.touches.length===1&&isKp(e.target)&&!inSheet(e.target)?{el:e.target,x:t.clientX,y:t.clientY,t:performance.now()}:null},{passive:true,capture:true});
+ document.addEventListener("touchend",function(e){var o=ts;ts=null;if(!o||e.touches.length||e.target!==o.el)return;var t=e.changedTouches[0];if(Math.abs(t.clientX-o.x)>10||Math.abs(t.clientY-o.y)>10)return;if(e.cancelable)e.preventDefault();if(document.activeElement!==o.el)o.el.focus({preventScroll:true});else if(cur!==o.el)open(o.el)},{passive:false,capture:true});
  document.addEventListener("focusin",function(e){if(isKp(e.target))open(e.target)});
  document.addEventListener("focusout",function(e){if(isKp(e.target))hideT=setTimeout(function(){if(!isKp(document.activeElement))close()},80)});
  /* koppintás a billentyűzeten és a mezőkön kívül: bezárja (görgetés nem) */

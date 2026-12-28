@@ -79,6 +79,7 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 
 ## 9. Hátralévő dolgok
 - **Ikon:** a kezdőképernyős ikon még hátravan (a felhasználó kérte, hogy kerüljön a listára).
-- **T gomb** (ideiglenes) a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában, a mai naphoz igazítva (ma a 131. nap). Kapcsolója a `teszt.on` kulcs. A végén ki kell venni (keresés: `TESZT`, `tstbtn`).
+- **PPL lapok, apróságok:** a mezők csillanása gyakorlatonként csak az első kinyitáskor fut végig (amíg a lapon vagy; `seen` osztály). Mezőre koppintáskor a fókuszt az app adja `preventScroll`-lal, nem az iPhone (különben megrántja a lapot és feldobja az „Automatikus kitöltés” buborékot). Billentyűzetnél a nyitott csempe a szabad hely közepére csúszik (`reveal`), mezőről mezőre lépve nem mozdul. Törlés után az első beírt sorozat írja be újra a Kezdést. Ha egy félbehagyott edzés tegnapelőtti vagy régebbi, a dátuma mára áll, a sorozatok maradnak, a Kezdés új időt kap.
+- **T gomb** (ideiglenes) a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában, a mai naphoz igazítva (ma a 131. nap). Kapcsolója a `teszt.on` kulcs. A végén ki kell venni (keresés: `TESZT`, `tstbtn`). A gomb körbejár: ki → 1 (131. nap) → 2 (deload nap, a gombon „D”) → ki.
 - **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
 - Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.
