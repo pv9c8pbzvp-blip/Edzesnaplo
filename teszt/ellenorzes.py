@@ -173,11 +173,28 @@ with sync_playwright() as p:
             want=sum(x[1] for x in ex[k])
             if len(h[0]['s'])!=want: e.append('sorozatok: %d a %d helyett'%(len(h[0]['s']),want))
             if any(x['r']!='9' or x['i']!='2' for x in h[0]['s'].values()) or h[0]['w'].get('1')!='42.5': e.append('rossz érték a mentésben')
+        pg.evaluate("k=>{const n=document.querySelector('#view-'+k+' .row[data-k] input');n.value='8';n.dispatchEvent(new Event('input',{bubbles:true}))}",lo);pg.wait_for_timeout(200)
         pg.evaluate(SAVE,lo);pg.wait_for_timeout(500)
         if not pg.evaluate("k=>!!document.querySelector('#view-'+k+' [data-role=ovyes]')",lo): e.append('nem kérdez rá a felülírásra')
         pg.reload();pg.wait_for_timeout(4300)
         if pg.evaluate(GET,lo)!=h: e.append('újranyitás után más az adat')
         extra.append(('Mentés: '+k,e+pg._e));pg.context.close()
+    # --- napló: gyors dupla Törlés nem veszíthet adatot, dupla Mentés nem kérdez rá
+    pg=new(0,{});e=[];pg.evaluate("document.querySelector('#view-launcher .day[data-target=push]').click()");pg.wait_for_timeout(3000)
+    pg.evaluate("()=>{var v=document.getElementById('view-push'),S=(n,x)=>{n.value=x;n.dispatchEvent(new Event('input',{bubbles:true}))};S(v.querySelector('[data-role=st]'),'17:00');v.querySelectorAll('.wr input').forEach(n=>S(n,'40'));v.querySelectorAll('.row[data-k] input').forEach(n=>S(n,n.dataset.f==='r'?'9':'2'))}")
+    NM="[...document.querySelectorAll('#view-push .ex input')].filter(n=>n.value).length";n0=pg.evaluate(NM)
+    for g in (90,450,900):
+        pg.evaluate("document.querySelector('#view-push [data-role=clear]').click()");pg.wait_for_timeout(g);pg.evaluate("document.querySelector('#view-push [data-role=clear]').click()");pg.wait_for_timeout(1300)
+        if pg.evaluate(NM)!=n0: e.append('dupla Törlés (%d ms) után %d mező maradt a %d-ból'%(g,pg.evaluate(NM),n0))
+    for g in (150,700): pg.evaluate("document.querySelector('#view-push [data-role=save]').click()");pg.wait_for_timeout(g)
+    if pg.evaluate("!!document.querySelector('#view-push [data-role=ovyes]')"): e.append('dupla Mentés után rögtön felülírást kérdez')
+    if len(pg.evaluate("JSON.parse(localStorage.getItem('pushlog.hist')||'[]')"))!=1: e.append('dupla Mentés: nem egy edzés lett')
+    OV="!!document.querySelector('#view-push [data-role=ovyes]')";SV="document.querySelector('#view-push [data-role=save]').click()"
+    pg.wait_for_timeout(1300);pg.evaluate(SV);pg.wait_for_timeout(300)
+    if pg.evaluate(OV): e.append('változatlan naplónál is kérdez')
+    pg.wait_for_timeout(1300);pg.evaluate("()=>{const n=document.querySelector('#view-push .row[data-k] input');n.value='8';n.dispatchEvent(new Event('input',{bubbles:true}))}");pg.evaluate(SV);pg.wait_for_timeout(300)
+    if not pg.evaluate(OV): e.append('megváltozott naplónál nem kérdez rá')
+    extra.append(('Napló: dupla Törlés és dupla Mentés',e+pg._e));pg.context.close()
     # --- a kezdőnap előttről maradt adat nem zavarhat be
     old=(S0-timedelta(6)).isoformat();y=(S0-timedelta(1)).isoformat()
     pg=new(0,{'body.w':{old:132},'body.m':{old:{'bk':35.3}},'body.last':{'on':y,'d':0,'m':''},'cycle.miss':[y],'cycle.fwd':[old]})

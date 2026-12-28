@@ -9,7 +9,7 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 3. Egyszerű, rövid magyar mondatokban írj a felhasználónak. Ne adj neki végigpróbálandó listát.
 4. Ami csak iPhone-on látszik, azt ne nevezd késznek gépi teszt alapján. Kérj képernyőfelvételt, és nézd meg kockánként.
 5. A főoldal elemeinek helye és a kinézet (négy sarokfény, üveggombok) eldöntött dolog. Ne változtasd meg kérés nélkül.
-6. Színek: fekete #000, platina #D6DCE4, jégkék #96C8FF, piros #FF5464, zöld #1FB58A.
+6. Színek: fekete #000, platina #D6DCE4, jégkék #96C8FF (a naplók tippjei is), piros #FF5464, zöld #1FB58A. A bemelegítés türkiz (#6FD6CC), a Zone 2 színe is ez a türkiz, a Tempóé a jégkék, mindenhol (Naptár, buborék, Vészüzemmód); a főoldalon a mai edzés neve mindig platina.
 
 ## 2. Fájlok
 - `index.html` – az egész app (kinézet, HTML, működés). A tetején tartalomjegyzék van, minden rész kereshető fejléccel kezdődik („JS 4 ·”).
@@ -29,8 +29,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Intro:** kb. 3 mp, a felirat és a két vonal a főoldali helyére repül. Nem hagyható ki. Vészkijárat nincs, a felhasználó nem kérte.
 - **Főoldal:** fent KONTROLL és/vagy DELOAD (ha mindkettő van, váltakozik), dátum (Naptár), három gomb (naplók), lent a mai nap száma és neve (Vészüzemmód). A mai név piros, ha a terv csúszik, zöld, ha előre dolgoztál. Az EDZÉSNAPLÓ felirat nem nyit semmit: a Fejlődés oldal ki van kapcsolva (`FEJ_OFF`).
 - **Naptár:** csak a múltbeli napok nyithatók. A buborék mindig ugyanakkora, és a sorok mindig kitöltik: kevesebb gyakorlatnál magasabb sor és nagyobb betű (Pull 11,6, Push 10,4, Legs 10,1 px), deload Legsnél a legkisebb (9,5 px). Ugyanaz az edzés mindig egyforma méretű; betű csak akkor csökken, ha egy név nem férne ki. Az évszám gördülését csak a legutóbbi lapozás fejezheti be (`__tok`), különben gyors lapozásnál 2026 és 2027 között végtelenül váltogatna. Napról napra a buborék a pillanatnyi helyéről alakul át (`freeze`, `slideTo`).
-- **Naplók (Push / Pull / Legs):** csak mára vagy tegnapra lehet menteni. Minden mező kötelező: súly 0–999,5 (tizedes csak ,5), ismétlés 1–999, RIR 0–10. Ugyanarra a napra újramentésnél rákérdez. Minden edzés megmarad, a lapon az utolsó 5 látszik.
-- **Kontroll:** ugyanúgy nyílik, csukódik és ugyanúgy mosódik el mögötte a főoldal, mint a Naptárnál. Üres MENTÉS-re a csempe pirosan villog, az első beírt értéknél ez elhalványul. Testsúly 9 naponta. Méretek a kezdőnapon, a 36. napon, majd 45 naponta. A felirat addig marad kint, amíg nincs kitöltve, előre nem figyelmeztet. A MENTÉS csak a kiválasztott csempét menti, és a következő üresre lép.
+- **Naplók (Push / Pull / Legs):** csak mára vagy tegnapra lehet menteni. Minden mező kötelező: súly 0–999,5 (tizedes csak ,5), ismétlés 1–999, RIR 0–10. Ugyanarra a napra újramentésnél rákérdez, de csak ha valami változott; változatlan naplónál nem kérdez és nem ír semmit. Minden edzés megmarad, a lapon az utolsó 5 látszik.
+- **Kontroll:** ugyanúgy nyílik, csukódik és ugyanúgy mosódik el mögötte a főoldal, mint a Naptárnál. Testsúly 9 naponta. Méretek a kezdőnapon, a 36. napon, majd 45 naponta. A felirat addig marad kint, amíg nincs kitöltve, előre nem figyelmeztet. A MENTÉS minden átállított csempét egyszerre ment (részletek az 5. pontban).
 - **Vészüzemmód:** Tegnap / Ma kimaradtnak jelölése nyomva tartással, pihenőnapon előre dolgozás.
 
 ## 5. Rejtett viselkedések (szándékosak, a képernyőn semmi nem jelzi őket)
@@ -40,7 +40,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **MA felirat:** csak másik hónapban látszik, a mai hónapra visz vissza.
 - **Főoldal:** egy koppintás után 0,9 mp-ig nem fogad újabbat, hogy ne nyíljon meg két lap. Az intro alatt semmi nem koppintható.
 - **Mentett edzés törlése:** 5 mp nyomva tartás, majd további 2 mp piros kitöltés, utána rákérdez.
-- **Napló Törlés gombja:** a beírtakat üríti, és kb. 5 mp-ig vissza lehet vonni ugyanazzal a gombbal.
+- **Napló Törlés gombja:** a beírtakat üríti, és kb. 5 mp-ig vissza lehet vonni ugyanazzal a gombbal. Gyors dupla koppintásnál a visszavonás a még el sem indult ürítést is leállítja, így nem vész el semmi.
+- **Napló Edzés mentése:** mentés után 1,2 mp-ig nem fogad újabb nyomást (dupla koppintásnál ne kérdezzen rá rögtön a felülírásra).
 - **Vészüzemmód gombjai (Tegnap / Ma / Pihenő):** nyomva tartás. Kb. 1,5 mp után elengedve is végigfut. Ugyanígy lehet visszavonni.
 - **Kontroll, dupla koppintás:** mentés után 0,7 mp-ig nem ment újra, hogy a következő csempe régi értéke ne mentődjön el véletlenül.
 - **Naptár- és Kontroll-kártya alapja:** 88%-os sötét alap van az üveg alatt, hogy a főoldal elmosott feliratai ne üssenek át foltként. A Naptárnál az elmosás erősítése nem segít, mert a `#kal` maga is `backdrop-filter`-es. A két kártya saját `backdrop-filter`-e ki van kapcsolva (a sötét alap alatt nem látszott, de kockánként újraszámolta), csak a háttér elmosása maradt. A kiválasztott csempe fénye külön rétegen (`::before`) az átlátszóságával úszik át, nem `box-shadow` átmenettel: így kevesebb a rajzolás energiatakarékos módban.
