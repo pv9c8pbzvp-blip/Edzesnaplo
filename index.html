@@ -1404,6 +1404,8 @@ html.lgN .daylog section.ex.shut>.t,html.lgN .daylog section.ex.shutting>.t{marg
 html.pg2 .daylog section.ex>h2{transition:opacity .3s ease}html.pg2 .daylog section.ex.shut.fin>h2{opacity:.62}
 html.pg2 .daylog section.ex:is(.shut,.shutting):has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
 /* múltkori értékek halványan a mezőkben */
+/* a súly száma és kerete ugyanolyan fényes, mint az ismétlésé; csak a felirat halványabb */
+html .daylog section.ex label.wr{opacity:1!important;-webkit-text-fill-color:rgba(214,220,228,.75)!important;text-shadow:0 0 10px rgba(214,220,228,.375)!important}
 section.ex .wr input::placeholder,section.ex .row input::placeholder{color:rgba(214,220,228,.27)!important;-webkit-text-fill-color:rgba(214,220,228,.27)!important;font-weight:300;opacity:1;text-shadow:none!important}
 section.ex.gh .hint .hl{display:none}
 section.ex .hint .hs{font-size:12.5px;text-wrap:balance}/* a leghosszabb tipp is kiférjen egy sorba az iPhone betűjével */
