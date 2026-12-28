@@ -238,7 +238,13 @@ with sync_playwright() as p:
         if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&w.offsetHeight>0}",q): e.append('a bemelegítés nem tűnt el')
         for i in range(1,nn): pg.evaluate(F,[q+'.row[data-k] input',i,'9' if day>9 or i%2==0 else '2'])
         pg.wait_for_timeout(3400)
-        if OP()!=[2]: e.append('az utolsó mező után nem a következő nyílt ki: %s'%OP())
+        MID="k=>{const S=[...document.querySelectorAll('#view-'+k+' section.ex')],r=S.find(c=>!c.classList.contains('shut')).getBoundingClientRect(),a=safeT()+8,b=innerHeight-safeB()-8;return Math.abs(r.top+r.height/2-(a+b)/2)}"
+        u=[OP(),pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].findIndex(c=>c.classList.contains('nxt'))",lo),pg.evaluate("document.getElementById('kpad').classList.contains('on')")]
+        if u!=[[1],2,False]: e.append('az utolsó mező után (nyitva, következő kerete, billentyűzet): %s'%u)
+        if pg.evaluate(MID,lo)>2: e.append('a billentyűzet után nem középen áll')
+        for j in range(pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1,-1,-1):
+            pg.evaluate("a=>document.querySelectorAll('#view-'+a[0]+' section.ex')[a[1]].click()",[lo,j]);pg.wait_for_timeout(1000);m=pg.evaluate(MID,lo)
+            if m>2: e.append('%d. gyakorlat nyitva nem középen: %.1f'%(j+1,m))
         pg.evaluate("q=>document.querySelector(q).click()",q);pg.wait_for_timeout(1200);pg.evaluate(F,[q+'.row[data-k] input',0,'8']);pg.wait_for_timeout(3000)
         if OP()!=[1]: e.append('kész gyakorlat javítása közben magától becsukódott: %s'%OP())
         pg.evaluate("k=>document.querySelector('#view-'+k+' [data-role=save]').click()",lo);pg.wait_for_timeout(300)

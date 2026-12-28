@@ -1393,6 +1393,11 @@ html.pg2 .daylog section.ex.shut{padding-bottom:14px!important;cursor:pointer;-w
 html.lgN .daylog section.ex.shut>.t,html.lgN .daylog section.ex.shutting>.t{margin-bottom:0}
 html.pg2 .daylog section.ex>h2{transition:opacity .3s ease}html.pg2 .daylog section.ex.shut.fin>h2{opacity:.62}
 html.pg2 .daylog section.ex:is(.shut,.shutting):has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
+/* a soron következő gyakorlat kerete, amíg rá nem koppintasz */
+html.pg2 .daylog section.ex{transition:box-shadow .9s ease}
+html.pg2 .daylog section.ex.shut.nxt:not(:has(.invalid)){box-shadow:inset 0 0 0 1px rgba(150,200,255,.62),0 0 20px rgba(150,200,255,.2)!important}
+/* a nyitott gyakorlat a lap alján is középre állhasson */
+main.daylog::after{content:"";display:block;height:var(--xp,0px)}
 /* múltkori értékek halványan a mezőkben */
 /* a súly száma és kerete ugyanolyan fényes, mint az ismétlésé; csak a felirat halványabb */
 html .daylog section.ex label.wr{opacity:1!important;-webkit-text-fill-color:rgba(214,220,228,.75)!important;text-shadow:0 0 10px rgba(214,220,228,.375)!important}
@@ -2183,7 +2188,8 @@ function initTracker(root,cfg){
   }
   /* ── CSUKHATÓ GYAKORLATOK ──
      egyszerre egy gyakorlat van nyitva (op); a csukottra koppintva az nyílik ki. A múltkori súly és ismétlés halványan a mezőkben áll (helyőrző: sosem számít beírt értéknek).
-     Az első beírt ismétlésnél a bemelegítés összecsukódik (ha minden ismétlést kitörölsz, visszajön). Az utolsó mező után kb. 1 mp-cel becsukódik, és a következő hiányos nyílik ki. */
+     Az első beírt ismétlésnél a bemelegítés összecsukódik (ha minden ismétlést kitörölsz, visszajön). Magától nem nyílik és nem csukódik semmi: az utolsó mező után csak a billentyűzet megy le, a gyakorlat nyitva marad, a következő hiányos kerete pedig jégkéken felfénylik (nxt).
+     A nyitott gyakorlat mindig ugyanott, a képernyő közepén áll (cenY); ha a lap alján ehhez nincs elég hely, a lap aljára kerül pótlék (xp). */
   var op=-2,adv=0,busy=false,pend=null;
   function secs(){return [].slice.call($("list").querySelectorAll(":scope > section.ex"))}
   function vals(i){var c=secs()[i],q=function(f){return [].map.call(c.querySelectorAll('.row[data-k] input[data-f="'+f+'"]'),function(n){return n.value.trim()})};return {w:c.querySelector(".wr input").value.trim(),r:q("r"),i:q("i")}}
@@ -2201,18 +2207,24 @@ function initTracker(root,cfg){
     wm.classList.remove("gone");var cs=getComputedStyle(wm),F={height:wm.offsetHeight+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,opacity:1},Z={height:"0px",marginTop:"0px",marginBottom:"0px",opacity:0};wm.style.overflow="hidden";
     if(!st){wm._a=wm.animate([Z,F],{duration:520,easing:"cubic-bezier(.4,0,.2,1)"})}else wm._a=wm.animate([F,Z],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
     var a=wm._a;a.onfinish=function(){if(wm._a!==a)return;if(st)wm.classList.add("gone");a.cancel();wm._a=null;wm.style.overflow=""}}
+  var xp=0;
+  function cenY(h){var a=(typeof safeT==="function"?safeT():0)+8,b=innerHeight-(typeof safeB==="function"?safeB():0)-8;return Math.max(a,(a+b-h)/2)}
+  /* room: mennyit kell görgetni; ha nem férne el, a lap alján annyi pótlék lesz, amennyi hiányzik. H = a lap magassága pótlék nélkül */
+  function room(want,s0,H){var mx=Math.max(0,root.offsetTop+H-innerHeight)-s0;xp=Math.max(0,Math.ceil(want-mx));root.style.setProperty("--xp",xp+"px");return Math.max(-s0,want)}
+  root.__center=function(c){if(busy||!c||!root.contains(c)||c.classList.contains("shut"))return;var se=document.scrollingElement||document.documentElement,q=c.getBoundingClientRect(),d=room(q.top-cenY(q.height),se.scrollTop,root.offsetHeight-xp);if(Math.abs(d)>2)window.scrollBy({top:d,behavior:"smooth"})};
+  function nxt(){var S=secs(),k=op>=0&&full(op)?firstOpen(op):-1;S.forEach(function(c,i){c.classList.toggle("nxt",i===k)})}
   function openEx(n){
     if(busy){pend=n;return}if(n===op)return;clearTimeout(adv);
     var S=secs(),A=S[op]||null,B=S[n]||null,se=document.scrollingElement||document.documentElement;
-    if(A)A.classList.add("seen");if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;
+    if(A)A.classList.add("seen");if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;nxt();
     if(root.style.display!=="block"||!root.animate){if(A)A.classList.add("shut");if(B)B.classList.remove("shut");return}
     busy=true;
     var s0=se.scrollTop,a0=A?A.offsetHeight:0,b0=B?B.offsetHeight:0,y0=B?B.getBoundingClientRect().top:0;
     /* végső állapot: ebből derül ki a célmagasság és a cél-görgetés */
     if(A)A.classList.add("shut");if(B)B.classList.remove("shut");
-    var a1=A?A.offsetHeight:0,b1=B?B.offsetHeight:0,D=0,hF=root.offsetHeight;
+    var a1=A?A.offsetHeight:0,b1=B?B.offsetHeight:0,D=0,hF=root.offsetHeight-xp;
     root.style.minHeight=(hF+a0+b1+Math.abs(s0)*0+200)+"px";
-    if(B){var y1=B.getBoundingClientRect().top+(se.scrollTop-s0),y=Math.max(84,Math.min(y0,innerHeight-24-b1));D=Math.max(-s0,Math.min(y1-y,Math.max(0,root.offsetTop+hF-innerHeight)-s0));se.scrollTop=s0+D;D=se.scrollTop-s0}
+    if(B){var y1=B.getBoundingClientRect().top+(se.scrollTop-s0);D=room(y1-cenY(b1),s0,hF);root.style.minHeight=(hF+a0+b1+xp+200)+"px";se.scrollTop=s0+D;D=se.scrollTop-s0}
     /* a csukódás, a nyílás és a görgetés egyetlen közös mozgás: mind elrendezéssel megy, így egy kockát sem csúsznak el egymáshoz képest */
     var T={duration:620,easing:"cubic-bezier(.4,0,.2,1)"},an=null;
     if(A){A.classList.remove("shut");A.classList.add("shutting");A.style.overflow="hidden";an=A.animate([{height:a0+"px"},{height:a1+"px"}],Object.assign({fill:"forwards"},T));A._h=an;A.querySelector(".exb").animate([{opacity:1},{opacity:0}],{duration:300,easing:"ease-out",fill:"forwards"})}
@@ -2221,11 +2233,11 @@ function initTracker(root,cfg){
     var fin=0,done=function(){if(fin)return;fin=1;if(A){A.classList.add("shut");A.classList.remove("shutting");A.style.overflow="";A._h&&A._h.cancel();A.querySelector(".exb").getAnimations().forEach(function(x){x.cancel()})}if(B)B.style.overflow="";root.style.minHeight="";busy=false;if(pend!==null){var p=pend;pend=null;openEx(p)}};
     an.onfinish=done;setTimeout(done,900)}
   $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
-  /* gépelés után: összegzés, bemelegítés, és ha most telt meg, továbblépés */
-  function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);clearTimeout(adv);
+  /* gépelés után: összegzés, bemelegítés, és ha most telt meg, a billentyűzet lemegy */
+  function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);nxt();clearTimeout(adv);
     if(i!==op||c.__wf||window.__kpAct()!==t||!full(i))return;
     var v=t.value,top=+EX[i][2].split("–")[1],w=t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
-    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;window.__kpAct().blur();setTimeout(function(){if(i===op)openEx(firstOpen(i))},120)},w)}
+    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;c.__wf=true;/* ha utána javítasz benne, gépelés közben már nem megy le magától */window.__kpAct().blur()},w)}/* csak a billentyűzet megy le */
   function build(){
     DL=isDeload($("date").value,cfg.type);
     var h1=root.querySelector("h1"),mk=h1.querySelector(".m2");if(DL&&!mk)h1.insertAdjacentHTML("beforeend",'<span class="m2">Deload</span>');else if(!DL&&mk)mk.remove();
@@ -2245,7 +2257,7 @@ function initTracker(root,cfg){
       h+='</div></section>';
     });
     $("list").innerHTML=h;mark();
-    clearTimeout(adv);busy=false;pend=null;secs().forEach(function(c,i){ghosts(i);sync(i,true)});op=firstOpen(-1);if(op>=0){secs()[op].classList.remove("shut");secs()[op].__wf=false}
+    clearTimeout(adv);busy=false;pend=null;secs().forEach(function(c,i){ghosts(i);sync(i,true)});op=firstOpen(-1);if(op>=0){secs()[op].classList.remove("shut");secs()[op].__wf=false}nxt()
   }
   /* mentés után a tippek és a bemelegítés azonnal az új edzésből számolnak (a beírt számok a helyükön maradnak) */
   function refreshTips(){
@@ -2502,7 +2514,7 @@ function initTracker(root,cfg){
   /* a telefon lezárása / app-váltás nem számít kilépésnek (csak a címre koppintás); visszatéréskor csak az üres Kezdés íródik be */
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
     if(!document.hidden){onReturn();stamp()}});
-  root.enterView=function(){secs().forEach(function(c){c.classList.remove("seen")});onReturn();
+  root.enterView=function(){xp=0;root.style.removeProperty("--xp");secs().forEach(function(c){c.classList.remove("seen")});onReturn();
     dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp();askBox()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
 }
@@ -4765,8 +4777,11 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    if(r.bottom>lim)window.scrollBy({top:r.bottom-lim,behavior:"smooth"});else if(r.top<70)window.scrollBy({top:r.top-90,behavior:"smooth"})}
  function open(el){clearTimeout(hideT);if(cur&&cur!==el){cur.classList.remove("kpon");finish(cur)}cur=el;el.classList.add("kpon");upd();kp.classList.add("on");document.documentElement.classList.add("kpopen");
    setTimeout(reveal,40);clearInterval(chk);chk=setInterval(function(){if(cur&&!document.contains(cur))close()},350)}
- function close(){clearTimeout(hideT);clearInterval(chk);var c=cur;cur=null;if(c){c.classList.remove("kpon");if(document.contains(c)){finish(c);try{c.blur()}catch(x){}}}
+ function close(k){clearTimeout(hideT);clearInterval(chk);var c=cur;cur=null;if(c){c.classList.remove("kpon");if(document.contains(c)){finish(c);try{c.blur()}catch(x){}}}
    kp.classList.remove("on");document.documentElement.classList.remove("kpopen");cex=null;
+   /* napló: a billentyűzet nélkül a csempe visszaáll a képernyő közepére (kivéve, ha épp másra koppintottál: k) */
+   var ex=!k&&c&&document.contains(c)?c.closest("section.ex"):null,mn=ex&&ex.closest("main");
+   if(mn&&mn.__center){clearTimeout(padT);mn.__center(ex);padT=setTimeout(function(){if(!cur)document.body.style.paddingBottom=""},560);return}
    /* a lap alján a pótlék csak a visszacsúszás után tűnik el, különben ugrana a lap */
    var pb=parseFloat(document.body.style.paddingBottom)||0,mx=document.documentElement.scrollHeight-pb-innerHeight;clearTimeout(padT);
    if(pb&&c&&!inSheet(c)&&scrollY>mx+1){window.scrollTo({top:Math.max(0,mx),behavior:"smooth"});padT=setTimeout(function(){if(!cur)document.body.style.paddingBottom=""},520)}else document.body.style.paddingBottom=""}
@@ -4799,7 +4814,7 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
  document.addEventListener("focusin",function(e){if(isKp(e.target))open(e.target)});
  /* koppintás a billentyűzeten és a mezőkön kívül: bezárja (görgetés nem) */
  var pd=null;document.addEventListener("pointerdown",function(e){pd=cur&&!kp.contains(e.target)&&!isKp(e.target)?{x:e.clientX,y:e.clientY}:null},true);
- document.addEventListener("pointerup",function(e){if(pd&&cur&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10)close();pd=null},true);
+ document.addEventListener("pointerup",function(e){if(pd&&cur&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10)close(!(e.target.closest&&e.target.closest("section.ex:not(.shut)")));pd=null},true);
  var lp=0;
  [].forEach.call(kp.querySelectorAll("button"),function(b){
   b.addEventListener("pointerdown",function(e){e.preventDefault();b.classList.add("dn");if(b.dataset.k==="del"){clearTimeout(lp);lp=setTimeout(function(){if(cur&&cur.value){cur.value="";fire(cur);b.__lp=1}},550)}});
