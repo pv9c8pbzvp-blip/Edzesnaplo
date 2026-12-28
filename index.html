@@ -2242,9 +2242,9 @@ function initTracker(root,cfg){
   $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
   /* gépelés után: összegzés, bemelegítés, és ha most telt meg, a billentyűzet lemegy */
   function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);nxt();clearTimeout(adv);
-    if(i!==op||c.__wf||window.__kpAct()!==t||!full(i))return;
-    var v=t.value,top=+EX[i][2].split("–")[1],w=t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
-    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;c.__wf=true;/* ha utána javítasz benne, gépelés közben már nem megy le magától */window.__kpAct().blur()},w)}/* csak a billentyűzet megy le */
+    if(i!==op||window.__kpAct()!==t||!full(i))return;
+    var v=t.value,top=+EX[i][2].split("–")[1],w=c.__wf||!t.dataset.f?2200:t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
+    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;c.__wf=true;/* ha utána javítasz benne, vagy a súly az utolsó: hosszabb várakozás (2,2 mp), hogy gépelés közben ne menjen le */window.__kpAct().blur()},w)}/* csak a billentyűzet megy le */
   function build(){
     DL=isDeload($("date").value,cfg.type);
     var h1=root.querySelector("h1"),mk=h1.querySelector(".m2");if(DL&&!mk)h1.insertAdjacentHTML("beforeend",'<span class="m2">Deload</span>');else if(!DL&&mk)mk.remove();
