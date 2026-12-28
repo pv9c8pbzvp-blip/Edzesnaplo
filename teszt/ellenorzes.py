@@ -195,6 +195,15 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1300);pg.evaluate("()=>{const n=document.querySelector('#view-push .row[data-k] input');n.value='8';n.dispatchEvent(new Event('input',{bubbles:true}))}");pg.evaluate(SV);pg.wait_for_timeout(300)
     if not pg.evaluate(OV): e.append('megváltozott naplónál nem kérdez rá')
     extra.append(('Napló: dupla Törlés és dupla Mentés',e+pg._e));pg.context.close()
+    # --- főoldal: a mai edzés neve pirosan is ugyanott áll; 60 nap dátuma és napszáma helyes
+    P0=[]
+    for st in ({},{'cycle.miss':[iso(1)]}):
+        pg=new(0,st);P0.append(pg.evaluate("()=>{const r=document.getElementById('footnote').getBoundingClientRect();return [r.left,r.top,r.right,r.bottom].map(x=>Math.round(x*2)/2)}"));e=[]
+        for d in range(1,61):
+            pg.evaluate("()=>{__ugr(24*3600e3);document.dispatchEvent(new Event('visibilitychange'))}");pg.wait_for_timeout(60);o=pg.evaluate("[todayIdx(),document.getElementById('todaydate').innerText.replace(/\\s+/g,' ').trim()]")
+            if o[0]!=d or ' %d.'%int(iso(d)[-2:]) not in o[1] or iso(d)[:4] not in o[1]: e.append((d,o))
+        extra.append(('Főoldal: 60 nap %s'%('csúszással' if st else ''),e[:3]+pg._e));pg.context.close()
+    if P0[0]!=P0[1]: extra.append(('Főoldal: piros felirat helye',['elcsúszik: %s'%P0]))
     # --- csukható gyakorlatok
     for lo,day in (('push',0),('pull',1),('legs',2),('push',81)):
         pg=new(0,{'teszt.on':'1'}) if day<9 else new(day,full);e=[];pg.evaluate("k=>document.querySelector('#view-launcher .day[data-target='+k+']').click()",lo);pg.wait_for_timeout(3000)
