@@ -179,13 +179,10 @@ with sync_playwright() as p:
         pg.reload();pg.wait_for_timeout(4300)
         if pg.evaluate(GET,lo)!=h: e.append('újranyitás után más az adat')
         extra.append(('Mentés: '+k,e+pg._e));pg.context.close()
-    # --- napló: gyors dupla Törlés nem veszíthet adatot, dupla Mentés nem kérdez rá
+    # --- napló: dupla Mentés nem kérdez rá
     pg=new(0,{});e=[];pg.evaluate("document.querySelector('#view-launcher .day[data-target=push]').click()");pg.wait_for_timeout(3000)
     pg.evaluate("()=>{var v=document.getElementById('view-push'),S=(n,x)=>{n.value=x;n.dispatchEvent(new Event('input',{bubbles:true}))};S(v.querySelector('[data-role=st]'),'17:00');v.querySelectorAll('.wr input').forEach(n=>S(n,'40'));v.querySelectorAll('.row[data-k] input').forEach(n=>S(n,n.dataset.f==='r'?'9':'2'))}")
     NM="[...document.querySelectorAll('#view-push .ex input')].filter(n=>n.value).length";n0=pg.evaluate(NM)
-    for g in (90,450,900):
-        pg.evaluate("document.querySelector('#view-push [data-role=clear]').click()");pg.wait_for_timeout(g);pg.evaluate("document.querySelector('#view-push [data-role=clear]').click()");pg.wait_for_timeout(1300)
-        if pg.evaluate(NM)!=n0: e.append('dupla Törlés (%d ms) után %d mező maradt a %d-ból'%(g,pg.evaluate(NM),n0))
     for g in (150,700): pg.evaluate("document.querySelector('#view-push [data-role=save]').click()");pg.wait_for_timeout(g)
     if pg.evaluate("!!document.querySelector('#view-push [data-role=ovyes]')"): e.append('dupla Mentés után rögtön felülírást kérdez')
     if len(pg.evaluate("JSON.parse(localStorage.getItem('pushlog.hist')||'[]')"))!=1: e.append('dupla Mentés: nem egy edzés lett')
@@ -194,7 +191,29 @@ with sync_playwright() as p:
     if pg.evaluate(OV): e.append('változatlan naplónál is kérdez')
     pg.wait_for_timeout(1300);pg.evaluate("()=>{const n=document.querySelector('#view-push .row[data-k] input');n.value='8';n.dispatchEvent(new Event('input',{bubbles:true}))}");pg.evaluate(SV);pg.wait_for_timeout(300)
     if not pg.evaluate(OV): e.append('megváltozott naplónál nem kérdez rá')
-    extra.append(('Napló: dupla Törlés és dupla Mentés',e+pg._e));pg.context.close()
+    extra.append(('Napló: dupla Mentés',e+pg._e));pg.context.close()
+    # --- napló: elmentett edzés két nap múlva üres lappal nyílik, a félbehagyott rákérdez és nem vész el, „Emelhetsz” súlya beíródik
+    FL="(all)=>{var v=document.getElementById('view-push'),S=(n,x)=>{n.value=x;n.dispatchEvent(new Event('input',{bubbles:true}))};S(v.querySelector('[data-role=st]'),'17:00');v.querySelectorAll('.wr input').forEach(n=>S(n,'40'));v.querySelectorAll('.row[data-k] input').forEach((n,i)=>{if(all||i<9)S(n,n.dataset.f==='r'?'9':'2')})}"
+    CT="[...document.querySelectorAll('#view-push .row[data-k] input')].filter(n=>n.value).length"
+    def nyit(pg): pg.evaluate("document.querySelector('#view-launcher .day[data-target=push]').click()");pg.wait_for_timeout(2600)
+    e=[]
+    for mentve in (True,False):
+        for nap in (1,2,4):
+            pg=new(0,{});nyit(pg);pg.evaluate(FL,mentve);n0=pg.evaluate(CT)
+            if mentve: pg.evaluate("document.querySelector('#view-push [data-role=save]').click()");pg.wait_for_timeout(1400)
+            pg.evaluate("document.querySelector('#view-push [data-back]').click()");pg.wait_for_timeout(1600);pg.evaluate("__ugr(%d*864e5)"%nap);nyit(pg)
+            n=pg.evaluate(CT);q=pg.evaluate("!!document.querySelector('#view-push .askbox')");u='%s, %d nap: '%('mentve' if mentve else 'nem mentve',nap)
+            if q!=(not mentve and nap>1): e.append(u+'kérdés: %s'%q)
+            if n!=(0 if mentve and nap>1 else n0): e.append(u+'%d mező van kitöltve, volt %d'%(n,n0))
+            if q:
+                pg.evaluate("document.querySelector('#view-push .askbox [data-a=%s]').click()"%('go' if nap==2 else 'new'));pg.wait_for_timeout(1500)
+                if pg.evaluate(CT)!=(n0 if nap==2 else 0) or pg.evaluate("!!document.querySelector('#view-push .askbox')"): e.append(u+'a válasz után %d mező'%pg.evaluate(CT))
+            e+=pg._e;pg.context.close()
+    pg=new(0,{'teszt.on':'1'});nyit(pg)
+    w=pg.evaluate("()=>[...document.querySelectorAll('#view-push section.ex')].map(x=>{const w=x.querySelector('.wr input'),n=x.querySelector('.row[data-k] input'),t=x.querySelector('.hs').textContent;n.value='9';n.dispatchEvent(new Event('input',{bubbles:true}));return [t,!!w.value]})")
+    for t0,v in w:
+        if v==t0.startswith('Vegyél'): e.append('súly az első ismétlés után: %s %s'%(t0,v))
+    extra.append(('Napló: üres lap mentés után, félbehagyott edzés, Emelhetsz súlya',e+pg._e));pg.context.close()
     # --- főoldal: a mai edzés neve pirosan is ugyanott áll; 60 nap dátuma és napszáma helyes
     P0=[]
     for st in ({},{'cycle.miss':[iso(1)]}):

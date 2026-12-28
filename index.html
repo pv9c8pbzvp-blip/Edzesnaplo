@@ -175,7 +175,6 @@ body{min-height:calc(100dvh - var(--sat) - var(--sab))!important}
 @keyframes dwSep{from{transform:scaleX(0)}to{transform:none}}
 @keyframes cflashL{0%{color:#ff5464;text-shadow:0 0 14px rgba(255,84,100,.95);background:linear-gradient(90deg,transparent,#ff5464,transparent) top/100% 1.5px no-repeat,linear-gradient(90deg,transparent,#ff5464,transparent) bottom/100% 1.5px no-repeat,radial-gradient(ellipse at center,rgba(255,84,100,.16),transparent 70%)}50%{color:#ff5464;text-shadow:none;background:linear-gradient(90deg,transparent,rgba(255,84,100,.35),transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(255,84,100,.35),transparent) bottom/100% 1px no-repeat,transparent}}
 @keyframes cflashG{0%{color:#d6dce4;text-shadow:0 0 12px rgba(214,220,228,.85);background:linear-gradient(90deg,transparent,#d6dce4,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,#d6dce4,transparent) bottom/100% 1px no-repeat,transparent}50%{color:#d6dce4;text-shadow:0 0 8px rgba(214,220,228,.28);background:linear-gradient(90deg,transparent,rgba(214,220,228,.4),transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,rgba(214,220,228,.4),transparent) bottom/100% 1px no-repeat,transparent}}
-@keyframes undoLeft{from{transform:scaleX(1)}to{transform:scaleX(0)}}
 @keyframes tLine{0%,100%{box-shadow:0 0 0 rgba(255,84,100,0);filter:none}25%,70%{box-shadow:0 0 8px 1px rgba(255,84,100,.85);filter:brightness(1.7)}47%{box-shadow:0 0 2px rgba(255,84,100,.3);filter:none}}
 @keyframes tGlow{0%,100%{filter:none}25%,70%{filter:brightness(1.3) drop-shadow(0 0 6px rgba(255,84,100,.55))}47%{filter:brightness(1.05)}}
 @keyframes tSoft{0%,100%{filter:none}45%{filter:brightness(1.22) drop-shadow(0 0 6px rgba(255,84,100,.45))}}
@@ -474,7 +473,6 @@ main.daylog{max-width:560px;margin:0 auto;padding:16px 14px 40px;padding-top:cal
 .dwbody,.hbody{will-change:height}
 .invalid{border-color:#ff5464 !important}
 .histitem.holding .hist::before{transition:transform 2s linear;transform:scaleX(1)}
-button[data-role="clear"].undoing{background:var(--acc);color:var(--accink);border-color:var(--acc);text-shadow:none}
 .dynwarm summary{cursor:pointer;font-weight:600;list-style:none;text-align:center}
 .dynwarm summary::-webkit-details-marker{display:none}
 .dynwarm summary{margin-bottom:0}
@@ -483,7 +481,6 @@ button[data-role="clear"].undoing{background:var(--acc);color:var(--accink);bord
 .dynwarm p:last-child{margin-bottom:0}
 .dynwarm p b{color:var(--ink);font-weight:600}
 .dynwarm .dwbody{overflow:hidden}
-.ex input.wipe{animation:wipe .26s ease-in forwards}
 
 
 
@@ -516,7 +513,6 @@ html.lgN .daylog > .bar button{width:100%;box-shadow:none!important;text-transfo
 html.lgN .daylog > .bar button{flex:1 1 0!important;min-width:0;box-sizing:border-box!important;height:42px!important;min-height:42px!important;max-height:42px!important;line-height:16px!important;padding:12px 6px 12px calc(6px + .3em)!important;border-radius:10px!important;background:#1b1b1b!important;border:1px solid rgba(214,220,228,.09)!important;font-size:11px!important;letter-spacing:.3em;text-shadow:none}
 html.lgN .daylog > .bar button.p{color:var(--acc)!important;text-shadow:0 0 8px color-mix(in srgb,var(--acc) 45%,transparent)}
 html.lgN .daylog > .bar button:not(.p){color:rgba(214,220,228,.75)!important}
-html.lgN .daylog > .bar button.undoing{border-color:rgba(163,58,69,.7)!important}
 /* korábbi edzések */
 html.lgN .daylog > h3{margin:40px 0 14px;font-size:11px;font-weight:400;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;text-align:center;color:#d6dce4;text-shadow:2px 2px 2px rgba(214,220,228,.42),0 0 7px rgba(214,220,228,.2)}
 html.lgN .daylog .histitem{margin-bottom:8px}
@@ -553,26 +549,12 @@ html.lgN .daylog .dynwarm .dwbody{contain:paint}
 /* levezetés: minden középen */
 html.lgN .daylog .dynwarm p{text-align:center!important;text-wrap:balance}
 /* Törlés utáni visszavonás gomb: bordó, finom belső fénnyel, rajzolt ↺ ikonnal, alul egy vékony csík mutatja, mennyi idő van még */
-html.lgN .daylog > .bar button.undoing{position:relative;overflow:hidden;display:flex!important;align-items:center;justify-content:center;gap:8px;padding:0!important;background:linear-gradient(180deg,rgba(163,58,69,.30),rgba(163,58,69,.10))!important;border:1px solid rgba(255,84,100,.55)!important;box-shadow:inset 0 0 14px rgba(255,84,100,.12),0 0 14px rgba(163,58,69,.25)!important;color:#ff5464!important;letter-spacing:.24em!important;font-size:10px!important;text-shadow:none!important}
-html.lgN .daylog > .bar button.undoing svg{position:absolute;left:50%;top:50%;width:21px;height:21px;margin:-13px 0 0 -10.5px;flex:none;filter:drop-shadow(1px 1px 1px rgba(255,84,100,.35))}
-html.lgN .daylog > .bar button.undoing::after{content:"";position:absolute;left:12px;right:12px;bottom:6px;height:1.5px;border-radius:1px;background:linear-gradient(90deg,rgba(255,84,100,.15),#ff5464);box-shadow:0 0 6px rgba(255,84,100,.6);transform-origin:left center;animation:undoLeft var(--ud,5s) linear forwards}
-html.lgN .daylog > .bar button[data-role="clear"]{position:relative;overflow:visible!important;padding:0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#ff5464!important;text-shadow:0 0 8px rgba(255,84,100,.45)!important}
-html.lgN .daylog > .bar button[data-role="clear"] .ct{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:.3em;transition:opacity .5s ease .25s,filter .5s ease .25s}
-html.lgN .daylog > .bar button[data-role="clear"] .ci{position:absolute!important;left:50%!important;top:50%!important;width:21px!important;height:21px!important;margin:-11px 0 0 -10.5px!important;opacity:0;transform:scale(.8);filter:drop-shadow(0 0 4px rgba(255,84,100,.55))!important;transition:opacity .4s ease,transform .5s ease}
-html.lgN .daylog > .bar button[data-role="clear"].undoing .ct{opacity:0;filter:blur(3px);transition:opacity .35s ease,filter .35s ease}
-html.lgN .daylog > .bar button[data-role="clear"].undoing .ci{opacity:1;transform:none;transition:opacity .5s ease .2s,transform .7s cubic-bezier(.2,.8,.2,1) .2s}
-html.lgN .daylog > .bar button[data-role="clear"]::before,html.lgN .daylog > .bar button[data-role="clear"]::after{content:"";position:absolute;left:4px;right:4px;top:auto;bottom:auto;height:1.5px;border-radius:2px;background:linear-gradient(90deg,rgba(255,84,100,0),#ff9aa4 25%,#d6dce4 50%,#ff9aa4 75%,rgba(255,84,100,0));box-shadow:0 0 8px 1px rgba(255,84,100,.7),0 0 16px 2px rgba(255,84,100,.3);transform-origin:center;transform:scaleX(1);animation:none!important}
-html.lgN .daylog > .bar button[data-role="clear"]::before{top:-1px}
-html.lgN .daylog > .bar button[data-role="clear"]::after{bottom:-1px}
-html.lgN .daylog > .bar button[data-role="clear"].undoing::before,html.lgN .daylog > .bar button[data-role="clear"].undoing::after{transform:scaleX(0)}
 html.lgN .daylog > .bar button.p{position:relative;overflow:visible!important;padding:0!important;background:transparent!important;border-color:transparent!important;box-shadow:none!important}
 html.lgN .daylog > .bar button.p::before,html.lgN .daylog > .bar button.p::after{content:"";position:absolute;left:4px;right:4px;height:1.5px;border-radius:2px;background:linear-gradient(90deg,rgba(150,200,255,0),#96c8ff 25%,#d6dce4 50%,#96c8ff 75%,rgba(150,200,255,0));box-shadow:0 0 8px 1px rgba(150,200,255,.65),0 0 16px 2px rgba(150,200,255,.28);pointer-events:none}
 html.lgN .daylog > .bar button.p::before{top:-1px}
 html.lgN .daylog > .bar button.p::after{bottom:-1px}
 /* nyugalomban halvány hajszálcsíkok; fény csak akcióra (mentés felvillan, törlés visszaszámláláskor izzik) */
 html.lgN .daylog > .bar button.p::before,html.lgN .daylog > .bar button.p::after,html.lgN .daylog > .bar button[data-role="clear"]::before,html.lgN .daylog > .bar button[data-role="clear"]::after{height:1px!important;opacity:.42;box-shadow:0 0 0 0 transparent!important}
-html.lgN .daylog > .bar button[data-role="clear"]::before,html.lgN .daylog > .bar button[data-role="clear"]::after{transition:transform .9s cubic-bezier(.2,.7,.2,1),opacity .6s ease,box-shadow .6s ease!important}
-html.lgN .daylog > .bar button[data-role="clear"].undoing::before,html.lgN .daylog > .bar button[data-role="clear"].undoing::after{height:1.5px!important;opacity:1;box-shadow:0 0 8px 1px rgba(255,84,100,.7),0 0 16px 2px rgba(255,84,100,.3)!important;transition:transform var(--ud,5s) cubic-bezier(.4,0,.6,1),opacity .4s ease,box-shadow .4s ease!important}
 html.lgN .daylog > .bar button.p,html.lgN .daylog > .bar button[data-role="clear"]{text-shadow:0 0 6px color-mix(in srgb,currentColor 30%,transparent)!important}
 html.lgN .daylog > .bar button.p.svfl{animation:none!important}
 html.lgN .daylog > .bar button.p.svfl::before,html.lgN .daylog > .bar button.p.svfl::after{animation:svLine 1.4s ease-out}
@@ -719,10 +701,6 @@ html.pg2 .daylog .hint .shn3{animation-delay:0s!important;animation-duration:5.6
 html.pg2 .daylog section.ex.an .warm .wa i{animation-duration:1.6s!important}
 html.pg2 .daylog section.ex.an .warm .wln>b,html.pg2 .daylog section.ex.an .warm .wa small,html.pg2 .daylog section.ex.an .warm .ws>b{animation-duration:1.8s!important}
 /* TÖRLÉS visszavonás állapota: ugyanaz a sötét üveggomb marad (piros peremmel), a visszaszámlálás egy vékony piros fénycsík alul, ami a két végéről középre fogy el */
-html.pg2 body .daylog>.bar button[data-role="clear"].undoing{background:linear-gradient(160deg,rgba(214,220,228,.075),rgba(214,220,228,.02) 55%,rgba(214,220,228,.035)),linear-gradient(180deg,rgba(7,8,11,.97),rgba(7,8,11,.98))!important;border:1px solid transparent!important;border-radius:999px!important;box-shadow:inset 0 0 0 1px rgba(255,84,100,.5),inset 1px 1px 0 rgba(214,220,228,.16),inset -1px -1px 0 rgba(255,84,100,.18),0 0 16px rgba(255,84,100,.14)!important;position:relative;overflow:hidden!important}
-html.pg2 body .daylog>.bar button[data-role="clear"].undoing::before{display:none!important}
-html.pg2 body .daylog>.bar button[data-role="clear"].undoing::after{display:block!important;content:""!important;position:absolute!important;left:22px!important;right:22px!important;top:auto!important;bottom:7px!important;height:1.5px!important;border-radius:1px!important;opacity:1!important;background:linear-gradient(90deg,rgba(255,84,100,0),#ff5464 28%,#ffd6db 50%,#ff5464 72%,rgba(255,84,100,0))!important;box-shadow:0 0 6px rgba(255,84,100,.55)!important;transform-origin:50% 50%;animation:udShrink var(--ud,5s) linear forwards!important}
-html.pg2 body .daylog>.bar button[data-role="clear"].undoing svg{filter:drop-shadow(0 0 5px rgba(255,84,100,.35))!important;color:#ff5464}
 /* PPL: mentéskor minden üres mező (kocka) egyenként piros peremet kap, és így marad, amíg bele nem lépsz */
 html.pg2 body .daylog input.invalid:not(.pkhid),html.pg2 body .daylog .pkf.invalid,html.pg2 body #view-push input.invalid:not(.pkhid),html.pg2 body #view-pull input.invalid:not(.pkhid),html.pg2 body #view-legs input.invalid:not(.pkhid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.62),inset 1px 1px 0 rgba(214,220,228,.18),inset -1px -1px 0 rgba(255,84,100,.22),inset 0 0 12px rgba(255,84,100,.09),0 0 10px rgba(255,84,100,.14)!important}
 html.pg2 .daylog .msg.bad .mh{display:flex;align-items:center;justify-content:center;gap:12px;font-size:9px;font-weight:500;letter-spacing:.32em;padding-left:.32em;text-transform:uppercase;color:#ff5464;text-shadow:0 0 8px rgba(255,84,100,.35)}
@@ -1271,7 +1249,6 @@ html.pg2 .daylog section.ex .warm,html.pg2 .daylog section.ex .warm .wln b{color
 html.pg2 .daylog .dynwarm summary{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));text-shadow:0 0 10px rgba(var(--P),.55)!important}
 html.pg2 .daylog .dynwarm .dwbody,html.pg2 .daylog .dynwarm .dwbody *{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P))}
 html.pg2 .daylog>.bar button.p{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));text-shadow:0 0 10px rgba(var(--P),.6)!important}
-html.pg2 .daylog>.bar button[data-role="clear"],html.pg2 .daylog>.bar button[data-role="clear"] .ct{color:#ff5464!important;-webkit-text-fill-color:#ff5464;text-shadow:0 0 10px rgba(255,84,100,.5)!important}
 html.pg2 .daylog details.hist .hbody,html.pg2 .daylog details.hist .hbody *{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P))}
 /* PPL oldal megnyitása: az egész oldal egyszerre, egyenletesen tűnik elő (mint a főoldal) */
 html.pg2 .daylog.vinF{animation:pgPageIn .95s cubic-bezier(.25,.1,.25,1)}
@@ -1306,6 +1283,19 @@ html.pg2 .daylog .top .pkf,html.pg2 .daylog .top .dur-display{color:rgba(var(--P
 /* ── NAPLÓ / PPL ── */
 .daylog.vin{animation:vin .7s cubic-bezier(.2,.8,.2,1)}
 .daylog.vout{animation:vout .4s ease-in forwards}
+html.lgN .daylog > .bar{grid-template-columns:minmax(0,230px)!important;justify-content:center}/* egyetlen gomb, középen */
+/* félbehagyott edzés kérdése */
+.askbox{box-sizing:border-box;margin:0 0 14px;padding:18px 14px 16px;border-radius:20px;text-align:center;display:flex;flex-direction:column;gap:6px;background:linear-gradient(180deg,#0f1115,#090a0d);box-shadow:inset 0 0 0 1px rgba(150,200,255,.45),0 0 18px rgba(150,200,255,.12)}
+.askbox b{font-weight:500;font-size:16px;color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.4)}
+.askbox span{font-size:12.5px;color:rgba(214,220,228,.6)}
+html .daylog .askbox b,html .daylog .askbox span,html .daylog .askbox button{text-shadow:0 0 10px color-mix(in srgb,currentColor 35%,transparent)!important}
+.askrow{display:flex;gap:10px;margin-top:10px}
+.askrow button{flex:1;height:44px;padding:0 6px;border-radius:999px;border:0;font:500 13.5px/1 Inter,-apple-system,system-ui,sans-serif;color:#d6dce4;background:linear-gradient(160deg,rgba(214,220,228,.1),rgba(214,220,228,.025) 55%,rgba(214,220,228,.045));box-shadow:inset 0 0 0 1px rgba(214,220,228,.26),inset 1px 1px 0 rgba(214,220,228,.25)}
+.askrow button[data-a="go"]{color:#96c8ff;box-shadow:inset 0 0 0 1px rgba(150,200,255,.5),inset 1px 1px 0 rgba(214,220,228,.25)}
+.daylog [data-role="list"],.daylog>.bar{transition:opacity .4s ease}
+.daylog.asking [data-role="list"],.daylog.asking>.bar{opacity:.28;pointer-events:none}
+html .daylog section.ex .wr input.faint{-webkit-text-fill-color:rgba(214,220,228,.27)!important;text-shadow:none!important}
+html .daylog section.ex .wr input.rise{transition:-webkit-text-fill-color .7s ease,text-shadow .7s ease!important}
 [data-role="save"].svfl{animation:svfl 1s ease-out}
 .daylog.vinF{animation:fdI .7s ease-out}
 .daylog .back{position:absolute;top:calc(var(--sat) + 6px);right:6px;width:40px;height:40px;margin:0;padding:0;font-size:0!important;color:transparent!important;text-shadow:none!important;opacity:.7}
@@ -1510,7 +1500,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>2. Váll</b><br>Nyújtott kar keresztben a mellkas előtt, másik kézzel könyöknél húzva, váll lent tartva.</p>
   <p><b>3. Tricepsz</b><br>Kar behajlítva a fej mögé, másik kézzel könyöknél húzva hátra-le.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Edzés mentése</button><button data-role="clear">Törlés</button></div>
+<div class="bar"><button class="p" data-role="save">Edzés mentése</button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -1538,7 +1528,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>2. Dőlt testtartású hátnyújtás</b><br>Mellmagasságú rúd megfogása vállszélességben, hátlépés, nyújtott karok és a test letolása a két kéz között.</p>
   <p><b>3. Karok emelése hátul</b><br>Összekulcsolt kezek a hát mögött, teljesen nyújtott könyök, karok emelése hátra/felfelé stabil törzzsel.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Edzés mentése</button><button data-role="clear">Törlés</button></div>
+<div class="bar"><button class="p" data-role="save">Edzés mentése</button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -1567,7 +1557,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>3. Csípőhorpasz (féltérdben)</b><br>Ereszkedj féltérdre, és a hátsó lábad felőli csípődet told előre/lefelé.</p>
   <p><b>4. Vádli (falnál)</b><br>Lépj hátra az egyik lábaddal, a sarkadat szorítsd a földre, a hátsó lábad tartsd teljesen kinyújtva, és dőlj a falnak.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Edzés mentése</button><button data-role="clear">Törlés</button></div>
+<div class="bar"><button class="p" data-role="save">Edzés mentése</button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -2158,6 +2148,10 @@ function initTracker(root,cfg){
     if(!all||nearFail)return w;
     return "";
   }
+  /* „Emelhetsz”, de a súlyhoz nem nyúltál: az első ismétlésnél a halvány, múltkori súly beíródik (Vegyél vissza és deload esetén nem) */
+  function raiseW(i){if(DL||!last)return "";var top=+EX[i][2].split("–")[1],thr=EX[i][3],w="";
+    for(var s=0;s<EX[i][1];s++){var x=last.s[i+"-"+s];if(!x||!x.r||x.i===""||x.i==null||+x.i<thr||+x.r<top)return "";w=w||x.w}
+    var bi=backInfo(i);return bi&&bi.back?"":String(w||"").replace(".",",")}
   function warmupText(i){
     var wcfg=WU[i];if(!wcfg||!last)return "";
     var wStr=DL?dl75((last.w||{})[i]):(last.w||{})[i];
@@ -2232,10 +2226,6 @@ function initTracker(root,cfg){
     if(i!==op||c.__wf||window.__kpAct()!==t||!full(i))return;
     var v=t.value,top=+EX[i][2].split("–")[1],w=t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
     adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;window.__kpAct().blur();setTimeout(function(){if(i===op)openEx(firstOpen(i))},120)},w)}
-  /* újraépítéskor a lap magassága változhat: a görgetés úgy igazodik, hogy a Törlés / visszavonás gomb az ujj alatt maradjon */
-  function keepClear(fn){var b=$("clear"),se=document.scrollingElement||document.documentElement,vis=root.style.display==="block",y=vis?b.getBoundingClientRect().top:0;fn();if(!vis||y<0||y>innerHeight)return;var d=b.getBoundingClientRect().top-y;if(Math.abs(d)<1)return;
-    var room=se.scrollHeight-innerHeight-se.scrollTop;if(d>room){root.style.minHeight=(root.offsetHeight+d-room)+"px";setTimeout(function(){root.style.minHeight=""},6500)}
-    if(se.scrollTop+d<0)return;se.scrollTop+=d}
   function build(){
     DL=isDeload($("date").value,cfg.type);
     var h1=root.querySelector("h1"),mk=h1.querySelector(".m2");if(DL&&!mk)h1.insertAdjacentHTML("beforeend",'<span class="m2">Deload</span>');else if(!DL&&mk)mk.remove();
@@ -2409,7 +2399,9 @@ function initTracker(root,cfg){
     var role=ev.target.dataset.role;
     if(role==="date"&&isDeload(ev.target.value,cfg.type)!==DL){draft=collect();draft.w={};sv(DK,draft);build()}
     if(role==="st"||role==="en"){var a=$("st").value,b=$("en").value;if(a&&b){var m=(+b.slice(0,2)*60+ +b.slice(3))-(+a.slice(0,2)*60+ +a.slice(3));if(m<0)m+=1440;$("dur").value=m}else{$("dur").value=""}updateDurSum()}
-    /* Törlés után a Kezdés üres: az első beírt sorozat újra beírja (különben mentéskor hiányozna az idő) */
+    if(ev.target.dataset.f==="r"&&ev.target.value){var sc=ev.target.closest("section.ex"),wi=sc&&sc.querySelector(".wr input"),rw=wi&&!wi.value?raiseW(secs().indexOf(sc)):"";
+      if(rw){wi.classList.add("faint");wi.value=rw;wi.classList.remove("invalid");void wi.offsetWidth;wi.classList.add("rise");wi.classList.remove("faint");setTimeout(function(){wi.classList.remove("rise")},800)}}
+    /* üres Kezdésnél az első beírt sorozat írja be az időt (különben mentéskor hiányozna) */
     if(ev.target.dataset.f&&ev.target.value&&!$("st").value&&!$("en").value&&$("date").value===today()&&root.style.display==="block"){$("st").value=nowTime();sN(OK,Date.now());updateDurSum()}
     draft=collect();sv(DK,draft);mark();onType(ev.target);
   });
@@ -2445,7 +2437,7 @@ function initTracker(root,cfg){
     /* minden edzés megmarad (a Fejlődés ebből számol); a naplóban csak az utolsó 5 látszik */
     /* ha a tároló nem fogadja el, csak piros "Hiba" jelenik meg, és a lista sem változik (a beírt adatok a mezőkben maradnak) */
     if(!sv(HK,hist)){hist=prevHist;clearTimeout(msgTimer);$("msg").className="msg bad";$("msg").textContent="Hiba";return}
-    root.__svAt=performance.now();last=lastReal();
+    root.__svAt=performance.now();last=lastReal();draft=collect();sv(DK,draft);/* a Vége idő is megmarad újraindítás után */
     /* a lista magassága nem eshet vissza újrarajzolás közben (különben az oldal alján felugrik a képernyő) */
     var hEl=$("hist");hEl.style.minHeight=hEl.offsetHeight+"px";clearTimeout(hEl._mh);hEl._mh=setTimeout(function(){hEl.style.minHeight=""},1600);
     stale=true;renderHist();refreshTips();
@@ -2458,49 +2450,38 @@ function initTracker(root,cfg){
   };
   /* két napló ugyanaz-e: a mezők sorrendje nem számít */
   function sameLog(a,b){function n(x){if(x&&typeof x==="object"){var o={};Object.keys(x).sort().forEach(function(k){if(x[k]!==""&&x[k]!=null)o[k]=n(x[k])});return o}return String(x)}return JSON.stringify(n(a))===JSON.stringify(n(b))}
-  var undoSnapshot=null,undoTimer=null,wipeTimer=null;
-  function restoreSnapshot(o){
-    draft=o;sv(DK,draft);
-    $("date").value=o.date||today();$("dur").value=o.dur||"";$("st").value=o.st||"";$("en").value=o.en||"";
-    updateDurSum();keepClear(build);
-    clearTimeout(msgTimer);$("msg").textContent="";$("msg").className="msg";/* visszaállítás után nincs pipa */
-  }
-  var undoActive=false;$("clear").innerHTML='<span class="ct">Törlés</span><svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>';
-  function exitUndoState(){
-    undoActive=false;
-        $("clear").classList.remove("undoing");
-  }
-  $("clear").onclick=function(){
-    if(undoActive){
-      clearTimeout(undoTimer);clearTimeout(wipeTimer);/* gyors dupla koppintás: a még el sem indult ürítés ne fusson le a visszavonás után (különben minden beírt adat elveszne) */
-      if(undoSnapshot)restoreSnapshot(undoSnapshot);
-      undoSnapshot=null;
-      exitUndoState();
-      return;
-    }
-    undoSnapshot=collect();
-    var filled=[].slice.call(root.querySelectorAll(".ex input")).filter(function(n){return n.value&&!n.closest(".wr")});/* a súly mező nem tűnik el, mert törlés után úgyis ugyanaz az ajánlott súly kerül vissza – így nem ugrik */
-    var vh=window.innerHeight||800;
-    filled.forEach(function(n){var y=n.getBoundingClientRect().top,f=1-Math.max(0,Math.min(1,y/vh));n.style.animationDelay=Math.round(f*420)+"ms";n.classList.add("wipe")});
-    var wait=filled.length?420+260:0;
-    undoActive=true;
-    $("clear").style.setProperty("--ud",(5000+wait)+"ms");
-    $("clear").classList.add("undoing");
-    clearTimeout(undoTimer);
-    undoTimer=setTimeout(exitUndoState,5000+wait);
-    wipeTimer=setTimeout(function(){
-      sN(LK,0);sN(OK,0);draft={};sv(DK,{});$("date").value=today();$("dur").value="";$("st").value="";$("en").value="";updateDurSum();keepClear(build);
-    },wait);
-  };
+  /* ── ÜRES LAP / FÉLBEHAGYOTT EDZÉS (Törlés gomb nincs) ──
+     Két vagy több nappal később nyitva: ha a lapon lévő edzés el van mentve, a lap üresen, friss tippekkel nyílik.
+     Ha nincs elmentve, de van benne beírt adat, az app rákérdez (Folytatom / Üresen kezdem); magától nem dob el semmit. A kérdés kulcsa: „….ask” (a régi edzés napja). */
+  var AK=cfg.prefix+".ask";
+  function gA(){try{return localStorage.getItem(AK)||""}catch(e){return ""}}
+  function sA(v){try{if(v)localStorage.setItem(AK,v);else localStorage.removeItem(AK)}catch(e){}}
+  function wipeAll(){sA("");sN(LK,0);sN(OK,0);draft={};sv(DK,{});$("date").value=today();$("dur").value="";$("st").value="";$("en").value="";updateDurSum();build();clearTimeout(msgTimer);$("msg").textContent="";$("msg").className="msg";if(root.style.display==="block")stamp()}
+  function core(o){return {s:o.s||{},w:o.w||{}}}
+  function isSaved(od){var h=hist.filter(function(x){return x.date===od})[0];return !!h&&sameLog(core(h),core(collect()))}
+  function hasOwn(){var o=collect();return Object.keys(o.s).length>0||Object.keys(o.w).some(function(i){return String(o.w[i])!==String(prefillWeight(i)).replace(",",".")})}
+  function askBox(){var L=$("list"),B=root.querySelector(".askbox"),d=gA();
+    if(d&&!hasOwn()){sA("");d=""}
+    if(!d){if(B)B.remove();root.classList.remove("asking");return}
+    if(!B){B=document.createElement("div");B.className="askbox";L.before(B)}
+    root.classList.add("asking");
+    B.innerHTML='<b>Félbehagyott edzés</b><span>'+fmt(d)+' · nincs elmentve</span><div class="askrow"><button type="button" data-a="go">Folytatom</button><button type="button" data-a="new">Üresen kezdem</button></div>';
+    B.onclick=function(e){var b=e.target.closest("button");if(!b||B.__c)return;B.__c=1;
+      var nw=b.dataset.a==="new",h=B.offsetHeight,cs=getComputedStyle(B);sA("");
+      function shut(){root.classList.remove("asking");if(!B.animate){B.remove();return}B.style.overflow="hidden";
+        B.animate([{height:h+"px",marginBottom:cs.marginBottom,paddingTop:cs.paddingTop,paddingBottom:cs.paddingBottom,opacity:1},{opacity:0,offset:.45},{height:"0px",marginBottom:"0px",paddingTop:"0px",paddingBottom:"0px",opacity:0}],{duration:620,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"}).onfinish=function(){B.remove()}}
+      if(!nw){shut();return}
+      L.style.opacity="0";setTimeout(function(){wipeAll();L.style.opacity="";shut()},420)}}
   build();renderHist();
   var stale=false;
   /* teszt mód: tiszta lappal indítja a nézetet (a tesztek között) */
-  root.__reset=function(h,d){hist=h||[];draft=d||{};last=lastReal();undoActive=false;undoSnapshot=null;clearTimeout(undoTimer);clearTimeout(wipeTimer);$("clear").classList.remove("undoing");$("date").value=draft.date||today();$("dur").value=draft.dur||"";$("st").value=draft.st||"";$("en").value=draft.en||"";dateRange();updateDurSum();stale=false;build();renderHist();$("msg").textContent="";$("msg").className="msg"};
+  root.__reset=function(h,d){hist=h||[];draft=d||{};last=lastReal();$("date").value=draft.date||today();$("dur").value=draft.dur||"";$("st").value=draft.st||"";$("en").value=draft.en||"";dateRange();updateDurSum();stale=false;build();renderHist();$("msg").textContent="";$("msg").className="msg"};
   function yest(){var d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
   function dateRange(){$("date").min=yest();$("date").max=today()}
   function dateOk(v){return !!v&&v>=yest()&&v<=today()}
   /* edzést csak mára vagy tegnapra lehet írni: ami kívül esik, az mára áll vissza */
-  function dateToToday(){dateRange();if($("date").value&&!dateOk($("date").value)){$("date").value=today();if(draft&&draft.date){/* régi, félbehagyott edzés: a beírt sorozatok maradnak, de a napokkal ezelőtti kezdés nem ide tartozik */var od=draft.date;draft.date=today();if(od<today()){clearTimes();sN(OK,0);if(root.style.display==="block")stamp()}sv(DK,draft)}}}
+  function dateToToday(){dateRange();if($("date").value&&!dateOk($("date").value)){$("date").value=today();if(draft&&draft.date){/* két vagy több napja nyitott lap: elmentve → üres lap; nem mentve → rákérdez */var od=draft.date;
+      if(od<today()){if(!gA()&&(isSaved(od)||!hasOwn())){wipeAll();return}if(!gA())sA(od);draft.date=today();clearTimes();sN(OK,0);if(root.style.display==="block")stamp();askBox()}else draft.date=today();sv(DK,draft)}}}
   function hasSets(){return root.querySelectorAll(".row[data-k] input").length&&[].some.call(root.querySelectorAll(".row[data-k] input"),function(n){return n.value.trim()})}
   function clearTimes(){$("st").value="";$("en").value="";$("dur").value="";draft=collect();sv(DK,draft);updateDurSum()}
   /* kezdési idő:
@@ -2522,7 +2503,7 @@ function initTracker(root,cfg){
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
     if(!document.hidden){onReturn();stamp()}});
   root.enterView=function(){secs().forEach(function(c){c.classList.remove("seen")});onReturn();
-    dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp()};
+    dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp();askBox()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
 }
 
