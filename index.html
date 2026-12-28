@@ -655,7 +655,7 @@ html.pg2 .daylog h1 .nl{opacity:.6}
 html.pg2 .daylog .lbt .shn2{font-size:inherit!important;letter-spacing:inherit!important}
 html.pg2 .daylog section.ex .t{opacity:.6}
 html.pg2 .daylog .row .n{opacity:.55}
-html.pg2 .daylog .wr input:focus,html.pg2 .daylog .row input:focus,html.pg2 .daylog .pkf:focus-visible{outline:none!important;box-shadow:inset 0 0 0 1px rgba(var(--B),.6),inset 1px 1px 0 rgba(214,220,228,.45),inset -1px -1px 0 rgba(var(--B),.25),inset 0 0 14px rgba(var(--B),.12),0 0 12px rgba(var(--B),.18)!important}
+html.pg2 .daylog .wr input.kpon,html.pg2 .daylog .row input.kpon,html.pg2 .daylog .pkf:focus-visible{outline:none!important;box-shadow:inset 0 0 0 1px rgba(var(--B),.6),inset 1px 1px 0 rgba(214,220,228,.45),inset -1px -1px 0 rgba(var(--B),.25),inset 0 0 14px rgba(var(--B),.12),0 0 12px rgba(var(--B),.18)!important}
 /* gyakorlat-kártyák: halk üveg, kék perem */
 html.pg2 .daylog section.ex{border:1px solid transparent!important;border-radius:18px!important;box-shadow:inset 0 0 0 1px rgba(var(--B),.16),inset 1px 1px 0 rgba(214,220,228,.2),inset -1px -1px 0 rgba(var(--B),.08),0 18px 40px rgba(0,0,0,.45)!important}
 html.pg2 .daylog section.ex h2{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));text-shadow:0 0 9px rgba(var(--P),.3)!important/* a nagy betűn a derengés erősebbnek hat – visszavéve */}
@@ -1425,7 +1425,7 @@ document.documentElement.classList.add("blk","blk2","blt","blt2","blx");document
  var maxH=innerHeight,busy=0;
  function portrait(){return innerWidth<innerHeight}
  function short(){return portrait()&&Math.max(maxH,screen.height)-innerHeight>4}
- function typing(){var a=document.activeElement;return !!a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.isContentEditable)}
+ function typing(){if(window.__kpAct&&window.__kpAct())return true;var a=document.activeElement;return !!a&&(a.tagName==="INPUT"||a.tagName==="TEXTAREA"||a.isContentEditable)}
  function mark(){if(portrait()&&!typing())maxH=Math.max(maxH,innerHeight);document.documentElement.classList.toggle("vpshort",short()&&!typing())}
  function view(){var c=document.querySelectorAll("#view-launcher,main.daylog,#view-cycle");for(var i=0;i<c.length;i++)if(getComputedStyle(c[i]).display!=="none")return c[i];return document.getElementById("view-launcher")}
  function flip(){var v=view();if(!v)return;var y=window.scrollY||0,d=v.style.display;v.style.display="none";void v.offsetHeight;v.style.display=d;if(y)window.scrollTo(0,y);setTimeout(mark,80)}
@@ -2229,9 +2229,9 @@ function initTracker(root,cfg){
   $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
   /* gépelés után: összegzés, bemelegítés, és ha most telt meg, továbblépés */
   function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);clearTimeout(adv);
-    if(i!==op||c.__wf||document.activeElement!==t||!full(i))return;
+    if(i!==op||c.__wf||window.__kpAct()!==t||!full(i))return;
     var v=t.value,top=+EX[i][2].split("–")[1],w=t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
-    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(document.activeElement))return;document.activeElement.blur();setTimeout(function(){if(i===op)openEx(firstOpen(i))},120)},w)}
+    adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;window.__kpAct().blur();setTimeout(function(){if(i===op)openEx(firstOpen(i))},120)},w)}
   /* újraépítéskor a lap magassága változhat: a görgetés úgy igazodik, hogy a Törlés / visszavonás gomb az ujj alatt maradjon */
   function keepClear(fn){var b=$("clear"),se=document.scrollingElement||document.documentElement,vis=root.style.display==="block",y=vis?b.getBoundingClientRect().top:0;fn();if(!vis||y<0||y>innerHeight)return;var d=b.getBoundingClientRect().top-y;if(Math.abs(d)<1)return;
     var room=se.scrollHeight-innerHeight-se.scrollTop;if(d>room){root.style.minHeight=(root.offsetHeight+d-room)+"px";setTimeout(function(){root.style.minHeight=""},6500)}
@@ -2704,7 +2704,7 @@ function dwBez(x1,y1,x2,y2){function X(t){return ((1-3*x2+3*x1)*t+(3*x2-6*x1))*t
   /* tipp: fény fut végig rajta, a saját színében */
   function tipShine(c){c.querySelectorAll(".hint .bpill,.hint .okpill,.hint .ampill,.hint .rdpill,.hint .hs").forEach(function(el){var o=el.querySelector(":scope > .shn3");if(o)o.remove();var tx=el.textContent;if(!tx.trim())return;var sp=document.createElement("span");sp.className="shn3 "+(el.classList.contains("okpill")?"g":el.classList.contains("ampill")?"a":el.classList.contains("rdpill")?"r":"b");sp.setAttribute("aria-hidden","true");sp.textContent=tx;el.appendChild(sp);setTimeout(function(){sp.remove()},document.documentElement.classList.contains("pg2")?6100:2700)})}
   /* súly: számlálószerűen begördülnek a számjegyek – 10 és 100 kg-nál is ugyanolyan szép */
-  function spin(c){var inp=c.querySelector(".wr input");if(!inp)return;var v=String(inp.value||"").trim();if(!/\d/.test(v)||document.activeElement===inp)return;
+  function spin(c){var inp=c.querySelector(".wr input");if(!inp)return;var v=String(inp.value||"").trim();if(!/\d/.test(v)||window.__kpAct()===inp)return;
     var lab=inp.parentNode;lab.querySelectorAll(".odo").forEach(function(x){x.remove()});
     var o=document.createElement("div");o.className="odo";o.setAttribute("aria-hidden","true");
     o.style.left=inp.offsetLeft+"px";o.style.top=inp.offsetTop+"px";o.style.width=inp.offsetWidth+"px";o.style.height=inp.offsetHeight+"px";
@@ -4789,6 +4789,13 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    /* a lap alján a pótlék csak a visszacsúszás után tűnik el, különben ugrana a lap */
    var pb=parseFloat(document.body.style.paddingBottom)||0,mx=document.documentElement.scrollHeight-pb-innerHeight;clearTimeout(padT);
    if(pb&&c&&!inSheet(c)&&scrollY>mx+1){window.scrollTo({top:Math.max(0,mx),behavior:"smooth"});padT=setTimeout(function(){if(!cur)document.body.style.paddingBottom=""},520)}else document.body.style.paddingBottom=""}
+ /* SAJÁT KIJELÖLÉS: a mezők sosem kapnak valódi iPhone-fókuszt, mert a csak olvasható, fókuszban lévő mezőre az iOS feldobja az „Automatikus kitöltés” buborékot (WebKit 272096).
+    A focus() / blur() ezeknél a mezőknél csak a billentyűzetet nyitja és zárja; az aktív mezőt a __kpAct() adja, a kinézetét a .kpon osztály */
+ window.__kpAct=function(){return cur};
+ (function(){var P=HTMLInputElement.prototype,F=P.focus,B=P.blur;
+  P.focus=function(o){if(!isKp(this))return F.call(this,o);if(cur===this)return;var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();this.dispatchEvent(new FocusEvent("focusin",{bubbles:true}))};
+  P.blur=function(){if(!isKp(this))return B.call(this);if(document.activeElement===this)B.call(this);if(cur===this)close()}})();
+ document.addEventListener("mousedown",function(e){if(isKp(e.target)){e.preventDefault();e.target.focus()}},true);
  var AJ=0;/* ismétlés → RIR időzítő */
  function type(k){if(!cur)return;var v=cur.value,dec=cur.getAttribute("data-kp")==="dec";
    if(k==="del")cur.value=v.slice(0,-1);
@@ -4807,9 +4814,8 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    var f=fields(),i=f.indexOf(cur);if(i>-1&&i<f.length-1){finish(cur);f[i+1].focus({preventScroll:true})}else close()}
  /* koppintás a mezőre: a fókuszt mi adjuk, görgetés nélkül. Ha az iPhone tenné, megrántaná a lapot a billentyűzettel együtt, a már kijelölt mezőnél pedig feldobná az „Automatikus kitöltés” buborékot */
  var ts=null;document.addEventListener("touchstart",function(e){var t=e.touches[0];ts=e.touches.length===1&&isKp(e.target)&&!inSheet(e.target)?{el:e.target,x:t.clientX,y:t.clientY,t:performance.now()}:null},{passive:true,capture:true});
- document.addEventListener("touchend",function(e){var o=ts;ts=null;if(!o||e.touches.length||e.target!==o.el)return;var t=e.changedTouches[0];if(Math.abs(t.clientX-o.x)>10||Math.abs(t.clientY-o.y)>10)return;if(e.cancelable)e.preventDefault();if(document.activeElement!==o.el)o.el.focus({preventScroll:true});else if(cur!==o.el)open(o.el)},{passive:false,capture:true});
+ document.addEventListener("touchend",function(e){var o=ts;ts=null;if(!o||e.touches.length||e.target!==o.el)return;var t=e.changedTouches[0];if(Math.abs(t.clientX-o.x)>10||Math.abs(t.clientY-o.y)>10)return;if(e.cancelable)e.preventDefault();o.el.focus()},{passive:false,capture:true});
  document.addEventListener("focusin",function(e){if(isKp(e.target))open(e.target)});
- document.addEventListener("focusout",function(e){if(isKp(e.target))hideT=setTimeout(function(){if(!isKp(document.activeElement))close()},80)});
  /* koppintás a billentyűzeten és a mezőkön kívül: bezárja (görgetés nem) */
  var pd=null;document.addEventListener("pointerdown",function(e){pd=cur&&!kp.contains(e.target)&&!isKp(e.target)?{x:e.clientX,y:e.clientY}:null},true);
  document.addEventListener("pointerup",function(e){if(pd&&cur&&Math.abs(e.clientX-pd.x)<10&&Math.abs(e.clientY-pd.y)<10)close();pd=null},true);
