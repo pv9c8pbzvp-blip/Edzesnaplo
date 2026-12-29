@@ -245,6 +245,11 @@ with sync_playwright() as p:
         u=[OP(),pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].findIndex(c=>c.classList.contains('nxt'))",lo),pg.evaluate("document.getElementById('kpad').classList.contains('on')")]
         if u!=[[1],2,False]: e.append('az utolsó mező után (nyitva, következő kerete, billentyűzet): %s'%u)
         if pg.evaluate(MID,lo)>2: e.append('a billentyűzet után nem középen áll')
+        # sima mozgás: nyitás, bemelegítés és régi edzés közben csak eltolás és áttűnés futhat (magasság- vagy top-animációtól az iPhone kockákat hagy ki), és a végén semmi nem ugorhat
+        SM="""async([k,s])=>{const R=document.querySelector('#view-'+k),q=R.querySelector(s);if(!q)return [];q.click();const bad=new Set(),W=[...R.querySelectorAll('section.ex,.bar')],o=[];const chk=()=>document.getAnimations().forEach(a=>{if(a.animationName||a.transitionProperty||!a.effect.target.closest||!a.effect.target.closest('#view-'+k))return;a.effect.getKeyframes().forEach(f=>{for(const p of ['height','top','marginTop','marginBottom','maxHeight'])if(p in f)bad.add(p+' '+a.effect.target.className)})});const t0=performance.now();await new Promise(z=>(function f(){chk();o.push(W.map(e=>e.getBoundingClientRect().top));performance.now()-t0<2400?requestAnimationFrame(f):z()})());const e=o.slice(-24);const u=Math.max(...W.map((_,i)=>Math.max(...e.map(x=>x[i]))-Math.min(...e.map(x=>x[i]))));if(u>1)bad.add('a végén még mozog: '+u);if(R.querySelector('.fxb'))bad.add('ottmaradt réteg');return [...bad]}"""
+        for sel in ('section.ex.shut','details.dynwarm summary','details.dynwarm summary','.histitem summary','.histitem summary'):
+            m=pg.evaluate(SM,[lo,sel]);pg.wait_for_timeout(1500)
+            if m: e.append('nem sima mozgás (%s): %s'%(sel,m))
         for j in range(pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1,-1,-1):
             pg.evaluate("a=>document.querySelectorAll('#view-'+a[0]+' section.ex')[a[1]].click()",[lo,j]);pg.wait_for_timeout(1400);m=pg.evaluate(MID,lo)
             if m>2: e.append('%d. gyakorlat nyitva nem középen: %.1f'%(j+1,m))
