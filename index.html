@@ -1406,7 +1406,7 @@ section.ex.gh .hint .hl{display:none}
 section.ex .hint .hs{font-size:12.5px;text-wrap:balance}/* a leghosszabb tipp is kiférjen egy sorba az iPhone betűjével */
 /* a mezők tükörfénye gyakorlatonként csak az első kinyitáskor fut végig, amíg a lapon vagy */
 html.pg2:not(.o-tuk) .daylog.vinF section.ex.seen .wr input:placeholder-shown,html.pg2:not(.o-tuk) .daylog.vinF section.ex.seen .row input:placeholder-shown{animation:none}
-section.ex .warm .wlb{display:none}section.ex .warm.gone{display:none}
+section.ex .warm .wlb{display:none}section.ex .warm.gone{display:none}html.pg2 .daylog section.ex .exb>.warm{transition:opacity .8s ease}html.pg2 .daylog section.ex .exb>.warm.dim{opacity:.26}
 html.pg2 .daylog section.ex .exb>.hint{margin-top:4px}html.pg2 .daylog section.ex .exb>.warm{margin:16px 0 0}html.pg2 .daylog section.ex .exb>.wr{margin-top:18px!important}
 </style>
 </head>
@@ -2201,12 +2201,8 @@ function initTracker(root,cfg){
   function sync(i,now){var c=secs()[i];if(!c)return;var v=vals(i),st=v.r.some(Boolean),f=full(i),wm=c.querySelector(".warm");
     c.classList.toggle("fin",f);c.classList.toggle("part",st&&!f);
     var tx=st?(v.w?v.w+" kg — ":"")+v.r.map(function(x){return x||"·"}).join("-"):"",xs=c.querySelector(".xs");if(st&&xs.textContent!==tx)xs.textContent=tx;
-    if(!wm||wm.classList.contains("gone")===st)return;
-    if(wm._a){wm._a.cancel();wm._a=null}
-    if(now||c.classList.contains("shut")||!wm.animate){wm.classList.toggle("gone",st);return}
-    wm.classList.remove("gone");var cs=getComputedStyle(wm),F={height:wm.offsetHeight+"px",marginTop:cs.marginTop,marginBottom:cs.marginBottom,opacity:1},Z={height:"0px",marginTop:"0px",marginBottom:"0px",opacity:0};wm.style.overflow="hidden";
-    if(!st){wm._a=wm.animate([Z,F],{duration:520,easing:"cubic-bezier(.4,0,.2,1)"})}else wm._a=wm.animate([F,Z],{duration:520,easing:"cubic-bezier(.4,0,.2,1)",fill:"forwards"});
-    var a=wm._a;a.onfinish=function(){if(wm._a!==a)return;if(st)wm.classList.add("gone");a.cancel();wm._a=null;wm.style.overflow=""}}
+    /* bemelegítés: nyitott gyakorlatnál az első ismétlésnél csak elhalványul, a helye marad, így gépelés közben semmi nem mozdul; csukva (és a lap felépítésekor) tűnik el */
+    if(!wm)return;wm.classList.toggle("dim",st);if(now||c.classList.contains("shut"))wm.classList.toggle("gone",st)}
   var xp=0;
   function cenY(h){var a=(typeof safeT==="function"?safeT():0)+8,b=innerHeight-(typeof safeB==="function"?safeB():0)-8;return Math.max(a,(a+b-h)/2)}
   /* room: mennyit kell görgetni; ha nem férne el, a lap alján annyi pótlék lesz, amennyi hiányzik. H = a lap magassága pótlék nélkül */
@@ -2237,10 +2233,10 @@ function initTracker(root,cfg){
     if(B){B.style.overflow="hidden";var bn=B.animate([{height:b0+"px"},{height:b1+"px"}],T);/* a tartalom sorban, fentről lefelé dereng fel, a nyílással együtt */
       [].forEach.call(B.querySelector(".exb").children,function(x,k){x.animate([{opacity:0},{opacity:1}],{duration:DU*.62,delay:DU*.16+k*DU*.055,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"})});an=an||bn}
     glide(D+o0);
-    var fin=0,done=function(){if(fin)return;fin=1;if(A){A.classList.add("shut");A.classList.remove("shutting");A.style.overflow="";A._h&&A._h.cancel();A.querySelector(".exb").getAnimations().forEach(function(x){x.cancel()})}if(B)B.style.overflow="";root.style.minHeight="";busy=false;if(pend!==null){var p=pend;pend=null;openEx(p)}};
+    var fin=0,done=function(){if(fin)return;fin=1;if(A){A.classList.add("shut");A.classList.remove("shutting");A.style.overflow="";A._h&&A._h.cancel();A.querySelector(".exb").getAnimations().forEach(function(x){x.cancel()});sync(S.indexOf(A))}if(B)B.style.overflow="";root.style.minHeight="";busy=false;if(pend!==null){var p=pend;pend=null;openEx(p)}};
     an.onfinish=done;setTimeout(done,DU+280)}
   $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
-  /* gépelés után: összegzés, bemelegítés, és ha most telt meg, a billentyűzet lemegy */
+  /* gépelés után: összegzés, a bemelegítés halványítása, és ha most telt meg, a billentyűzet lemegy */
   function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);nxt();clearTimeout(adv);
     if(i!==op||window.__kpAct()!==t||!full(i))return;
     var v=t.value,top=+EX[i][2].split("–")[1],w=c.__wf||!t.dataset.f?2200:t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);

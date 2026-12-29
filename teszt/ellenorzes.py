@@ -234,8 +234,11 @@ with sync_playwright() as p:
         # valódi beírás: az utolsó mező után a következő nyílik; a halvány szám nem számít értéknek
         F="(a)=>{const n=document.querySelectorAll(a[0])[a[1]];n.focus({preventScroll:true});n.value=a[2];n.dispatchEvent(new Event('input',{bubbles:true}))}"
         q='#view-%s section.ex:nth-of-type(2) '%lo;nn=pg.evaluate("q=>document.querySelectorAll(q+'.row[data-k] input').length",q)
-        pg.evaluate(F,[q+'.wr input',0,'40']);pg.evaluate(F,[q+'.row[data-k] input',0,'9']);pg.wait_for_timeout(800)
-        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&w.offsetHeight>0}",q): e.append('a bemelegítés nem tűnt el')
+        pg.evaluate(F,[q+'.wr input',0,'40']);pg.evaluate("q=>document.querySelector(q+'.row[data-k] input').focus()",q);pg.wait_for_timeout(1500)
+        # az első ismétlés beírása közben (két számjegy) semmi nem mozdulhat; a bemelegítés csak halványul, csukáskor tűnik el
+        mz=pg.evaluate("async q=>{const n=document.querySelector(q+'.row[data-k] input'),o=[],t0=performance.now();let k=0;await new Promise(z=>(function f(){const t=performance.now()-t0;if(k<1||(k<2&&t>300)){k++;n.value='1'.repeat(k);n.dispatchEvent(new Event('input',{bubbles:true}))}o.push(n.getBoundingClientRect().top);t<1800?requestAnimationFrame(f):z()})());return Math.max(...o)-Math.min(...o)}",q)
+        if mz>.5: e.append('az első ismétlésnél %.1f képpontot mozdul a mező'%mz)
+        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&+getComputedStyle(w).opacity>.5}",q): e.append('a bemelegítés nem halványult el')
         for i in range(1,nn): pg.evaluate(F,[q+'.row[data-k] input',i,'9' if day>9 or i%2==0 else '2'])
         pg.wait_for_timeout(3400)
         MID="k=>{const S=[...document.querySelectorAll('#view-'+k+' section.ex')],r=S.find(c=>!c.classList.contains('shut')).getBoundingClientRect(),a=safeT()+8,b=innerHeight-safeB()-8;return Math.abs(r.top+r.height/2-(a+b)/2)}"
@@ -245,6 +248,7 @@ with sync_playwright() as p:
         for j in range(pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1,-1,-1):
             pg.evaluate("a=>document.querySelectorAll('#view-'+a[0]+' section.ex')[a[1]].click()",[lo,j]);pg.wait_for_timeout(1400);m=pg.evaluate(MID,lo)
             if m>2: e.append('%d. gyakorlat nyitva nem középen: %.1f'%(j+1,m))
+        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&!w.classList.contains('gone')}",q): e.append('a bemelegítés csukás után is megmaradt')
         pg.evaluate("q=>document.querySelector(q).click()",q);pg.wait_for_timeout(1200);pg.evaluate(F,[q+'.row[data-k] input',0,'8']);pg.wait_for_timeout(3000)
         if OP()!=[1]: e.append('kész gyakorlat javítása közben magától becsukódott: %s'%OP())
         pg.evaluate("k=>document.querySelector('#view-'+k+' [data-role=save]').click()",lo);pg.wait_for_timeout(300)
