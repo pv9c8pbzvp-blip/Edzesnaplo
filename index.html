@@ -1600,6 +1600,17 @@ html.lgN.pg2 body main.daylog .kor>.fxb .fxi{background:var(--uv) #000!important
 html.lgN.pg2 body main.daylog .kor>summary{position:relative;z-index:2;padding:19px 0;text-align:center;font-size:10.5px;font-weight:300;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;line-height:20px;color:rgb(var(--P));-webkit-text-fill-color:rgb(var(--P));-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box}
 .kor .dwbody{padding-bottom:10px;text-align:left}.kor.fx>.hclip{overflow:hidden;pointer-events:none}
 html.lgN.pg2 body main.daylog .kor .histitem details.hist:not(#z):not(#y):not(#x):not(#w){margin:0!important;background:none!important;box-shadow:none!important}html.lgN.pg2 body main.daylog .kor .histitem details.hist:not(#z):not(#y):not(#x):not(#w)::after,.kor .histitem .fxb{display:none!important}
+/* FŐOLDAL, NAPTÁR, KONTROLL, INTRÓ: ugyanaz a vékony, fémes betű, mint a naplókban (lefelé sötétedik, nem világít). Az átmenet a betű közepéhez mért, így minden méretnél ugyanott halványul */
+html.lgN.pg2 body #view-launcher .day .nm:not(#z):not(#y):not(#x),html.lgN.pg2 body #view-launcher #todaydate .sh .md:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal #kttl:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal #kgr .n:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .tch em:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .tbig input:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .save .mt:not(#z):not(#y):not(#x),html.lgN.pg2 body #splash .sx:not(#z):not(#y):not(#x),html.lgN.pg2 body .femes:not(#z):not(#y):not(#x){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 calc(50% - .14em),rgba(0,0,0,.42) calc(50% + .39em));mask-image:linear-gradient(#000 calc(50% - .14em),rgba(0,0,0,.42) calc(50% + .39em))}
+html.lgN.pg2 body #view-launcher #todaydate .sh .w:not(#z):not(#y):not(#x),html.lgN.pg2 body #fntop .m2t:not(#z):not(#y):not(#x),html.lgN.pg2 body #view-launcher h1#fejbtn:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal #kyr:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal .wk span:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal #kgr .sb:not(#z):not(#y):not(#x),html.lgN.pg2 body #kal #kmah:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .tch b:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .tbig>span:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .sub .dtx:not(#z):not(#y):not(#x),html.lgN.pg2 body #bsheet .ttk span:not(#z):not(#y):not(#x){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 calc(50% - .14em),rgba(0,0,0,.55) calc(50% + .39em));mask-image:linear-gradient(#000 calc(50% - .14em),rgba(0,0,0,.55) calc(50% + .39em))}
+html.lgN.pg2 body #kal #kgr .sb:not(#z):not(#y):not(#x):not(#w){font-weight:400!important}html.lgN.pg2 body #kal #kgr .n.td:not(#z):not(#y):not(#x){font-weight:400!important}
+html.lgN.pg2 body #bsheet .tpm:not(#z):not(#y):not(#x){font-weight:300!important;text-shadow:none!important}html.lgN.pg2 body #splash .sx.c3:not(#z):not(#y):not(#x){animation-name:sxA}
+/* a halványítás a dobozon kívülre lógó részt levágná: hely az ékezetnek és a mértékegységnek */
+html.lgN.pg2 body #bsheet .tch b:not(#z):not(#y):not(#x){padding-top:4px!important;margin-top:-4px!important;overflow:visible!important;-webkit-mask-image:linear-gradient(#000 calc(50% + 2px - .14em),rgba(0,0,0,.55) calc(50% + 2px + .39em));mask-image:linear-gradient(#000 calc(50% + 2px - .14em),rgba(0,0,0,.55) calc(50% + 2px + .39em))}html.lgN.pg2 body #bsheet .tbig>span:not(#z):not(#y):not(#x){padding-right:4em!important;margin-right:-4em!important}
+/* az évszám fölötti vonal az elem dobozán belül marad, különben a halványítás levágná */
+html.lgN.pg2 body #view-launcher #todaydate .sh .y:not(#z):not(#y):not(#x){font-weight:300!important;text-shadow:none!important;padding-top:14px!important;margin-top:-14px!important;-webkit-mask-image:linear-gradient(#000 calc(50% + 7px - .14em),rgba(0,0,0,.55) calc(50% + 7px + .39em));mask-image:linear-gradient(#000 calc(50% + 7px - .14em),rgba(0,0,0,.55) calc(50% + 7px + .39em))}html.lgN.pg2 body #view-launcher #todaydate .sh .y:not(#z):not(#y):not(#x)::before{top:1px!important}
+/* mai nap: a betű maga kapja az átmenetet, így a mögötte lévő nagy szám nem változik */
+html.lgN.pg2 body #view-launcher #footnote:not(.idle):not(#z):not(#y):not(#x){font-weight:300!important;text-shadow:none!important;-webkit-text-fill-color:transparent;background:linear-gradient(currentColor calc(50% - .14em),color-mix(in srgb,currentColor 42%,transparent) calc(50% + .39em));-webkit-background-clip:text;background-clip:text}html.lgN.pg2 body #view-launcher #footnote:not(.idle):not(#z):not(#y):not(#x)::after{-webkit-text-fill-color:currentColor}
 /* az utolsó tábla alatt akkora a hézag, mint a táblák között; a korábbi edzések üvege alatt fekete az alap, így a fény nem látszik át rajta */
 html.lgN.pg2 body main.daylog:not(#z){padding-bottom:0!important}html.lgN.pg2 body main.daylog:not(#z):not(:has(.histitem)){padding-bottom:40px!important}
 html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y):not(#x):not(.fx),html.lgN.pg2 body main.daylog .histitem .fxi:not(#z):not(#y){background:var(--uv) #000!important}
@@ -3099,7 +3110,7 @@ window.__poV=1;
    /* a cél (cím) helyét előre megmérjük – egy pillanatra, kirajzolás nélkül átkapcsolva */
    var sy=window.scrollY;L.style.display="none";view.style.display="block";var B=nt?textRect(nt):null,ts=nt?getComputedStyle(nt):null;view.style.display="none";L.style.display="flex";window.scrollTo(0,sy);
    if(!B){show(view);return}
-   var tg=document.createElement("div");tg.textContent=nt.textContent.trim();
+   var tg=document.createElement("div");tg.className="femes";tg.textContent=nt.textContent.trim();
    tg.style.cssText="position:fixed;z-index:500;pointer-events:none;white-space:nowrap;left:"+B.left+"px;top:"+B.top+"px;margin:0;line-height:"+B.height+"px;height:"+B.height+"px;font-family:"+ts.fontFamily+";font-size:"+ts.fontSize+";font-weight:"+ts.fontWeight+";letter-spacing:"+ts.letterSpacing+";transform-origin:0 0;will-change:transform";
    document.body.appendChild(tg);var Bw=tg.getBoundingClientRect().width,s=A.width/Bw,dx=A.left-B.left,dy=(A.top+A.height/2)-(B.top+B.height*s/2);
    var D=1050,EZ="cubic-bezier(.45,0,.2,1)";nm.style.visibility="hidden";fadeOut(all,300);
@@ -3120,7 +3131,7 @@ window.__poV=1;
  /* bezárás: a cím (pl. PUSH) visszaúszik a saját csempéjére – a nyitás fordítottja */
  window.__pplFlyPrep=function(pg){var id=(pg.id||"").replace("view-",""),btn=document.querySelector('#view-launcher .day[data-target="'+id+'"]'),h=pg.querySelector(":scope > h1"),nt=h&&h.querySelector(".nt");if(!btn||!nt)return null;
   var B=textRect(nt),ts=getComputedStyle(nt);
-  var fl=document.createElement("div");fl.textContent=nt.textContent.trim();
+  var fl=document.createElement("div");fl.className="femes";fl.textContent=nt.textContent.trim();
   fl.style.cssText="position:fixed;z-index:500;pointer-events:none;white-space:nowrap;left:"+B.left+"px;top:"+B.top+"px;margin:0;line-height:"+B.height+"px;height:"+B.height+"px;font-family:"+ts.fontFamily+";font-size:"+ts.fontSize+";font-weight:"+ts.fontWeight+";letter-spacing:"+ts.letterSpacing+";color:"+ts.color+";text-shadow:"+ts.textShadow+";transform-origin:0 0;will-change:transform";
   document.body.appendChild(fl);nt.style.visibility="hidden";
   return function(){/* a főoldal már a helyén van: most mérjük a csempe feliratát */
@@ -3211,7 +3222,7 @@ window.__poV=1;
         function vOf(k){var v=num(VAL[k]);return v!=null?v:null}
         function base(k){var v=vOf(k);return v!=null?v:(pm[k]!=null?pm[k]:DF[k])}
         function subTxt(k){var v=vOf(k),pv=pm[k];if(pv==null)return v==null?"még nincs mérve":"első mérés";if(v==null)return "előző: "+f1(pv)+" cm";var df=Math.round((v-pv)*10)/10;return "előző: "+f1(pv)+" cm · <b style=\"color:"+(df>0?"#1fb58a":df<0?"#e2c16f":"rgba(214,220,228,.53)")+"\">"+(df>0?"+":df<0?"−":"±")+f1(Math.abs(df))+" cm</b>"}
-        var FOOT='<button class="save" type="button">MENTÉS</button><div class="err"></div>';
+        var FOOT='<button class="save" type="button"><span class="mt">MENTÉS</span></button><div class="err"></div>';
         {
           var TW=6,BWt=ld("body.w",{}),pwk=prevDueW(d),UN={w:"kg"},STP={w:.1},MID={w:5};RG.w=[50,150];DF.w=80;pm.w=pwk&&BWt[pwk]!=null?BWt[pwk]:null;VAL.w=BWt[d]!=null?f1(BWt[d]):"";NM.w="Testsúly";
           var KS=[["w","Testsúly"]].concat(MF);window.__kBW=BWt;function isSv(k){return k==="w"?BWt[d]!=null:cm[k]!=null}
