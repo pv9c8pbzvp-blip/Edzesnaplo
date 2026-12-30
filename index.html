@@ -624,9 +624,7 @@ html.lgN .daylog .dynwarm .dwbody>:first-child::before,html.lgN .daylog .dynwarm
 html.lgN .daylog .dynwarm.dwo::before,html.lgN .daylog .dynwarm.dwo::after{animation:dwSpread 2.25s cubic-bezier(.4,0,.2,1) both}
 html.lgN .daylog .dynwarm.dwo .dwbody p::before,html.lgN .daylog .dynwarm.dwo .dwbody .dwr::before{animation:dwSep 2.6s cubic-bezier(.4,0,.2,1) both;animation-delay:var(--dwd,0ms)}
 html.lgN .daylog .dynwarm::after{translate:0 var(--dwy,0px)}
-.daylog h3.khd::before{content:"";position:absolute;top:0;left:8%;right:8%;height:1px;background:linear-gradient(90deg,transparent,rgba(226,193,111,.5),transparent)}
 /* Korábbi edzések: a felirat és a fölötte lévő csík nem kell */
-.daylog h3.khd{display:none!important}
 /* Korábbi edzések: a lenyitó nyíl nem kell */
 html.lgN .daylog .histitem details.hist>summary::before{display:none!important}
 html.lgN .daylog .histitem details.hist>summary{padding-right:0!important}
@@ -1237,8 +1235,7 @@ label.wr .odo{position:absolute;display:flex;padding-bottom:3px;box-sizing:borde
 label.wr .odo .oc{display:inline-block;min-width:0;flex:none;height:1.25em;line-height:1.25em;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 30%,#000 70%,transparent 100%)}
 label.wr .odo .os{display:block;transition:transform 4.6s cubic-bezier(.22,.7,.18,1) .3s;will-change:transform}
 /* Korábbi edzések: hosszú, halvány vonal a felirat fölött */
-.daylog h3.khd{position:relative;padding-top:22px!important}
-html.pg2 .daylog h1 .nl,html.pg2 .daylog .lbt,html.pg2 .daylog .lbt .shn2,html.pg2 .daylog section.ex .t,html.pg2 .daylog .wr,html.pg2 .daylog .row.h span,html.pg2 .daylog .row .n,html.pg2 .daylog h3.khd{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));text-shadow:0 0 10px rgba(var(--P),.45)!important}
+html.pg2 .daylog h1 .nl,html.pg2 .daylog .lbt,html.pg2 .daylog .lbt .shn2,html.pg2 .daylog section.ex .t,html.pg2 .daylog .wr,html.pg2 .daylog .row.h span,html.pg2 .daylog .row .n{color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));text-shadow:0 0 10px rgba(var(--P),.45)!important}
 html.pg2 .daylog .lbt{font-size:8.5px!important;font-weight:500!important;letter-spacing:.22em!important;padding-left:.22em;text-transform:uppercase;opacity:.8}
 html.pg2 .daylog .wr,html.pg2 .daylog .row.h span{opacity:.75}
 /* mezők: üveg csempe, mint a Kontrollban */
@@ -1589,6 +1586,13 @@ html.lgN.pg2 body main.daylog .bar .mt{font-weight:300!important;text-shadow:non
 html.lgN.pg2 body main.daylog .bar button:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
 html.lgN.pg2 #kpad .kgrid .d:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);}
 html.lgN.pg2 body main.daylog .msg .ml>span:not(#z):not(#y),html.lgN.pg2 body main.daylog .msg .mh:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
+/* KORÁBBI EDZÉSEK: csak a felirat látszik (ugyanolyan, mint a Levezetés), koppintásra jelenik meg alatta az utolsó öt edzés */
+.kor[hidden]{display:none!important}.kor>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:none!important}.kor>summary::-webkit-details-marker{display:none}
+html.lgN.pg2 body main.daylog .kor{position:relative;margin:0;padding:14px 0 calc(15px + var(--sab)*.5);text-align:center}
+html.lgN.pg2 body main.daylog .kor>summary{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;font-size:10.5px;font-weight:300;letter-spacing:.32em;text-transform:uppercase;line-height:20px;color:rgb(var(--P));-webkit-text-fill-color:rgb(var(--P));-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box}
+.kor>summary::before,.kor>summary::after{content:"";flex:0 0 25px;height:1px;background:linear-gradient(90deg,transparent,#96C8FF)}.kor>summary::after{background:linear-gradient(90deg,#96C8FF,transparent);margin-left:-.32em}
+.kor .dwbody{padding-top:16px;text-align:left}.kor.fx>.hclip{overflow:hidden;pointer-events:none}.kor>.fxb{display:none!important}
+html.lgN.pg2 body main.daylog .kor[open]{padding-bottom:0}
 /* az utolsó tábla alatt akkora a hézag, mint a táblák között; a korábbi edzések üvege alatt fekete az alap, így a fény nem látszik át rajta */
 html.lgN.pg2 body main.daylog:not(#z){padding-bottom:0!important}html.lgN.pg2 body main.daylog:not(#z):not(:has(.histitem)){padding-bottom:40px!important}
 html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y):not(#x):not(.fx),html.lgN.pg2 body main.daylog .histitem .fxi:not(#z):not(#y){background:var(--uv) #000!important}
@@ -1733,8 +1737,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
 </details>
 <div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
-<h3 class="khd">Korábbi edzések</h3>
-<div data-role="hist"></div>
+<details class="kor"><summary>Korábbi edzések</summary><div data-role="hist"></div></details>
 
 </main>
 
@@ -1761,8 +1764,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
 </details>
 <div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
-<h3 class="khd">Korábbi edzések</h3>
-<div data-role="hist"></div>
+<details class="kor"><summary>Korábbi edzések</summary><div data-role="hist"></div></details>
 
 </main>
 
@@ -1790,8 +1792,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
 </details>
 <div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
-<h3 class="khd">Korábbi edzések</h3>
-<div data-role="hist"></div>
+<details class="kor"><summary>Korábbi edzések</summary><div data-role="hist"></div></details>
 
 </main>
 
@@ -2600,9 +2601,9 @@ function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.crea
     a.onfinish=function(){it.style.overflow=""}}
   root.demoNew=function(){var it=$("hist").querySelector(".histitem");if(it)slideInHist(it)};
   function renderHist(){
-    var histEl=$("hist"),hh=histEl.previousElementSibling;
+    var histEl=$("hist"),hh=histEl.closest(".kor");
     /* ha még nincs mentett edzés, a „Korábbi edzések” rész egyáltalán nem látszik (felirat sincs) */
-    if(hh&&hh.tagName==="H3")hh.hidden=!hist.length;
+    if(hh)hh.hidden=!hist.length;
     if(!hist.length){histEl.innerHTML="";return}
     histEl.innerHTML=hist.slice(-5).reverse().map(function(h){
       var body=EX.map(function(e,i){
@@ -2779,7 +2780,7 @@ function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.crea
   /* a telefon lezárása / app-váltás nem számít kilépésnek (csak a címre koppintás); visszatéréskor csak az üres Kezdés íródik be */
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
     if(!document.hidden){onReturn();stamp()}});
-  root.enterView=function(){xp=0;root.style.removeProperty("--xp");secs().forEach(function(c){c.classList.remove("seen")});onReturn();
+  root.enterView=function(){xp=0;/* a korábbi edzések minden megnyitáskor csukva vannak */var ko=root.querySelector(".kor");if(ko&&!ko.dataset.anim){ko.open=false;ko.querySelectorAll("details.hist[open]").forEach(function(h){h.open=false})}root.style.removeProperty("--xp");secs().forEach(function(c){c.classList.remove("seen")});onReturn();
     dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp();updateDurSum();askBox()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
 }
@@ -2806,7 +2807,7 @@ window.HIST_MS=1700;/* korábbi edzés lenyitásának ideje (ms) */
 /* A lap azonnal a végső elrendezésébe kerül, minden csak eltolással úszik a helyére (a doboz alját két egymás ellen csúszó réteg vágja) */
 window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   var se=document.scrollingElement||document.documentElement,main=d.closest("main"),it=d.closest(".histitem")||d,cl=bd.parentNode,op=!d.open,
-    DW=d.classList.contains("dynwarm"),DU=op&&!DW?HIST_MS:1150,EZ="cubic-bezier(.45,0,.2,1)",F=__fx(DU,EZ),o0=main.__offs(),AN=[],s0,D=0,v0,v1,cs=getComputedStyle(d),bg=cs.background,bs=cs.boxShadow;
+    KO=d.classList.contains("kor"),DW=KO||d.classList.contains("dynwarm"),DU=op&&!DW?HIST_MS:1150,EZ="cubic-bezier(.45,0,.2,1)",F=__fx(DU,EZ),o0=main.__offs(),AN=[],s0,D=0,v0,v1,cs=getComputedStyle(d),bg=cs.background,bs=cs.boxShadow;
   main.__glide(0);s0=se.scrollTop;v0=d.offsetHeight;
   if(op){d.open=true;v1=d.offsetHeight;
     /* a lenyitott edzés teljesen a képernyőn legyen */
@@ -2817,7 +2818,7 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   for(var e=it;e&&e!==main;e=e.parentNode){var n=e.nextElementSibling;while(n){if(n.offsetHeight)AN.push(F.mv(n,v0-v1,0));n=n.nextElementSibling}}
   d.classList.add("fx");it.classList.add("fxo");
   var B=F.box(d,v0,v1,bg,bs,bs);AN=AN.concat(F.clip(cl,v0,v1));
-  if(op&&DW)[].forEach.call(bd.querySelectorAll(".dwr, p"),function(x,k){AN.push(x.animate([{opacity:0},{opacity:1}],{duration:DU*.62,delay:DU*.12+k*DU*.07,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"}))});
+  if(op&&DW)[].forEach.call(bd.querySelectorAll(KO?".histitem":".dwr, p"),function(x,k){AN.push(x.animate([{opacity:0},{opacity:1}],{duration:DU*.62,delay:DU*.12+k*DU*.07,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"}))});
   else if(op)window.__histOpen(d,bd);
   else{AN.push(cl.animate([{opacity:1},{opacity:0}],{duration:DU*.8,easing:"cubic-bezier(.5,.1,.75,.8)",fill:"both"}));var ln=bd.querySelector(":scope > .hline");if(ln)AN.push(ln.animate([{transform:"scaleY(1)"},{transform:"scaleY(0)"}],{duration:DU,easing:EZ,fill:"both"}))}
   main.__glide(D+o0,DU,EZ);
@@ -2826,7 +2827,7 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
 
 /* ── 5.3 · a bemelegítés/levezetés lenyitása a lassú, lágy mozgással ── */
 /* NAPLÓ – a bemelegítés/levezetés lenyitása a lassú, lágy mozgással */
-document.querySelectorAll("details.dynwarm").forEach(function(d){
+document.querySelectorAll("details.dynwarm,details.kor").forEach(function(d){
   var sm=d.querySelector("summary"),b=document.createElement("div");b.className="dwbody";
   while(sm.nextSibling)b.appendChild(sm.nextSibling);var cw=document.createElement("div");cw.className="hclip";cw.appendChild(b);d.appendChild(cw);
   sm.addEventListener("click",function(e){e.preventDefault();smoothToggle(d,b)});
