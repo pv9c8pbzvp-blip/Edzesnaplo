@@ -37,19 +37,21 @@ def render(expo=1.0,wall=1.0,lamp=True):
         img+=bl[...,None]*np.array([.97,.99,1.05])
     img*=expo
     v=1-np.exp(-1.25*img); v=np.where(v<=.0031308,12.92*v,1.055*np.maximum(v,1e-9)**(1/2.4)-.055)
-    v+=((rng.random((h,w))-rng.random((h,w)))/255)[...,None]*(v.max(-1)>0.002)[...,None]
-    return Image.fromarray((np.clip(v,0,1)*255+.5).astype(np.uint8))
+    # veszteségmentes képhez: a finom szemcse csak a világosságra kerül (minden csatornán ugyanaz), a szín külön, simán; így nincs sávosodás, és kicsi marad a fájl
+    V=np.clip(v,0,1)*255; g=V@np.array([.2126,.7152,.0722]); G=np.floor(g+rng.random((h,w)))
+    o=G[...,None]+np.round(V-g[...,None]); o[g<.15]=0
+    return Image.fromarray(np.clip(o,0,255).astype(np.uint8))
 # az iPhone az óra mögötti sávot sötétíti: (y px, megmaradó fény), képernyőképről mérve
 TM=[(0,.64),(8,.62),(16,.61),(24,.62),(32,.66),(40,.77),(48,.91),(56,1)];TN=[(0,.45),(6,.45),(12,.46),(18,.48),(24,.53),(30,.61),(36,.72),(42,.86),(48,.97),(52,1)]
 if __name__=='__main__':
     import os
     a=np.asarray(render(float(sys.argv[1]),float(sys.argv[2])).crop((0,OFF*S,W*S,H*S))).astype(np.float32)
     yy=(np.arange(a.shape[0])+.5)/S
-    for n,T in (("lampa",None),("lampa_f",None),("lampa_n",None)):
+    for n,T in (("lampa",None),):
         v=a
         if T is not None:
             m=255*T[0][1]*.80; k=.45*m; v=np.where(a>k,k+(m-k)*(1-np.exp(-np.maximum(a-k,0)/(m-k))),a)   # a fal fénye a rúdénál halványabb marad, hogy a rúd látsszon
             f=smooth(205,250,a); v=v*(1-f)+255*f
             v=v/np.interp(yy,[p[0] for p in T],[p[1] for p in T])[:,None,None]
-        im=Image.fromarray((np.clip(v,0,255)+.5).clip(0,255).astype(np.uint8)); im.save(n+'.png'); im.save(n+'.webp',quality=88,method=6); print('■',n,im.size,os.path.getsize(n+'.webp'))
+        im=Image.fromarray(np.clip(np.round(v),0,255).astype(np.uint8)); im.save(n+'.png'); im.save(n+'.webp',lossless=True,quality=100,method=6); print('■',n,im.size,os.path.getsize(n+'.webp'))
     print('■ közép',[(y,int(a[int(y*S),589].mean())) for y in (0,5,10,20,30,50,80,120,200,300)],'szél',int(a[30,20].mean()))
