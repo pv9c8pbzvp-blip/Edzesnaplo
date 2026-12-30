@@ -227,23 +227,27 @@ with sync_playwright() as p:
     for lo,day in (('push',0),('pull',1),('legs',2),('push',81)):
         pg=new(0,{'teszt.on':'1'}) if day<9 else new(day,full);e=[];pg.evaluate("k=>document.querySelector('#view-launcher .day[data-target='+k+']').click()",lo);pg.wait_for_timeout(3000)
         OP=lambda:pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].map((c,i)=>c.classList.contains('shut')?-1:i).filter(i=>i>=0)",lo)
-        if OP()!=[0]: e.append('megnyitáskor nem csak az első van nyitva: %s'%OP())
-        u=pg.evaluate("""async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),S=[...document.querySelectorAll('#view-'+k+' section.ex')];let x=5,l=0;for(let i=0;i<40;i++){x=(x*1103515245+12345)&0x7fffffff;l=x%S.length;S[l].click();await w([0,40,150,400,700][x%5])}await w(2600);S[1].click();await w(1600);
+        if OP()!=[]: e.append('új edzésnél nem mind csukva: %s'%OP())
+        HG=lambda:pg.evaluate("async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),S=[...document.querySelectorAll('#view-'+k+' section.ex')],a=[],b=[];for(const c of S){c.click();await w(1300);a.push(c.offsetHeight);b.push(...S.filter(x=>x!==c).map(x=>x.offsetHeight))}S[S.length-1].querySelector('h2').click();await w(1400);return [[...new Set(a)],[...new Set(b)]]}",lo)
+        h=HG()
+        if len(h[0])!=1 or len(h[1])!=1: e.append('nem egyforma magas táblák: %s'%h)
+        if OP()!=[]: e.append('a nyitott nevére koppintva nem csukódott be: %s'%OP())
+        u=pg.evaluate("""async k=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),S=[...document.querySelectorAll('#view-'+k+' section.ex')];let x=5,l=0;for(let i=0;i<40;i++){x=(x*1103515245+12345)&0x7fffffff;l=x%S.length;S[l].click();await w([0,40,150,400,700][x%5])}await w(2600);if(S[1].classList.contains('shut')){S[1].click();await w(1600)}
           return {nyitva:S.map((c,i)=>c.classList.contains('shut')?-1:i).filter(i=>i>=0),maradek:S.filter(c=>c.classList.contains('shutting')||c.style.overflow||c.getAnimations().length).length,minh:document.getElementById('view-'+k).style.minHeight,odo:document.querySelectorAll('#view-'+k+' section.shut .odo').length*0}}""",lo)
         if u['nyitva']!=[1] or u['maradek'] or u['minh']: e.append('gyors váltogatás után: %s'%u)
         # valódi beírás: az utolsó mező után a következő nyílik; a halvány szám nem számít értéknek
         F="(a)=>{const n=document.querySelectorAll(a[0])[a[1]];n.focus({preventScroll:true});n.value=a[2];n.dispatchEvent(new Event('input',{bubbles:true}))}"
         q='#view-%s section.ex:nth-of-type(2) '%lo;nn=pg.evaluate("q=>document.querySelectorAll(q+'.row[data-k] input').length",q)
         pg.evaluate(F,[q+'.wr input',0,'40']);pg.evaluate("q=>document.querySelector(q+'.row[data-k] input').focus()",q);pg.wait_for_timeout(1500)
-        # az első ismétlés beírása közben (két számjegy) semmi nem mozdulhat; a bemelegítés csak halványul, csukáskor tűnik el
+        # az első ismétlés beírása közben (két számjegy) semmi nem mozdulhat; a bemelegítés végig ugyanolyan marad
         mz=pg.evaluate("async q=>{const n=document.querySelector(q+'.row[data-k] input'),o=[],t0=performance.now();let k=0;await new Promise(z=>(function f(){const t=performance.now()-t0;if(k<1||(k<2&&t>300)){k++;n.value='1'.repeat(k);n.dispatchEvent(new Event('input',{bubbles:true}))}o.push(n.getBoundingClientRect().top);t<1800?requestAnimationFrame(f):z()})());return Math.max(...o)-Math.min(...o)}",q)
         if mz>.5: e.append('az első ismétlésnél %.1f képpontot mozdul a mező'%mz)
-        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&+getComputedStyle(w).opacity>.5}",q): e.append('a bemelegítés nem halványult el')
+        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&+getComputedStyle(w).opacity<.95}",q): e.append('a bemelegítés elhalványult')
         for i in range(1,nn): pg.evaluate(F,[q+'.row[data-k] input',i,'9' if day>9 or i%2==0 else '2'])
         pg.wait_for_timeout(3400)
         MID="k=>{const S=[...document.querySelectorAll('#view-'+k+' section.ex')],r=S.find(c=>!c.classList.contains('shut')).getBoundingClientRect(),a=safeT()+8,b=innerHeight-safeB()-8;return Math.abs(r.top+r.height/2-(a+b)/2)}"
-        u=[OP(),pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].findIndex(c=>c.classList.contains('nxt'))",lo),pg.evaluate("document.getElementById('kpad').classList.contains('on')")]
-        if u!=[[1],2,False]: e.append('az utolsó mező után (nyitva, következő kerete, billentyűzet): %s'%u)
+        u=[OP(),pg.evaluate("document.getElementById('kpad').classList.contains('on')")]
+        if u!=[[1],False]: e.append('az utolsó mező után (nyitva, billentyűzet): %s'%u)
         if pg.evaluate(MID,lo)>2: e.append('a billentyűzet után nem középen áll')
         # sima mozgás: nyitás, bemelegítés és régi edzés közben csak eltolás és áttűnés futhat (magasság- vagy top-animációtól az iPhone kockákat hagy ki), és a végén semmi nem ugorhat
         SM="""async([k,s])=>{const R=document.querySelector('#view-'+k),q=R.querySelector(s);if(!q)return [];q.click();const bad=new Set(),W=[...R.querySelectorAll('section.ex,.bar')],o=[];const chk=()=>document.getAnimations().forEach(a=>{if(a.animationName||a.transitionProperty||!a.effect.target.closest||!a.effect.target.closest('#view-'+k))return;a.effect.getKeyframes().forEach(f=>{for(const p of ['height','top','marginTop','marginBottom','maxHeight'])if(p in f)bad.add(p+' '+a.effect.target.className)})});const t0=performance.now();await new Promise(z=>(function f(){chk();o.push(W.map(e=>e.getBoundingClientRect().top));performance.now()-t0<2400?requestAnimationFrame(f):z()})());const e=o.slice(-24);const u=Math.max(...W.map((_,i)=>Math.max(...e.map(x=>x[i]))-Math.min(...e.map(x=>x[i]))));if(u>1)bad.add('a végén még mozog: '+u);if(R.querySelector('.fxb'))bad.add('ottmaradt réteg');return [...bad]}"""
@@ -253,12 +257,36 @@ with sync_playwright() as p:
         for j in range(pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1,-1,-1):
             pg.evaluate("a=>document.querySelectorAll('#view-'+a[0]+' section.ex')[a[1]].click()",[lo,j]);pg.wait_for_timeout(1400);m=pg.evaluate(MID,lo)
             if m>2: e.append('%d. gyakorlat nyitva nem középen: %.1f'%(j+1,m))
-        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&!w.classList.contains('gone')}",q): e.append('a bemelegítés csukás után is megmaradt')
-        pg.evaluate("q=>document.querySelector(q).click()",q);pg.wait_for_timeout(1200);pg.evaluate(F,[q+'.row[data-k] input',0,'8']);pg.wait_for_timeout(3000)
+        pg.evaluate("q=>document.querySelector(q).click()",q);pg.wait_for_timeout(1400)
+        if pg.evaluate("q=>{const w=document.querySelector(q+'.warm');return !!w&&!w.offsetHeight}",q): e.append('a bemelegítés újranyitáskor eltűnt')
+        pg.evaluate(F,[q+'.row[data-k] input',0,'8']);pg.wait_for_timeout(3000)
         if OP()!=[1]: e.append('kész gyakorlat javítása közben magától becsukódott: %s'%OP())
         pg.evaluate("k=>document.querySelector('#view-'+k+' [data-role=save]').click()",lo);pg.wait_for_timeout(300)
         if pg.evaluate("k=>[...document.querySelectorAll('#view-'+k+' section.ex')].filter(c=>c.querySelector('.invalid')).length",lo)!=pg.evaluate("k=>document.querySelectorAll('#view-'+k+' section.ex').length",lo)-1: e.append('a halvány számokat beírtnak vette mentéskor')
         extra.append(('Csukható gyakorlatok: %s %s'%(lo,'deload' if day>9 else ''),e+pg._e));pg.context.close()
+    # --- beírás sorrendje: ismétlés → RIR, törléskor RIR → ismétlés; félbehagyott edzés ott nyílik, ahol tartott
+    pg=new(0,{});nyit(pg);e=[];pg.evaluate("document.querySelector('#view-push section.ex').click()");pg.wait_for_timeout(1500)
+    AK=lambda:pg.evaluate("()=>{const c=__kpAct(),r=document.querySelector('#view-push .row[data-k=\"0-0\"]');return (c?c.dataset.f:'-')+' '+[...r.querySelectorAll('input')].map(n=>n.value||'_').join('/')}")
+    def tp(f): pg.locator('#view-push .row[data-k="0-0"] input[data-f=%s]'%f).tap();pg.wait_for_timeout(700)
+    def gb(k,w=200): pg.locator('#kpad [data-k="%s"]'%k).tap();pg.wait_for_timeout(w)
+    o=[]
+    for f in (lambda:tp('i'),lambda:(gb('1'),gb('0',1300)),lambda:gb('3'),lambda:tp('r'),lambda:gb('del'),lambda:gb('2'),lambda:(gb('del'),gb('del')),lambda:gb('del')): f();o.append(AK())
+    if o!=['r _/_','i 10/_','i 10/3','i 10/3','i 10/_','i 10/2','r 1/_','r _/_']: e.append('a sorrend nem jó: %s'%o)
+    extra.append(('Napló: ismétlés és RIR sorrendje',e+pg._e));pg.context.close()
+    # --- Edzésidő és Vége: előbb halványan a múltkori, 1 perctől az új
+    pg=new(0,{'teszt.on':'1'});nyit(pg);e=[];DS=lambda:pg.evaluate("()=>{const d=document.querySelector('#view-push [data-role=dursum]');return [!!d.querySelector('i'),d.textContent]}")
+    a=DS();g=pg.evaluate("(document.querySelectorAll('#view-push .top .pkf')[2]||{dataset:{}}).dataset.g||''")
+    if not a[0] or not a[1][0].isdigit() or ':' not in g: e.append('nincs halványan a múltkori idő: %s %s'%(a,g))
+    pg.evaluate("__ugr(2*60e3)");pg.wait_for_timeout(6500);a=DS()
+    if a!=[False,'2perc']: e.append('2 perc után nem az új számol: %s'%a)
+    extra.append(('Napló: múltkori és új edzésidő',e+pg._e));pg.context.close()
+    e=[]
+    for i,kesz,var in ((0,True,1),(4,False,4)):
+        pg=new(0,{});nyit(pg);pg.evaluate("([i,k])=>{const c=document.querySelectorAll('#view-push section.ex')[i],S=(n,x)=>{n.value=x;n.dispatchEvent(new Event('input',{bubbles:true}))};S(c.querySelector('.wr input'),'40');[...c.querySelectorAll('.row[data-k] input')].forEach((n,j)=>{if(k||!j)S(n,n.dataset.f==='r'?'9':'2')})}",[i,kesz]);pg.wait_for_timeout(1500)
+        pg.reload();pg.wait_for_timeout(4300);nyit(pg);g=pg.evaluate("[...document.querySelectorAll('#view-push section.ex')].map((c,i)=>c.classList.contains('shut')?-1:i).filter(i=>i>=0)")
+        if g!=[var]: e.append('%d. gyakorlat %s: nyitva %s'%(i+1,'kész' if kesz else 'félkész',g))
+        e+=pg._e;pg.context.close()
+    extra.append(('Napló: félbehagyott edzés ott nyílik, ahol tartott',e))
     # --- a kezdőnap előttről maradt adat nem zavarhat be
     old=(S0-timedelta(6)).isoformat();y=(S0-timedelta(1)).isoformat()
     pg=new(0,{'body.w':{old:132},'body.m':{old:{'bk':35.3}},'body.last':{'on':y,'d':0,'m':''},'cycle.miss':[y],'cycle.fwd':[old]})

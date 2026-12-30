@@ -1384,6 +1384,213 @@ input[data-kp].kpon{box-shadow:0 0 0 1px rgba(150,200,255,.6),0 0 14px rgba(150,
 #bsheet .tbig input,#bwv{pointer-events:none;caret-color:transparent;-webkit-user-select:none;user-select:none}
 /* ── CSUKHATÓ GYAKORLATOK ── */
 .exb{display:flow-root}section.ex.shut>.exb{display:none}
+
+/* ÚJ ELRENDEZÉS: sorozatok egymás mellett, nagyban az ismétlés, alatta kicsiben a RIR */
+html.lgN.pg2 .daylog section.ex .row.h{display:none}
+html.lgN.pg2 .daylog section.ex .sets{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;margin:16px 0 4px}
+html.lgN.pg2 .daylog section.ex .sets .row{position:relative;display:block;margin:0;height:86px;border-radius:14px;background:linear-gradient(160deg,rgba(214,220,228,.075),rgba(214,220,228,.02) 60%);box-shadow:inset 0 0 0 1px rgba(150,200,255,.17),inset 1px 1px 0 rgba(214,220,228,.16)}
+html.lgN.pg2 .daylog section.ex .sets .row::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1.5px rgba(150,200,255,.7);opacity:0;transition:opacity .5s ease;pointer-events:none}
+html.lgN.pg2 .daylog section.ex .sets .row:has(.kpon)::after{opacity:1}
+html.lgN.pg2 .daylog section.ex .sets .row:has(.invalid)::after{opacity:1;box-shadow:inset 0 0 0 1.5px rgba(255,84,100,.75)}
+html.lgN.pg2 .daylog section.ex .sets .row .n{display:none}
+html.lgN.pg2 .daylog section.ex .sets .row input:not(#z){position:absolute;left:0;width:100%;margin:0;padding:0;background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;text-align:center;text-shadow:none!important;animation:none!important}
+html.lgN.pg2 .daylog section.ex .sets .row input[data-f="r"]:not(#z){top:0;height:54px;padding-top:8px;font-size:33px!important;font-weight:300!important;line-height:46px}html.lgN.pg2 .daylog section.ex .sets .row input[data-f="r"]::placeholder{font-size:32px;font-weight:300}
+html.lgN.pg2 .daylog section.ex .sets .row input[data-f="i"]:not(#z){top:50px;height:36px;padding:0 0 10px;font-size:16px!important;font-weight:400!important;opacity:.86}html.lgN.pg2 .daylog section.ex .sets .row input[data-f="i"]::placeholder{font-size:16px}
+html.lgN.pg2 .daylog section.ex .sets.dl .row{height:62px}html.lgN.pg2 .daylog section.ex .sets .rirx-cell{display:none}
+
+/* ÚJ FEJLÉC: a régi elrendezés és betű (felirat felül, 2 × 2), dobozok nélkül, halvány vonalkereszttel elválasztva */
+html.lgN.pg2 body main.daylog .top{position:relative;gap:0;margin:0 0 18px}
+html.lgN.pg2 body main.daylog .top label.f{margin:0;padding:9px 0 5px;position:relative}
+html.lgN.pg2 body main.daylog .top label.f:nth-child(1)::after,html.lgN.pg2 body main.daylog .top label.f:nth-child(2)::after{content:"";position:absolute;left:14%;right:14%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(150,200,255,.38),transparent)}
+html.lgN.pg2 body main.daylog .top::before{content:"";position:absolute;left:50%;top:10px;bottom:6px;width:1px;background:linear-gradient(180deg,transparent,rgba(150,200,255,.34) 25%,transparent 50%,rgba(150,200,255,.34) 75%,transparent)}
+html.lgN.pg2 body main.daylog .top .pkf:not(#z),html.lgN.pg2 body main.daylog .top .dur-display:not(#z){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;height:38px!important;min-height:38px!important;margin:0!important;font-size:18px!important;animation:none!important}
+html.lgN.pg2 body main.daylog .top .dur-display small{font-size:inherit;font-weight:inherit;margin-left:5px}
+html.lgN.pg2 body main.daylog .top .pkf.t.empty:not(#z){font-size:0!important}
+html.lgN.pg2 body main.daylog .top .pkf.t.empty::before{content:"—";font-size:16px;color:rgba(214,220,228,.35);-webkit-text-fill-color:rgba(214,220,228,.35)}
+html.lgN.pg2 body main.daylog .top .pkf.invalid:not(#z){-webkit-text-fill-color:#FF5464!important;color:#FF5464!important}
+html.lgN.pg2 body main.daylog .top .pkf.invalid.empty::before{color:#FF5464;-webkit-text-fill-color:#FF5464}
+
+/* LÁGY GYAKORLATOK: nincs kemény keret; a csukott gyakorlatokat halvány vonal választja el, a nyitott alatt csak lágy fény van */
+html.lgN.pg2 body main.daylog section.ex:not(#z){box-shadow:none!important;background:none!important;margin-bottom:0!important;position:relative}
+html.lgN.pg2 body main.daylog section.ex:not(.shut):not(.fx):not(#z),html.lgN.pg2 body main.daylog section.ex.opn:not(.fx):not(#z){background:radial-gradient(closest-side at 50% 50%,rgba(150,200,255,.075),rgba(150,200,255,.035) 55%,transparent)!important}
+html.lgN.pg2 body main.daylog section.ex::after{content:"";position:absolute;left:9%;right:9%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(150,200,255,.34),transparent);pointer-events:none;transition:opacity .5s}
+html.lgN.pg2 body main.daylog section.ex.nxt::after{left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#96C8FF,transparent)}
+html.lgN.pg2 body main.daylog section.ex.shut:has(.invalid)::after{left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#FF5464,transparent)}
+html.lgN.pg2 body main.daylog section.ex .fxf{box-shadow:none!important}html.lgN.pg2 body main.daylog section.ex .fxi{background:none!important}
+/* súly: nagyobb szám, alatta halvány vonal */
+html.lgN.pg2 body main.daylog section.ex .wr input:not(#z){background:none!important;box-shadow:none!important;border:0!important;border-radius:0!important;font-size:27px!important;font-weight:300!important;height:48px!important;animation:none!important}
+html.lgN.pg2 body main.daylog section.ex .wr input::placeholder{font-size:27px;font-weight:300}
+html.lgN.pg2 body main.daylog section.ex .wr{position:relative}
+/* csak beíráskor (kék) és hiányzó súlynál (piros) van vonal */
+html.lgN.pg2 body main.daylog section.ex .wr::after{content:"";position:absolute;left:50%;width:130px;margin-left:-65px;bottom:0;height:2px;opacity:0;transition:opacity .4s;background:linear-gradient(90deg,transparent,#96C8FF 25%,#96C8FF 75%,transparent)}
+html.lgN.pg2 body main.daylog section.ex .wr:has(.kpon)::after,html.lgN.pg2 body main.daylog section.ex .wr:has(.invalid)::after{opacity:1}
+html.lgN.pg2 body main.daylog section.ex .wr:has(.kpon)::after{height:2px;background:linear-gradient(90deg,transparent,#96C8FF 25%,#96C8FF 75%,transparent)}
+html.lgN.pg2 body main.daylog section.ex .wr:has(.invalid)::after{height:2px;background:linear-gradient(90deg,transparent,#FF5464,transparent)}
+/* sorozatok: vékony függőleges vonalak, az aktuális alatt kék csík */
+html.lgN.pg2 body main.daylog section.ex .sets{gap:0!important;margin-top:12px!important}
+html.lgN.pg2 body main.daylog section.ex .sets .row:not(#z){background:none;box-shadow:none;border-radius:0}
+html.lgN.pg2 body main.daylog section.ex .sets .row+.row::before{content:"";position:absolute;left:0;top:10px;bottom:12px;width:1px;background:linear-gradient(180deg,transparent,rgba(150,200,255,.34),transparent)}
+html.lgN.pg2 body main.daylog section.ex .sets .row:not(#z)::after{inset:auto 24% 2px;height:2px;border-radius:1px;box-shadow:none;background:linear-gradient(90deg,transparent,#96C8FF 30%,#96C8FF 70%,transparent)}
+html.lgN.pg2 body main.daylog section.ex .sets .row:has(.invalid):not(#z)::after{background:linear-gradient(90deg,transparent,#FF5464 30%,#FF5464 70%,transparent)}
+html.lgN.pg2 body main.daylog section.ex .sets .row input.invalid:placeholder-shown::placeholder{-webkit-text-fill-color:rgba(255,84,100,.75)!important}
+#kpad:not(#z){background-color:#07090c!important}
+/* tipp: vékonyabb, halkabb betű; bemelegítés: felirat + értékek vékony vonalakkal, nyilak és százalékok nélkül, mint a súly és a sorozatok */
+html.lgN.pg2 body main.daylog section.ex .hint .hs{font-size:13.5px!important;font-weight:400!important;letter-spacing:.012em;line-height:1.5;opacity:.86;text-shadow:none!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.hint{margin-top:9px!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.warm{margin:20px 0 0!important;text-align:center}
+html.lgN.pg2 body main.daylog section.ex .warm .wlb{display:block!important;font-size:10px!important;font-weight:400!important;letter-spacing:.2em!important;padding-left:.2em;text-transform:uppercase;line-height:1.4!important;opacity:.6;color:rgb(var(--P))!important;-webkit-text-fill-color:rgb(var(--P));margin:0 0 7px!important;position:static}
+html.lgN.pg2 body main.daylog section.ex .warm .wlb::before,html.lgN.pg2 body main.daylog section.ex .warm .wlb::after{display:none!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln{display:flex!important;justify-content:center;align-items:center;gap:0!important;margin:0!important;top:0!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wa{display:none!important}
+html.lgN.pg2 body main.daylog section.ex .warm .ws{position:relative;display:block!important;margin:0!important;top:0!important}
+html.lgN.pg2 body main.daylog section.ex .warm .ws::before{content:"";position:absolute;left:0;top:1px;bottom:1px;width:1px;background:linear-gradient(180deg,transparent,rgba(111,214,204,.45),transparent)}
+html.lgN.pg2 body main.daylog section.ex .warm .wln b{display:block;font-size:15px!important;font-weight:300!important;letter-spacing:.01em;line-height:22px!important;padding:0 17px!important;margin:0!important;color:#6FD6CC!important;opacity:.9;position:static!important;transform:none!important}
+html.lgN.pg2 body main.daylog section.ex.an .warm .ws:nth-child(2)>b{animation-delay:.35s!important}
+html.lgN.pg2 body main.daylog section.ex.an .warm .ws:nth-child(3)>b{animation-delay:.7s!important}
+html.lgN.pg2 body main.daylog section.ex.an .warm .ws:nth-child(4)>b{animation-delay:1.05s!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wlb:not(#z){display:none!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.warm{margin-top:16px!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln b em{display:block;font-style:normal;font-size:11.5px;font-weight:400;line-height:14px;letter-spacing:.02em;opacity:.62;margin-top:1px}
+/* bemelegítés D: vékony vonalon pontok, alatta a százalék; egyetlen lépésnél nincs vonal */
+html.lgN.pg2 body main.daylog section.ex .warm .ws::before{display:none}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws){position:relative}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws)::before{content:"";position:absolute;left:50%;width:236px;margin-left:-118px;top:31px;height:1px;background:linear-gradient(90deg,transparent,rgba(111,214,204,.5) 18%,rgba(111,214,204,.5) 82%,transparent)}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws) b{width:96px;padding:0!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws) b em{margin-top:0;opacity:1;color:rgba(111,214,204,.62)}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws) b em::before{content:"";display:block;width:5px;height:5px;border-radius:50%;background:#6FD6CC;margin:7px auto 6px;position:relative}
+/* a négy sarokfény a naplóban lekapcsolva */
+body::before{transition:opacity .7s ease}
+body:has(main.daylog[style*="block"])::before{opacity:0!important}
+/* 6-os: a vonal az üres rúdtól a munkasúly felé világosodik, az utolsó pont egészen halványan dereng */
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws)::before{width:96px;margin-left:-48px;background:linear-gradient(90deg,rgba(111,214,204,.08),rgba(111,214,204,.7))}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(3))::before{width:192px;margin-left:-96px}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(4))::before{width:288px;margin-left:-144px}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws)>b em::before{background:#33615d}
+html.lgN.pg2 body main.daylog section.ex .warm .ws b em::before{background:#54a39b}
+html.lgN.pg2 body main.daylog section.ex .warm .ws:last-child b em::before{background:#6FD6CC;box-shadow:0 0 8px 1px rgba(111,214,204,.32)}
+/* egy nagy nyíl: pontok nélkül, a rúdtól az utolsó súlyig fut és közben világosodik */
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws) b em:not(#z)::before{background:none!important;box-shadow:none!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws)::before{width:176px!important;margin-left:-88px!important;background:linear-gradient(90deg,rgba(111,214,204,.06),rgba(111,214,204,.85))!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(3))::before{width:272px!important;margin-left:-136px!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(4))::before{width:340px!important;margin-left:-170px!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws)::after{content:"";position:absolute;left:50%;top:27px;width:7px;height:7px;margin-left:80px;border:solid #6FD6CC;border-width:1px 1px 0 0;transform:rotate(45deg);opacity:.9}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(3))::after{margin-left:128px}
+html.lgN.pg2 body main.daylog section.ex .warm .wln:has(.ws:nth-child(4))::after{margin-left:162px}
+/* az eredeti sarokfény a lap legtetején és legalján: a lappal együtt görög, középen sötét */
+.lfeny{position:absolute;left:50%;width:100vw;margin-left:-50vw;height:min(calc(80vmin + 60px),46vh);z-index:-1;pointer-events:none;opacity:.85}
+main.daylog{isolation:isolate}
+.lfeny.f{top:0;background:radial-gradient(circle 24vmin at 18px 52px,rgba(214,220,228,0.62) 0%,rgba(214,220,228,0.434) 10%,rgba(214,220,228,0.26) 22%,rgba(214,220,228,0.124) 36%,rgba(214,220,228,0.05) 52%,rgba(214,220,228,0.015) 70%,rgba(214,220,228,0.004) 85%,rgba(214,220,228,0) 100%),radial-gradient(circle 24vmin at calc(100% - 18px) 52px,rgba(214,220,228,0.62) 0%,rgba(214,220,228,0.434) 10%,rgba(214,220,228,0.26) 22%,rgba(214,220,228,0.124) 36%,rgba(214,220,228,0.05) 52%,rgba(214,220,228,0.015) 70%,rgba(214,220,228,0.004) 85%,rgba(214,220,228,0) 100%),radial-gradient(circle 80vmin at 18px 52px,rgba(214,220,228,0.24) 0%,rgba(214,220,228,0.192) 15%,rgba(214,220,228,0.132) 30%,rgba(214,220,228,0.079) 45%,rgba(214,220,228,0.041) 60%,rgba(214,220,228,0.017) 75%,rgba(214,220,228,0.005) 88%,rgba(214,220,228,0) 100%),radial-gradient(circle 80vmin at calc(100% - 18px) 52px,rgba(214,220,228,0.24) 0%,rgba(214,220,228,0.192) 15%,rgba(214,220,228,0.132) 30%,rgba(214,220,228,0.079) 45%,rgba(214,220,228,0.041) 60%,rgba(214,220,228,0.017) 75%,rgba(214,220,228,0.005) 88%,rgba(214,220,228,0) 100%);-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+.lfeny.a{bottom:var(--xp,0px);background:radial-gradient(circle 24vmin at 18px calc(100% - 52px),rgba(214,220,228,0.62) 0%,rgba(214,220,228,0.434) 10%,rgba(214,220,228,0.26) 22%,rgba(214,220,228,0.124) 36%,rgba(214,220,228,0.05) 52%,rgba(214,220,228,0.015) 70%,rgba(214,220,228,0.004) 85%,rgba(214,220,228,0) 100%),radial-gradient(circle 24vmin at calc(100% - 18px) calc(100% - 52px),rgba(214,220,228,0.62) 0%,rgba(214,220,228,0.434) 10%,rgba(214,220,228,0.26) 22%,rgba(214,220,228,0.124) 36%,rgba(214,220,228,0.05) 52%,rgba(214,220,228,0.015) 70%,rgba(214,220,228,0.004) 85%,rgba(214,220,228,0) 100%),radial-gradient(circle 80vmin at 18px calc(100% - 52px),rgba(214,220,228,0.24) 0%,rgba(214,220,228,0.192) 15%,rgba(214,220,228,0.132) 30%,rgba(214,220,228,0.079) 45%,rgba(214,220,228,0.041) 60%,rgba(214,220,228,0.017) 75%,rgba(214,220,228,0.005) 88%,rgba(214,220,228,0) 100%),radial-gradient(circle 80vmin at calc(100% - 18px) calc(100% - 52px),rgba(214,220,228,0.24) 0%,rgba(214,220,228,0.192) 15%,rgba(214,220,228,0.132) 30%,rgba(214,220,228,0.079) 45%,rgba(214,220,228,0.041) 60%,rgba(214,220,228,0.017) 75%,rgba(214,220,228,0.005) 88%,rgba(214,220,228,0) 100%);-webkit-mask-image:linear-gradient(transparent,#000 40%);mask-image:linear-gradient(transparent,#000 40%)}
+/* korábbi edzések: dobozok nélkül, vékony vonallal elválasztva; kinyitva ugyanúgy, mint a gyakorlatok: nagyban az ismétlés, alatta kicsiben a RIR */
+html.lgN.pg2 body main.daylog .histitem{margin:0!important;border-radius:0!important;position:relative}
+html.lgN.pg2 body main.daylog .histitem::after{content:"";position:absolute;left:9%;right:9%;bottom:1px;height:1px;background:linear-gradient(90deg,transparent,rgba(150,200,255,.34),transparent);pointer-events:none}
+html.lgN.pg2 body main.daylog .histitem details.hist:not(#z){background:none!important;box-shadow:none!important;border:1px solid transparent!important;border-radius:0!important}
+html.lgN.pg2 body main.daylog .histitem .fxf{box-shadow:none!important}html.lgN.pg2 body main.daylog .histitem .fxi{background:none!important}
+html.lgN.pg2 body main.daylog .histitem details.hist>summary:not(#z){padding:16px 6px!important;font-size:14.5px;font-weight:400;letter-spacing:.02em}
+
+/* dinamikus bemelegítés és levezetés: ugyanolyan sor, mint a gyakorlatok, nincs dupla vonal és nagybetű */
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z){margin:0!important;padding:18px 0 19px!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z) summary{font-size:16px!important;font-weight:400!important;letter-spacing:.005em!important;padding:0!important;text-transform:none!important;line-height:22px!important;text-shadow:none!important;opacity:.72}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z)::before{display:none!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z)::after{left:9%;right:9%;background:linear-gradient(90deg,transparent,rgba(150,200,255,.34),transparent)!important}
+html.lgN.pg2 body main.daylog [data-role=list]~details.dynwarm:not(#z)::after{display:none!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z) summary::before{content:"";position:absolute;left:0;right:0;top:0;height:60px}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z) summary{transition:opacity .6s ease}html.lgN.pg2 body main.daylog details.dynwarm[open]:not(#z) summary{opacity:1}
+
+/* ÜVEG: a lenyitható részek ugyanabból az üvegből vannak, mint a főoldal Push / Pull / Legs gombjai. Mozgás közben a .fxi/.fxf rétegek rajzolják ugyanezt, így a széle végig a dobozzal megy */
+html.lgN.pg2 main.daylog{--uv:radial-gradient(ellipse 90px 40px at 6% 0%,rgba(214,220,228,.10),transparent 70%),radial-gradient(ellipse 90px 40px at 94% 0%,rgba(214,220,228,.10),transparent 70%),linear-gradient(180deg,rgba(214,220,228,.06),rgba(214,220,228,.02) 34px,rgba(214,220,228,.02) calc(100% - 22px),rgba(214,220,228,.035));
+--us:inset 0 0 0 1px rgba(150,200,255,.16),inset 0 0 0 6px rgba(150,200,255,.025),inset 6px 6px 8px -6px rgba(214,220,228,.3),inset -6px -6px 8px -6px rgba(214,220,228,.14),inset 0 -8px 16px rgba(0,0,0,.22);--ur:linear-gradient(90deg,transparent,rgba(150,200,255,.55),transparent)}
+html.lgN.pg2 body main.daylog section.ex:not(#z):not(#y):not(.fx),html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(.fx),html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y):not(.fx){background:var(--uv)!important;box-shadow:var(--us)!important}
+html.lgN.pg2 body main.daylog section.ex:not(#z):not(#y),html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y),html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y){border:1px solid transparent!important;border-radius:18px!important;margin:0 0 12px!important;position:relative}
+html.lgN.pg2 body main.daylog section.ex.fx:not(#z):not(#y),html.lgN.pg2 body main.daylog details.dynwarm.fx:not(#z):not(#y),html.lgN.pg2 body main.daylog .histitem details.hist.fx:not(#z):not(#y){background:none!important;box-shadow:none!important;isolation:isolate;overflow:visible!important}
+html.lgN.pg2 body main.daylog section.ex:not(#z):not(#y)::after,html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y)::after,html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y)::after,main.daylog .fxb .fxi::after{content:"";display:block!important;position:absolute;inset:-1px!important;width:auto;height:auto;translate:none!important;animation:none!important;border-radius:18px;padding:1.5px;pointer-events:none;background:var(--ur)!important;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.lgN.pg2 body main.daylog section.ex.fx:not(#z):not(#y)::after,html.lgN.pg2 body main.daylog details.dynwarm.fx:not(#z):not(#y)::after,html.lgN.pg2 body main.daylog .histitem details.hist.fx:not(#z):not(#y)::after{display:none!important}
+html.lgN.pg2 body main.daylog section.ex .fxi:not(#z){background:var(--uv)!important}html.lgN.pg2 body main.daylog section.ex .fxf:not(#z){box-shadow:var(--us)!important}html.lgN.pg2 body main.daylog .histitem .fxi:not(#z){background:var(--uv)!important}html.lgN.pg2 body main.daylog .histitem .fxf:not(#z){box-shadow:var(--us)!important}
+main.daylog .fxb .fxi,main.daylog .fxb .fxf{border-radius:18px!important}
+html.lgN.pg2 body main.daylog section.ex:is(.shut,.shutting):has(.invalid):not(#z){--ur:linear-gradient(90deg,rgba(255,84,100,.4),#FF5464,rgba(255,84,100,.4))}
+html.lgN.pg2 body main.daylog .histitem::after{display:none!important}
+html.lgN.pg2 body main.daylog .histitem details.hist>summary:not(#z):not(#y){padding:17px 15px!important}
+html.lgN.pg2 body main.daylog .histitem .hbody:not(#z){padding:0 12px 14px 28px!important}html.lgN.pg2 body main.daylog .histitem .hbody>.hline:not(#z){left:15px!important}
+html.lgN.pg2 body main.daylog details.dynwarm .hclip{overflow:hidden}html.lgN.pg2 body main.daylog details.dynwarm.fx .hclip{pointer-events:none}
+html.lgN.pg2 body main.daylog details.dynwarm.fx .dwbody:not(#z) :is(.dwr,p)::before{animation:none!important}
+
+/* DINAMIKUS BEMELEGÍTÉS / LEVEZETÉS: nem tábla, hanem olyan felirat, mint a főoldalon a KONTROLL és az EDZÉSNAPLÓ: két oldalt rövid jégkék vonal */
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x),html.lgN.pg2 body main.daylog details.dynwarm.fx:not(#z):not(#y):not(#x){background:none!important;box-shadow:none!important;border-radius:0!important;margin:0 0 10px!important;padding:14px 0 15px!important}
+main.daylog [data-role=list]~details.dynwarm:not(#z):not(#y):not(#x):not(#w){margin:8px 0 6px!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x)::after,html.lgN.pg2 body main.daylog details.dynwarm .fxb{display:none!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x) summary{display:flex!important;align-items:center;justify-content:center;gap:16px;font-size:10.5px!important;font-weight:500!important;letter-spacing:.32em!important;text-transform:uppercase!important;line-height:20px!important;opacity:1!important;text-shadow:0 0 10px rgba(214,220,228,.4)!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x) summary::before,html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x) summary::after{content:"";position:static;flex:0 0 25px;width:25px;height:1px;background:linear-gradient(90deg,transparent,#96C8FF)}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#z):not(#y):not(#x) summary::after{background:linear-gradient(90deg,#96C8FF,transparent);margin-left:-.32em}
+html.lgN.pg2 body main.daylog details.dynwarm .dwbody:not(#z){margin-top:10px!important}
+/* minden nyitott gyakorlat egyforma magas; a súly és a sorozatok mindig a tábla alján, ugyanazon a helyen állnak, fölöttük középen a tipp és a bemelegítés */
+html.lgN.pg2 body main.daylog section.ex:not(.shut) .exb:not(#z){display:flex!important;flex-direction:column;min-height:var(--exh)}
+main.daylog{--exh:298px}
+html.lgN.pg2 body main.daylog section.ex .exb>.wr:not(#z){margin-top:auto!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.warm:not(#z){margin-top:auto!important;margin-bottom:0!important;padding-top:10px}
+html.lgN.pg2 body main.daylog section.ex .exb>.sets:not(#z){flex:none}
+html.lgN.pg2 body main.daylog section.ex .exb:not(:has(>.warm))>.hint:not(#z):not(#y){margin-top:auto!important;margin-bottom:0!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.warm:not(#z){padding-top:4px}
+html.lgN.pg2 body main.daylog section.ex .exb>.warm:not(#z){margin-bottom:12px!important}html.lgN.pg2 body main.daylog section.ex .exb>.sets:not(#z){margin-top:0!important}
+
+/* C: fémes számok, lefelé halványulnak, mint a főoldal nagy száma; a halvány régi szám ugyanakkora */
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="r"]:not(#z):not(#y),html.lgN.pg2 body main.daylog section.ex .wr input:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 38%,rgba(0,0,0,.38) 78%);mask-image:linear-gradient(#000 38%,rgba(0,0,0,.38) 78%)}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="r"]:not(#z):not(#y){font-size:40px!important;height:58px!important;padding-top:4px!important}
+html.lgN.pg2 body main.daylog section.ex .wr input:not(#z):not(#y){font-size:34px!important}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="i"]:not(#z):not(#y){font-size:14px!important}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="r"]:not(#z):not(#y)::placeholder{font-size:40px!important;font-weight:300!important}
+html.lgN.pg2 body main.daylog section.ex .wr input:not(#z):not(#y)::placeholder{font-size:34px!important;font-weight:300!important}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="r"]:placeholder-shown:not(#z):not(#y),html.lgN.pg2 body main.daylog section.ex .wr input:placeholder-shown:not(#z):not(#y){-webkit-mask-image:none;mask-image:none}
+
+/* a tipp betűje a számokhoz illik: vékony, kicsit nagyobb */
+html.lgN.pg2 body main.daylog section.ex .hint:not(#z):not(#y),html.lgN.pg2 body main.daylog section.ex .hint:not(#z):not(#y) *{font-weight:300!important;font-size:14.5px!important;letter-spacing:.005em!important;line-height:20px!important;text-shadow:none!important}
+html.lgN.pg2 body main.daylog section.ex .hint:not(#z):not(#y){color:#96C8FF!important;-webkit-text-fill-color:#96C8FF!important;opacity:1}
+html.lgN.pg2 body main.daylog section.ex .hint:not(#z):not(#y) .hs{opacity:1!important}
+
+/* fémes tipp és bemelegítés: soronként lefelé halványul, mint a számok */
+html.lgN.pg2 body main.daylog section.ex .hint:not(#z):not(#y) .hs{-webkit-mask-image:linear-gradient(#000 7px,rgba(0,0,0,.68) 15.5px);mask-image:linear-gradient(#000 7px,rgba(0,0,0,.68) 15.5px);-webkit-mask-size:100% 20px;mask-size:100% 20px;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}
+html.lgN.pg2 body main.daylog section.ex .warm .wln b:not(#z){-webkit-mask-image:linear-gradient(#000 8px,rgba(0,0,0,.68) 16.5px,rgba(0,0,0,.68) 21px,#000 22px);mask-image:linear-gradient(#000 8px,rgba(0,0,0,.68) 16.5px,rgba(0,0,0,.68) 21px,#000 22px)}
+html.lgN.pg2 body main.daylog section.ex .warm .wln b em:not(#z){-webkit-mask-image:linear-gradient(0deg,rgba(0,0,0,.75) 3px,#000 9px);mask-image:linear-gradient(0deg,rgba(0,0,0,.75) 3px,#000 9px)}
+
+/* a bemelegítés végig egyforma: beíráskor sem halványul el, és újranyitáskor is ott van; a százalék is jól látszik */
+html.lgN.pg2 body main.daylog section.ex .exb>.warm:not(#z){opacity:1!important}html.lgN.pg2 body main.daylog section.ex .exb>.warm.gone:not(#z){display:block!important}
+html.lgN.pg2 body main.daylog section.ex .warm .wln b:not(#z){opacity:1!important}html.lgN.pg2 body main.daylog section.ex .warm .wln b em:not(#z):not(#y){opacity:1!important;color:rgba(111,214,204,.88)!important}
+
+/* az üres RIR vonala jól látszik; hiányzó adatnál csak a vonal piros, a halvány régi szám nem (nehogy beírtnak tűnjön) */
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="i"]:not(#z):not(#y)::placeholder{color:rgba(214,220,228,.5)!important;-webkit-text-fill-color:rgba(214,220,228,.5)!important}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="r"].invalid:not(#z):not(#y)::placeholder,html.lgN.pg2 body main.daylog section.ex .wr input.invalid:not(#z):not(#y)::placeholder{color:rgba(214,220,228,.27)!important;-webkit-text-fill-color:rgba(214,220,228,.27)!important}
+
+/* halványan a múltkori edzésidő és Vége */
+html.lgN.pg2 body main.daylog .top .dur-display i{font-style:normal;color:rgba(214,220,228,.36)!important;-webkit-text-fill-color:rgba(214,220,228,.36);}
+html.lgN.pg2 body main.daylog .top .pkf.t.empty[data-g]:not(.invalid):not(#z)::before{content:attr(data-g);font-size:18px;font-weight:300;color:rgba(214,220,228,.36);-webkit-text-fill-color:rgba(214,220,228,.36)}
+html.lgN.pg2 body main.daylog .top .pkf:not(#z):not(#y),html.lgN.pg2 body main.daylog .top .pkf:not(#z):not(#y)::before{text-shadow:none!important}
+
+/* minden betű és szám egyforma: vékony és fémes (soronként lefelé halványul) */
+html.lgN.pg2 body main.daylog section.ex>h2:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 22.4px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 22.4px repeat-y content-box border-box;font-size:16.5px!important;line-height:22.4px!important}
+html.lgN.pg2 body main.daylog section.ex>div.t:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.55) 78%) 0 0/100% 15.4px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.55) 78%) 0 0/100% 15.4px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog section.ex:not(.fin):not(.part)>div.t:not(#z):not(#y){opacity:.75!important}
+html.lgN.pg2 body main.daylog section.ex>.xs:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 16px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 16px repeat-y content-box border-box;height:16px!important;margin-bottom:-16px!important}
+html.lgN.pg2 body main.daylog details.dynwarm:not(#x):not(#z):not(#y) summary{font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.5) 78%) 0 0/100% 20px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.5) 78%) 0 0/100% 20px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog details.dynwarm .dwr>span:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 18.2px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 18.2px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog details.dynwarm .dwbody>p:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 18.75px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 18.75px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog details.dynwarm .dwbody>p>b:not(#z):not(#y){font-weight:400!important;line-height:18.75px!important;text-shadow:none!important}
+html.lgN.pg2 body main.daylog .histitem details.hist>summary:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 20.3px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 20.3px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog .histitem details.hist>summary>small:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;opacity:.7!important}
+html.lgN.pg2 body main.daylog .histitem .hbody>p:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 17.5px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 17.5px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog .histitem .hbody>p>b:not(#z):not(#y){font-weight:400!important;text-shadow:none!important}
+html.lgN.pg2 body main.daylog .top .pkf:not(.empty):not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 17px,rgba(0,0,0,0.42) 26px);mask-image:linear-gradient(#000 17px,rgba(0,0,0,0.42) 26px);}
+html.lgN.pg2 body main.daylog .top .dur-display:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 17px,rgba(0,0,0,0.42) 26px);mask-image:linear-gradient(#000 17px,rgba(0,0,0,0.42) 26px);}
+html.lgN.pg2 body main.daylog .top .dur-display small:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
+html.lgN.pg2 body main.daylog .top .lbt:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.55) 14.5px);mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.55) 14.5px);opacity:.9!important;padding-top:5px!important;margin-top:-5px!important;overflow:visible!important}
+html.lgN.pg2 body main.daylog h1 .nt:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 30.8px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 30.8px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog h1 .nl:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 9.5px,rgba(0,0,0,0.55) 15px);mask-image:linear-gradient(#000 9.5px,rgba(0,0,0,0.55) 15px);opacity:.75!important;box-sizing:content-box!important;padding-top:5px!important;margin-top:-5px!important;overflow:visible!important}
+html.lgN.pg2 body main.daylog section.ex .exb>.wr:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 6px,rgba(0,0,0,.5) 11.5px,rgba(0,0,0,.5) 13.5px,#000 14.7px);mask-image:linear-gradient(#000 6px,rgba(0,0,0,.5) 11.5px,rgba(0,0,0,.5) 13.5px,#000 14.7px)}
+html.lgN.pg2 body main.daylog section.ex .sets .row input[data-f="i"]:not(:placeholder-shown):not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 11.5px,rgba(0,0,0,0.42) 18.5px);mask-image:linear-gradient(#000 11.5px,rgba(0,0,0,0.42) 18.5px);}
+html.lgN.pg2 body main.daylog .bar .mt{font-weight:300!important;text-shadow:none!important;-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 16px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,0.42) 78%) 0 0/100% 16px repeat-y content-box border-box;}
+html.lgN.pg2 body main.daylog .bar button:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
+html.lgN.pg2 #kpad .kgrid .d:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);}
+html.lgN.pg2 body main.daylog .msg .ml>span:not(#z):not(#y),html.lgN.pg2 body main.daylog .msg .mh:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
+/* LED: hófehér mag, hideg fehér derengés */
+html body .lfeny.f{opacity:1;background:radial-gradient(27vmin 27vmin at 0px 0px,rgba(255,255,255,0.4262) 0%,rgba(255,255,255,0.4224) 5%,rgba(255,255,255,0.4112) 10%,rgba(255,255,255,0.3932) 15%,rgba(255,255,255,0.3693) 20%,rgba(255,255,255,0.3406) 25%,rgba(255,255,255,0.3084) 30%,rgba(255,255,255,0.2741) 35%,rgba(255,255,255,0.2390) 40%,rgba(255,255,255,0.2044) 45%,rgba(255,255,255,0.1713) 50%,rgba(255,255,255,0.1406) 55%,rgba(255,255,255,0.1127) 60%,rgba(255,255,255,0.0881) 65%,rgba(255,255,255,0.0669) 70%,rgba(255,255,255,0.0490) 75%,rgba(255,255,255,0.0342) 80%,rgba(255,255,255,0.0223) 85%,rgba(255,255,255,0.0128) 90%,rgba(255,255,255,0.0055) 95%,rgba(255,255,255,0.0000) 100%),radial-gradient(27vmin 27vmin at calc(100% + 0px) 0px,rgba(255,255,255,0.4262) 0%,rgba(255,255,255,0.4224) 5%,rgba(255,255,255,0.4112) 10%,rgba(255,255,255,0.3932) 15%,rgba(255,255,255,0.3693) 20%,rgba(255,255,255,0.3406) 25%,rgba(255,255,255,0.3084) 30%,rgba(255,255,255,0.2741) 35%,rgba(255,255,255,0.2390) 40%,rgba(255,255,255,0.2044) 45%,rgba(255,255,255,0.1713) 50%,rgba(255,255,255,0.1406) 55%,rgba(255,255,255,0.1127) 60%,rgba(255,255,255,0.0881) 65%,rgba(255,255,255,0.0669) 70%,rgba(255,255,255,0.0490) 75%,rgba(255,255,255,0.0342) 80%,rgba(255,255,255,0.0223) 85%,rgba(255,255,255,0.0128) 90%,rgba(255,255,255,0.0055) 95%,rgba(255,255,255,0.0000) 100%),radial-gradient(46vmin 46vmin at 0px 0px,rgba(240,247,255,0.1243) 0%,rgba(240,247,255,0.1233) 5%,rgba(240,247,255,0.1203) 10%,rgba(240,247,255,0.1155) 15%,rgba(240,247,255,0.1090) 20%,rgba(240,247,255,0.1012) 25%,rgba(240,247,255,0.0924) 30%,rgba(240,247,255,0.0829) 35%,rgba(240,247,255,0.0731) 40%,rgba(240,247,255,0.0633) 45%,rgba(240,247,255,0.0538) 50%,rgba(240,247,255,0.0448) 55%,rgba(240,247,255,0.0365) 60%,rgba(240,247,255,0.0290) 65%,rgba(240,247,255,0.0224) 70%,rgba(240,247,255,0.0167) 75%,rgba(240,247,255,0.0119) 80%,rgba(240,247,255,0.0079) 85%,rgba(240,247,255,0.0046) 90%,rgba(240,247,255,0.0020) 95%,rgba(240,247,255,0.0000) 100%),radial-gradient(46vmin 46vmin at calc(100% + 0px) 0px,rgba(240,247,255,0.1243) 0%,rgba(240,247,255,0.1233) 5%,rgba(240,247,255,0.1203) 10%,rgba(240,247,255,0.1155) 15%,rgba(240,247,255,0.1090) 20%,rgba(240,247,255,0.1012) 25%,rgba(240,247,255,0.0924) 30%,rgba(240,247,255,0.0829) 35%,rgba(240,247,255,0.0731) 40%,rgba(240,247,255,0.0633) 45%,rgba(240,247,255,0.0538) 50%,rgba(240,247,255,0.0448) 55%,rgba(240,247,255,0.0365) 60%,rgba(240,247,255,0.0290) 65%,rgba(240,247,255,0.0224) 70%,rgba(240,247,255,0.0167) 75%,rgba(240,247,255,0.0119) 80%,rgba(240,247,255,0.0079) 85%,rgba(240,247,255,0.0046) 90%,rgba(240,247,255,0.0020) 95%,rgba(240,247,255,0.0000) 100%)}html body .lfeny.a{opacity:1;background:radial-gradient(27vmin 27vmin at 0px calc(100% - 0px),rgba(255,255,255,0.4262) 0%,rgba(255,255,255,0.4224) 5%,rgba(255,255,255,0.4112) 10%,rgba(255,255,255,0.3932) 15%,rgba(255,255,255,0.3693) 20%,rgba(255,255,255,0.3406) 25%,rgba(255,255,255,0.3084) 30%,rgba(255,255,255,0.2741) 35%,rgba(255,255,255,0.2390) 40%,rgba(255,255,255,0.2044) 45%,rgba(255,255,255,0.1713) 50%,rgba(255,255,255,0.1406) 55%,rgba(255,255,255,0.1127) 60%,rgba(255,255,255,0.0881) 65%,rgba(255,255,255,0.0669) 70%,rgba(255,255,255,0.0490) 75%,rgba(255,255,255,0.0342) 80%,rgba(255,255,255,0.0223) 85%,rgba(255,255,255,0.0128) 90%,rgba(255,255,255,0.0055) 95%,rgba(255,255,255,0.0000) 100%),radial-gradient(27vmin 27vmin at calc(100% + 0px) calc(100% - 0px),rgba(255,255,255,0.4262) 0%,rgba(255,255,255,0.4224) 5%,rgba(255,255,255,0.4112) 10%,rgba(255,255,255,0.3932) 15%,rgba(255,255,255,0.3693) 20%,rgba(255,255,255,0.3406) 25%,rgba(255,255,255,0.3084) 30%,rgba(255,255,255,0.2741) 35%,rgba(255,255,255,0.2390) 40%,rgba(255,255,255,0.2044) 45%,rgba(255,255,255,0.1713) 50%,rgba(255,255,255,0.1406) 55%,rgba(255,255,255,0.1127) 60%,rgba(255,255,255,0.0881) 65%,rgba(255,255,255,0.0669) 70%,rgba(255,255,255,0.0490) 75%,rgba(255,255,255,0.0342) 80%,rgba(255,255,255,0.0223) 85%,rgba(255,255,255,0.0128) 90%,rgba(255,255,255,0.0055) 95%,rgba(255,255,255,0.0000) 100%),radial-gradient(46vmin 46vmin at 0px calc(100% - 0px),rgba(240,247,255,0.1243) 0%,rgba(240,247,255,0.1233) 5%,rgba(240,247,255,0.1203) 10%,rgba(240,247,255,0.1155) 15%,rgba(240,247,255,0.1090) 20%,rgba(240,247,255,0.1012) 25%,rgba(240,247,255,0.0924) 30%,rgba(240,247,255,0.0829) 35%,rgba(240,247,255,0.0731) 40%,rgba(240,247,255,0.0633) 45%,rgba(240,247,255,0.0538) 50%,rgba(240,247,255,0.0448) 55%,rgba(240,247,255,0.0365) 60%,rgba(240,247,255,0.0290) 65%,rgba(240,247,255,0.0224) 70%,rgba(240,247,255,0.0167) 75%,rgba(240,247,255,0.0119) 80%,rgba(240,247,255,0.0079) 85%,rgba(240,247,255,0.0046) 90%,rgba(240,247,255,0.0020) 95%,rgba(240,247,255,0.0000) 100%),radial-gradient(46vmin 46vmin at calc(100% + 0px) calc(100% - 0px),rgba(240,247,255,0.1243) 0%,rgba(240,247,255,0.1233) 5%,rgba(240,247,255,0.1203) 10%,rgba(240,247,255,0.1155) 15%,rgba(240,247,255,0.1090) 20%,rgba(240,247,255,0.1012) 25%,rgba(240,247,255,0.0924) 30%,rgba(240,247,255,0.0829) 35%,rgba(240,247,255,0.0731) 40%,rgba(240,247,255,0.0633) 45%,rgba(240,247,255,0.0538) 50%,rgba(240,247,255,0.0448) 55%,rgba(240,247,255,0.0365) 60%,rgba(240,247,255,0.0290) 65%,rgba(240,247,255,0.0224) 70%,rgba(240,247,255,0.0167) 75%,rgba(240,247,255,0.0119) 80%,rgba(240,247,255,0.0079) 85%,rgba(240,247,255,0.0046) 90%,rgba(240,247,255,0.0020) 95%,rgba(240,247,255,0.0000) 100%)}
 /* csempenyitás eltolással: mozgás közben a dobozt a .fxb rétegei rajzolják (lásd openEx) */
 .histitem.fxo,.daylog [data-role="hist"]:has(.fxo){overflow:visible}html.lgN .daylog .histitem details.hist.fx{overflow:visible!important;background:none!important;box-shadow:none!important;position:relative;isolation:isolate}.hist.fx>.hclip{overflow:hidden;pointer-events:none}.hist.fx .fxi,.hist.fx .fxf{border-radius:14px}
 html .daylog section.ex.fx{background:none!important;box-shadow:none!important;position:relative;isolation:isolate;box-sizing:border-box}
@@ -1407,7 +1614,7 @@ html.pg2 .daylog section.ex>h2{transition:opacity .3s ease}html.pg2 .daylog sect
 html.pg2 .daylog section.ex:is(.shut,.shutting):has(.invalid){box-shadow:inset 0 0 0 1px rgba(255,84,100,.75),0 0 16px rgba(255,84,100,.22)!important}
 /* a soron következő gyakorlat kerete, amíg rá nem koppintasz */
 html.pg2 .daylog section.ex{transition:box-shadow .9s ease}
-html.pg2 .daylog section.ex.shut.nxt:not(:has(.invalid)){box-shadow:inset 0 0 0 1px rgba(150,200,255,.62),0 0 20px rgba(150,200,255,.2)!important}
+
 /* a nyitott gyakorlat a lap alján is középre állhasson */
 main.daylog::after{content:"";display:block;height:var(--xp,0px)}
 /* múltkori értékek halványan a mezőkben */
@@ -1517,7 +1724,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>2. Váll</b><br>Nyújtott kar keresztben a mellkas előtt, másik kézzel könyöknél húzva, váll lent tartva.</p>
   <p><b>3. Tricepsz</b><br>Kar behajlítva a fej mögé, másik kézzel könyöknél húzva hátra-le.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Mentés</button></div>
+<div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -1545,7 +1752,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>2. Dőlt testtartású hátnyújtás</b><br>Mellmagasságú rúd megfogása vállszélességben, hátlépés, nyújtott karok és a test letolása a két kéz között.</p>
   <p><b>3. Karok emelése hátul</b><br>Összekulcsolt kezek a hát mögött, teljesen nyújtott könyök, karok emelése hátra/felfelé stabil törzzsel.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Mentés</button></div>
+<div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -1574,7 +1781,7 @@ function __anc(el,ct,r){var c=ct.getBoundingClientRect(),pt=parseFloat(getComput
   <p><b>3. Csípőhorpasz (féltérdben)</b><br>Ereszkedj féltérdre, és a hátsó lábad felőli csípődet told előre/lefelé.</p>
   <p><b>4. Vádli (falnál)</b><br>Lépj hátra az egyik lábaddal, a sarkadat szorítsd a földre, a hátsó lábad tartsd teljesen kinyújtva, és dőlj a falnak.</p>
 </details>
-<div class="bar"><button class="p" data-role="save">Mentés</button></div>
+<div class="bar"><button class="p" data-role="save"><span class="mt">Mentés</span></button></div>
 <div class="msg" data-role="msg"></div>
 <h3 class="khd">Korábbi edzések</h3>
 <div data-role="hist"></div>
@@ -2137,7 +2344,7 @@ window.__fx=function(DU,EZ){
     return B}
   function fxClip(x,v0,v1,dy){/* dy: ha a fejléc magassága a csukott nézetben más, a tartalom ennyivel marad a régi helyén */dy=dy||0;/* a tartalom ugyanott vágódik le, ahol a doboz alja jár */var H=Math.max(v0,v1),o=[mv(x,v0-H+dy,v1-H+dy)];[].forEach.call(x.children,function(k){o.push(mv(k,H-v0,H-v1))});return o}
   return {mv:mv,box:fxBox,clip:fxClip}};
-function initTracker(root,cfg){
+function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.createElement("div");d.className="lfeny "+k;d.setAttribute("aria-hidden","true");k==="f"?root.prepend(d):root.append(d)});
   var EX=cfg.EX,WU=cfg.WU||{},DK=cfg.prefix+".draft",HK=cfg.prefix+".hist";(window.EXCFG=window.EXCFG||{})[cfg.type]=EX;
   var hist=ld(HK,[]),draft=ld(DK,{});
   function lastReal(){for(var k=hist.length-1;k>=0;k--)if(!hist[k].dl)return hist[k];return null}
@@ -2193,9 +2400,9 @@ function initTracker(root,cfg){
     /* rúddal: az üres rúd kb. 20 kg, ennél nem nehezebb bemelegítő lépésnek nincs értelme utána */
     if(wcfg.some(function(s){return s[0]==="bar"}))wcfg=wcfg.filter(function(s){return typeof s[0]!=="number"||w*s[0]>20});
     var parts=wcfg.map(function(s){
-      if(s[0]==="bar")return {t:s[1]+" × üres rúd",p:""};
+      if(s[0]==="bar")return {t:s[1]+" × rúd"+(w>20?"<em>"+Math.round(2000/w)+"%</em>":""),p:""};
       if(s[0]==="bw")return {t:s[1]+" × testsúly",p:""};
-      var kg=String(Math.round(w*s[0]*2)/2).replace(".",",");return {t:s[1]+" × "+kg+" kg",p:Math.round(s[0]*100)+"%"};
+      var kg=String(Math.round(w*s[0]*2)/2).replace(".",",");return {t:s[1]+" × "+kg+"<em>"+Math.round(s[0]*100)+"%</em>",p:Math.round(s[0]*100)+"%"};
     });
     /* a százalék a lépés előtti nyíl fölé kerül */
     return '<span class="wlb">Bemelegítés</span><span class="wln">'+parts.map(function(x,k){return k?'<span class="ws"><span class="wa">'+(x.p?"<small>"+x.p+"</small>":"")+'<i></i></span><b>'+x.t+'</b></span>':'<b>'+x.t+'</b>'}).join("")+"</span>";
@@ -2215,20 +2422,20 @@ function initTracker(root,cfg){
   }
   /* ── CSUKHATÓ GYAKORLATOK ──
      egyszerre egy gyakorlat van nyitva (op); a csukottra koppintva az nyílik ki. A múltkori súly és ismétlés halványan a mezőkben áll (helyőrző: sosem számít beírt értéknek).
-     Az első beírt ismétlésnél a bemelegítés összecsukódik (ha minden ismétlést kitörölsz, visszajön). Magától nem nyílik és nem csukódik semmi: az utolsó mező után csak a billentyűzet megy le, a gyakorlat nyitva marad, a következő hiányos kerete pedig jégkéken felfénylik (nxt).
+     Az első beírt ismétlésnél a bemelegítés összecsukódik (ha minden ismétlést kitörölsz, visszajön). Magától nem nyílik és nem csukódik semmi: az utolsó mező után csak a billentyűzet megy le, a gyakorlat nyitva marad.
      A nyitott gyakorlat mindig ugyanott, a képernyő közepén áll (cenY); ha a lap alján ehhez nincs elég hely, a lap aljára kerül pótlék (xp). */
   var op=-2,adv=0,busy=false,pend=null;
   function secs(){return [].slice.call($("list").querySelectorAll(":scope > section.ex"))}
   function vals(i){var c=secs()[i],q=function(f){return [].map.call(c.querySelectorAll('.row[data-k] input[data-f="'+f+'"]'),function(n){return n.value.trim()})};return {w:c.querySelector(".wr input").value.trim(),r:q("r"),i:q("i")}}
   function full(i){var v=vals(i);return !!v.w&&v.r.every(Boolean)&&v.i.every(Boolean)}
   function firstOpen(a){var n=EX.length;for(var k=1;k<=n;k++){var i=(a+k+n)%n;if(!full(i))return i}return -1}
-  function ghosts(i){var c=secs()[i],L=!DL&&last?last:null,w=L?String((L.w||{})[i]||"").replace(".",","):"",any=false;
-    c.querySelectorAll('.row[data-k] input').forEach(function(n){var x=L&&n.dataset.f==="r"?(L.s||{})[n.closest(".row").dataset.k]:null,g=x&&x.r?String(x.r):" ";if(g!==" ")any=true;n.setAttribute("placeholder",g)});
-    c.querySelector(".wr input").setAttribute("placeholder",any&&w?w:" ");c.classList.toggle("gh",any&&!!w)}
+  function ghosts(i){var c=secs()[i],L=!DL&&last?last:null,w=L?String((L.w||{})[i]||"").replace(".",","):"";
+    c.querySelectorAll('.row[data-k] input').forEach(function(n){var x=L&&n.dataset.f==="r"?(L.s||{})[n.closest(".row").dataset.k]:null,g=x&&x.r?String(x.r):"–";/* nincs mit mutatni (első edzés, deload): halvány vonal jelzi a mező helyét */n.setAttribute("placeholder",g)});
+    c.querySelector(".wr input").setAttribute("placeholder",w||"–");c.classList.toggle("gh",!!w)}
   function sync(i,now){var c=secs()[i];if(!c)return;var v=vals(i),st=v.r.some(Boolean),f=full(i),wm=c.querySelector(".warm");
     c.classList.toggle("fin",f);c.classList.toggle("part",st&&!f);
     var tx=st?(v.w?v.w+" kg — ":"")+v.r.map(function(x){return x||"·"}).join("-"):"",xs=c.querySelector(".xs");if(st&&xs.textContent!==tx)xs.textContent=tx;
-    /* bemelegítés: nyitott gyakorlatnál az első ismétlésnél csak elhalványul, a helye marad, így gépelés közben semmi nem mozdul; csukva (és a lap felépítésekor) tűnik el */
+    /* bemelegítés: végig ugyanolyan marad (a dim és a gone osztálynak nincs látható hatása) */
     if(!wm)return;wm.classList.toggle("dim",st);if(now||c.classList.contains("shut"))wm.classList.toggle("gone",st)}
   var xp=0;
   function cenY(h){var a=(typeof safeT==="function"?safeT():0)+8,b=innerHeight-(typeof safeB==="function"?safeB():0)-8;return Math.max(a,(a+b-h)/2)}
@@ -2245,11 +2452,10 @@ function initTracker(root,cfg){
   root.__glide=glide;root.__offs=offs;
   root.__shift=function(d){var se=document.scrollingElement||document.documentElement,o=offs(),s0=se.scrollTop;se.scrollTop=s0+d-o;glide(o+se.scrollTop-s0)};
   root.__center=function(c){if(busy||!c||!root.contains(c)||c.classList.contains("shut"))return;var se=document.scrollingElement||document.documentElement,q=c.getBoundingClientRect(),o=offs(),d=room(q.top-o-cenY(q.height),se.scrollTop,root.offsetHeight-xp)+o;if(Math.abs(d)>2)root.__shift(d)};
-  function nxt(){var S=secs(),k=op>=0&&full(op)?firstOpen(op):-1;S.forEach(function(c,i){c.classList.toggle("nxt",i===k)})}
   function openEx(n){
     if(busy){pend=n;return}if(n===op)return;clearTimeout(adv);
     var S=secs(),A=S[op]||null,B=S[n]||null,se=document.scrollingElement||document.documentElement;
-    if(A)A.classList.add("seen");if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;nxt();
+    if(A)A.classList.add("seen");if(B){B.__wf=full(n);/* a megnyitási szám-animáció maradványa ne lógjon be */B.querySelectorAll(".odo").forEach(function(x){x.remove()});var lb=B.querySelector("label.wr");lb._odoTok=(lb._odoTok||0)+1;lb.classList.remove("odoon")}op=n;
     if(root.style.display!=="block"||!root.animate){if(A)A.classList.add("shut");if(B)B.classList.remove("shut");return}
     busy=true;var o0=offs();glide(0);
     var s0=se.scrollTop,a0=A?A.offsetHeight:0,b0=B?B.offsetHeight:0,y0=B?B.getBoundingClientRect().top:0;
@@ -2262,7 +2468,7 @@ function initTracker(root,cfg){
     var a1=A?A.offsetHeight:0,b1=B?B.offsetHeight:0,D=0,hF=root.offsetHeight-xp;
     root.style.minHeight=(hF+a0+b1+200)+"px";
     if(B){var y1=B.getBoundingClientRect().top+(se.scrollTop-s0);D=room(y1-cenY(b1),s0,hF);root.style.minHeight=(hF+a0+b1+xp+200)+"px";se.scrollTop=s0+D;D=se.scrollTop-s0}
-    root.style.minHeight="";D=se.scrollTop-s0;
+    if(!B){xp=0;root.style.setProperty("--xp","0px")}root.style.minHeight="";D=se.scrollTop-s0;
     var g0=D+o0,FX=[],AN=[];/* g0: a lap egészének eltolása; a csempék ehhez képest külön is csúsznak */
     S.forEach(function(x,q){var d=Y0[q]-x.getBoundingClientRect().top-D;if(Math.abs(d)>.3)AN.push(mv(x,d,0))});
     var eL=e0-$("list").getBoundingClientRect().bottom-D;if(Math.abs(eL)>.3)after.forEach(function(x){if(x.offsetHeight)AN.push(mv(x,eL,0))});
@@ -2277,9 +2483,9 @@ function initTracker(root,cfg){
       if(A){A.classList.add("shut");A.classList.remove("shutting","fx","opn");A.style.height="";sync(S.indexOf(A))}if(B)B.classList.remove("fx");
       void root.offsetWidth;/* a keret azonnal a helyén van, csak utána él újra az áttűnése */S.forEach(function(x){x.classList.remove("still")});busy=false;if(pend!==null){var p=pend;pend=null;openEx(p)}};
     var clk=(A||B).animate([{outlineOffset:"0px"},{outlineOffset:"0px"}],{duration:DU+30});clk.onfinish=done;setTimeout(done,DU+320)}
-  $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex.shut");if(!c)return;openEx(secs().indexOf(c))});
+  $("list").addEventListener("click",function(e){var c=e.target.closest("section.ex");if(!c)return;if(c.classList.contains("shut")){openEx(secs().indexOf(c));return}/* a nyitott nevére koppintva bezárul, így mind lehet csukva */if(e.target.closest(".exb")||busy||secs().indexOf(c)!==op)return;var k=window.__kpAct();if(k&&c.contains(k))k.blur();openEx(-1)});
   /* gépelés után: összegzés, a bemelegítés halványítása, és ha most telt meg, a billentyűzet lemegy */
-  function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);nxt();clearTimeout(adv);
+  function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);clearTimeout(adv);
     if(i!==op||window.__kpAct()!==t||!full(i))return;
     var v=t.value,top=+EX[i][2].split("–")[1],w=c.__wf||!t.dataset.f?2200:t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
     adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;c.__wf=true;/* ha utána javítasz benne, vagy a súly az utolsó: hosszabb várakozás (2,2 mp), hogy gépelés közben ne menjen le */window.__kpAct().blur()},w)}/* csak a billentyűzet megy le */
@@ -2293,16 +2499,18 @@ function initTracker(root,cfg){
       h+='<section class="ex shut"><h2>'+e[0]+'</h2><div class="t">'+nSets(i)+' × '+e[2]+'</div><div class="xs"></div><div class="exb">'+(hi?'<div class="hint">'+hi+'</div>':'')+(wu?'<div class="warm">'+wu+'</div>':'')
         +'<label class="wr">Súly (kg)<input inputmode="none" readonly data-kp="dec" autocomplete="off" autocorrect="off" spellcheck="false" data-num="dec" data-ex="'+i+'" value="'+String((draft.w||{})[i]||(DL?dw:prefillWeight(i))).replace(".",",")+'"></label>'
         +'<div class="row h"><span></span><span>Ismétlés</span><span'+(DL?' class="rirx"':'')+'>RIR</span></div>';
+      h+='<div class="sets'+(DL?' dl':'')+'" style="--n:'+nSets(i)+'">';
       for(var s=0;s<nSets(i);s++){
         var k=i+"-"+s,v=(draft.s||{})[k]||{};
         h+='<div class="row" data-k="'+k+'" data-ex="'+i+'"><span class="n">'+(s+1)+'</span>'
           +'<input inputmode="none" readonly data-kp="int" autocomplete="off" autocorrect="off" spellcheck="false" data-num="int" data-f="r" value="'+(v.r||"")+'">'
           +(DL?'<div class="rirx-cell">–</div>':'<input inputmode="none" readonly data-kp="int" autocomplete="off" autocorrect="off" spellcheck="false" data-num="int" data-f="i" value="'+(v.i||"")+'">')+'</div>';
       }
+      h+='</div>';
       h+='</div></section>';
     });
     $("list").innerHTML=h;mark();
-    clearTimeout(adv);busy=false;pend=null;secs().forEach(function(c,i){ghosts(i);sync(i,true)});op=firstOpen(-1);if(op>=0){secs()[op].classList.remove("shut");secs()[op].__wf=false}nxt()
+    clearTimeout(adv);busy=false;pend=null;secs().forEach(function(c,i){ghosts(i);sync(i,true)});op=(function(){var l=-1;EX.forEach(function(e,i){if(vals(i).r.some(Boolean))l=i});return l<0?-1:full(l)?firstOpen(l):l})();if(op>=0){secs()[op].classList.remove("shut");secs()[op].__wf=false}
   }
   /* mentés után a tippek és a bemelegítés azonnal az új edzésből számolnak (a beírt számok a helyükön maradnak) */
   function refreshTips(){
@@ -2320,8 +2528,12 @@ function initTracker(root,cfg){
       if(x.r||x.i)o.s[k]=x;
     });return o;
   }
-  function mark(){root.querySelectorAll(".row[data-k]").forEach(function(r){var a=r.querySelectorAll("input"),w=root.querySelector('.wr input[data-ex="'+r.dataset.ex+'"]');r.classList.toggle("done",!!(a[0].value&&(!a[1]||a[1].value)&&w&&w.value))})}
-  function updateDurSum(){$("dursum").textContent=$("dur").value?$("dur").value+" perc":"—"}
+  function mark(){root.querySelectorAll(".row[data-k]").forEach(function(r){var a=r.querySelectorAll("input"),w=root.querySelector('.wr input[data-ex="'+r.dataset.ex+'"]');r.classList.toggle("done",!!(a[0].value&&(!a[1]||a[1].value)&&w&&w.value))});secs().forEach(function(c){var R=[].slice.call(c.querySelectorAll(".row[data-k]")),q=R.filter(function(x){return [].some.call(x.querySelectorAll("input"),function(n){return !n.value})})[0];R.forEach(function(x){x.classList.toggle("cur",x===q)})})}
+  /* Edzésidő: az első percig halványan a múltkori, 1 perctől élőben az új. Vége: a beírásáig vagy a mentésig halványan a múltkori. A halvány szám nem számít beírt értéknek */
+  function updateDurSum(){var L=!DL&&last?last:null,m=$("dur").value,g=L&&L.dur?String(L.dur):"",eb=$("en").parentNode.querySelector(".pkf"),eg=L&&L.en?L.en.replace(/^0/,""):"";
+    if(eb&&(eb.dataset.g||"")!==eg){if(eg)eb.dataset.g=eg;else delete eb.dataset.g}
+    if(!m&&$("st").value&&!$("en").value&&$("date").value===today()){var a=$("st").value,n=new Date(Date.now()),x=n.getHours()*60+n.getMinutes()-(+a.slice(0,2)*60+ +a.slice(3));if(x>=1)m=x}
+    var h=m?m+"<small>perc</small>":g?"<i>"+g+"<small>perc</small></i>":"<i>—</i>",D=$("dursum"),o=D.innerHTML;if(o===h)return;D.innerHTML=h;if(m&&o.indexOf("<i>")===0&&root.style.display==="block")D.animate([{opacity:0},{opacity:1}],{duration:900,easing:"ease"})}setInterval(function(){if(root.style.display==="block")updateDurSum()},5000);
   function validate(){
     var miss=[],els=[];
     function chk(el,label){if(!el.value.trim()){miss.push(label);els.push(el)}}
@@ -2560,7 +2772,7 @@ function initTracker(root,cfg){
   document.addEventListener("visibilitychange",function(){if(root.style.display!=="block")return;
     if(!document.hidden){onReturn();stamp()}});
   root.enterView=function(){xp=0;root.style.removeProperty("--xp");secs().forEach(function(c){c.classList.remove("seen")});onReturn();
-    dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp();askBox()};
+    dateToToday();if(stale||isDeload($("date").value,cfg.type)!==DL){if(isDeload($("date").value,cfg.type)!==DL&&draft){draft.w={};sv(DK,draft)}stale=false;build()}stamp();updateDurSum();askBox()};
   document.addEventListener("visibilitychange",function(){if(!document.hidden&&root.style.display==="block")dateToToday()});
 }
 
@@ -2586,7 +2798,7 @@ window.HIST_MS=1700;/* korábbi edzés lenyitásának ideje (ms) */
 /* A lap azonnal a végső elrendezésébe kerül, minden csak eltolással úszik a helyére (a doboz alját két egymás ellen csúszó réteg vágja) */
 window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   var se=document.scrollingElement||document.documentElement,main=d.closest("main"),it=d.closest(".histitem")||d,cl=bd.parentNode,op=!d.open,
-    DU=op?HIST_MS:1150,EZ="cubic-bezier(.45,0,.2,1)",F=__fx(DU,EZ),o0=main.__offs(),AN=[],s0,D=0,v0,v1,cs=getComputedStyle(d),bg=cs.background,bs=cs.boxShadow;
+    DW=d.classList.contains("dynwarm"),DU=op&&!DW?HIST_MS:1150,EZ="cubic-bezier(.45,0,.2,1)",F=__fx(DU,EZ),o0=main.__offs(),AN=[],s0,D=0,v0,v1,cs=getComputedStyle(d),bg=cs.background,bs=cs.boxShadow;
   main.__glide(0);s0=se.scrollTop;v0=d.offsetHeight;
   if(op){d.open=true;v1=d.offsetHeight;
     /* a lenyitott edzés teljesen a képernyőn legyen */
@@ -2597,7 +2809,8 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   for(var e=it;e&&e!==main;e=e.parentNode){var n=e.nextElementSibling;while(n){if(n.offsetHeight)AN.push(F.mv(n,v0-v1,0));n=n.nextElementSibling}}
   d.classList.add("fx");it.classList.add("fxo");
   var B=F.box(d,v0,v1,bg,bs,bs);AN=AN.concat(F.clip(cl,v0,v1));
-  if(op)window.__histOpen(d,bd);
+  if(op&&DW)[].forEach.call(bd.querySelectorAll(".dwr, p"),function(x,k){AN.push(x.animate([{opacity:0},{opacity:1}],{duration:DU*.62,delay:DU*.12+k*DU*.07,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"}))});
+  else if(op)window.__histOpen(d,bd);
   else{AN.push(cl.animate([{opacity:1},{opacity:0}],{duration:DU*.8,easing:"cubic-bezier(.5,.1,.75,.8)",fill:"both"}));var ln=bd.querySelector(":scope > .hline");if(ln)AN.push(ln.animate([{transform:"scaleY(1)"},{transform:"scaleY(0)"}],{duration:DU,easing:EZ,fill:"both"}))}
   main.__glide(D+o0,DU,EZ);
   var fin=0,done=function(){if(fin)return;fin=1;if(!op){d.open=false;d.style.height="";d.style.boxSizing=""}AN.forEach(function(a){a.cancel()});B.remove();d.classList.remove("fx");it.classList.remove("fxo");delete d.dataset.anim};
@@ -2607,8 +2820,8 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
 /* NAPLÓ – a bemelegítés/levezetés lenyitása a lassú, lágy mozgással */
 document.querySelectorAll("details.dynwarm").forEach(function(d){
   var sm=d.querySelector("summary"),b=document.createElement("div");b.className="dwbody";
-  while(sm.nextSibling)b.appendChild(sm.nextSibling);d.appendChild(b);
-  sm.addEventListener("click",function(e){e.preventDefault();dwToggle(d,b)});
+  while(sm.nextSibling)b.appendChild(sm.nextSibling);var cw=document.createElement("div");cw.className="hclip";cw.appendChild(b);d.appendChild(cw);
+  sm.addEventListener("click",function(e){e.preventDefault();smoothToggle(d,b)});
 });
 /* Nyitás/zárás csak eltolással és áttűnéssel (nem magasság-animációval), mert az iPhone-on az utóbbi akadozik:
    a tartalom azonnal a helyére kerül, az alatta lévő részek pedig a régi helyükről simán lecsúsznak (zárásnál fel). */
@@ -4833,13 +5046,16 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
    if(pb&&c&&!inSheet(c)&&scrollY>mx+1){window.scrollTo({top:Math.max(0,mx),behavior:"smooth"});padT=setTimeout(function(){if(!cur)document.body.style.paddingBottom=""},520)}else document.body.style.paddingBottom=""}
  /* SAJÁT KIJELÖLÉS: a mezők sosem kapnak valódi iPhone-fókuszt, mert a csak olvasható, fókuszban lévő mezőre az iOS feldobja az „Automatikus kitöltés” buborékot (WebKit 272096).
     A focus() / blur() ezeknél a mezőknél csak a billentyűzetet nyitja és zárja; az aktív mezőt a __kpAct() adja, a kinézetét a .kpon osztály */
+/* egy sorozaton belül: amíg nincs ismétlés, a RIR-re koppintva is az ismétlés jön; ha mindkettő megvan, a RIR az első (törlésnél visszafelé megyünk) */
+ function part(el,f){var w=el.closest&&el.closest("section.ex .row[data-k]");return w?w.querySelector('input[data-f="'+f+'"]'):null}
+ function pair(el){var R=part(el,"r"),I=part(el,"i");if(!R||!I)return el;return el===I&&!R.value?R:el===R&&R.value&&I.value?I:el}
  window.__kpAct=function(){return cur};
  (function(){var P=HTMLInputElement.prototype,F=P.focus,B=P.blur;
-  P.focus=function(o){if(!isKp(this))return F.call(this,o);if(cur===this)return;var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();this.dispatchEvent(new FocusEvent("focusin",{bubbles:true}))};
+  P.focus=function(o){if(!isKp(this))return F.call(this,o);var el=pair(this);if(cur===el)return;var a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur();el.dispatchEvent(new FocusEvent("focusin",{bubbles:true}))};
   P.blur=function(){if(!isKp(this))return B.call(this);if(document.activeElement===this)B.call(this);if(cur===this)close()}})();
  document.addEventListener("mousedown",function(e){if(isKp(e.target)){e.preventDefault();e.target.focus()}},true);
  var AJ=0;/* ismétlés → RIR időzítő */
- function type(k){if(!cur)return;var v=cur.value,dec=cur.getAttribute("data-kp")==="dec";
+ function type(k){if(!cur)return;/* üres RIR-nél a törlés átlép az ismétlésre */if(k==="del"&&cur.getAttribute("data-f")==="i"&&!cur.value&&part(cur,"r"))part(cur,"r").focus();var v=cur.value,dec=cur.getAttribute("data-kp")==="dec";
    if(k==="del")cur.value=v.slice(0,-1);
    else if(k===","){if(!dec||!/\d/.test(v)||/[.,]/.test(v))return;/* vessző csak szám után, és csak egyszer */cur.value=v+","}
    else{var p=v.split(/[.,]/);if(p.length>1){if(p[1].length>=1||k!=="5")return/* egy tizedes, és az is csak ,5 (fél kilós lépés) */}else if(p[0].length>=3)return;var nv=(v==="0"?"":v)+k,f=cur.getAttribute("data-f");if(f==="i"&&+nv>10)return/* RIR: 0–10 */;if(f==="r"&&nv==="0")return/* ismétlés: legalább 1 */;cur.value=nv}
