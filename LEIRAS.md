@@ -26,6 +26,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Deload:** minden 10. ciklus. A súly 75% (fél kilóra kerekítve), gyakorlatonként eggyel kevesebb sorozat, nincs RIR.
 
 ## 4. Lapok
+- **A főoldali gombok üvege:** `--g1`, `--g2`, `--g3`, veszteségmentes képek (`teszt/uveg.py`); sötét, vékony üveg egyetlen éllel, lefelé haladva gyengébben csillan. A naplók, a Naptár és a Kontroll táblái még a régi, CSS-ből rajzolt üvegből vannak.
+- **Lapváltáskor a lámpa végig ég:** nyitáskor és visszalépéskor a `body.lvissza` osztály tartja égve a főoldal fényét, amíg a napló lapja előjön vagy eltűnik.
 - **A lámpa képe:** `--lf`, veszteségmentes webp (`teszt/lampa.py 1.0 2.9`), saját finom szemcsével; az intró, a főoldal és a naplók ugyanezt használják, ezért a fal felülete végig egyforma.
 - **Intro:** a lámpa neoncsőként gyullad ki: kettőt halványan pislant, aztán erősen felgyullad; a cső, a fal, a felirat és a fölötte lévő kék csík egyszerre világosodik (csökkentett mozgásnál villogás nélkül). Végig egyetlen felirat repül. A végén a főoldal fentről lefelé, sorban jön elő (1,2 mp). Kb. 3,3 mp, a felirat és a két vonal a főoldali helyére repül. Nem hagyható ki. Vészkijárat nincs, a felhasználó nem kérte.
 - **Főoldal:** fent KONTROLL és/vagy DELOAD (ha mindkettő van, váltakozik), pontosan félúton a lámpa és a dátum fölötti vonal között, dátum (Naptár), három gomb (naplók), lent a mai nap száma és neve (Vészüzemmód). A mai név sötét, fémes piros, ha a terv csúszik, sötét, fémes zöld, ha előre dolgoztál. Az EDZÉSNAPLÓ felirat nem nyit semmit: a Fejlődés oldal ki van kapcsolva (`FEJ_OFF`).
@@ -87,6 +89,6 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 ## 9. Hátralévő dolgok
 - **Ikon:** a kezdőképernyős ikon még hátravan (a felhasználó kérte, hogy kerüljön a listára).
 - **PPL lapok, apróságok:** a mezők csillanása gyakorlatonként csak az első kinyitáskor fut végig (amíg a lapon vagy; `seen` osztály). A számmezők sosem kapnak valódi iPhone-fókuszt (saját kijelölés: `__kpAct()`, `.kpon`), mert a csak olvasható, fókuszban lévő mezőre az iOS feldobja az „Automatikus kitöltés” buborékot; így a lapot sem rántja meg. Billentyűzetnél a nyitott csempe a szabad hely közepére csúszik (`reveal`), mezőről mezőre lépve nem mozdul. Üres Kezdésnél az első beírt sorozat írja be az időt.
-- **T gomb** (ideiglenes) a főoldal jobb alsó sarkában: tesztmód kitalált adatokkal, csak a memóriában, a mai naphoz igazítva (ma a 131. nap). Kapcsolója a `teszt.on` kulcs. A végén ki kell venni (keresés: `TESZT`, `tstbtn`). A gomb körbejár: ki → 1 (131. nap) → 2 (deload nap, a gombon „D”) → ki.
+- **Teszt-léptető** (ideiglenes) a főoldal alján: `‹ név ›`, 13 kitalált állapot (`__TLISTA`: naptípusok, deload, mérés, csúszás, előre dolgozás, kezdés előtt), csak a memóriában, a mai naphoz igazítva; a 0. az igazi app. A nyilak intró nélkül váltanak, a névre koppintva az intró is lejátszódik. Kapcsolója a `teszt.on` kulcs. A végén ki kell venni (keresés: `TESZT`, `tstbtn`, `__TLEP`).
 - **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
 - Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.
