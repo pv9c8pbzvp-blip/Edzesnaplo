@@ -1591,13 +1591,15 @@ html.lgN.pg2 body main.daylog section.ex:is(.shut,.shutting):not(#z):not(#y):not
 html.lgN.pg2 body main.daylog section.ex.shut:not(#z):not(#y):not(#x):not(#w)::after{display:none!important}
 html.lgN.pg2 body main.daylog section.ex.shut:has(.invalid):not(#z):not(#y):not(#x):not(#w)::after{display:block!important;inset:auto 22% 2px!important;height:1px!important;padding:0!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;background:linear-gradient(90deg,transparent,#FF5464,transparent)!important}
 html.lgN.pg2 body main.daylog section.ex:not(.shut):not(.shutting):not(#z):not(#y):not(#x):not(#w){margin:4px 0 10px!important}
-/* KORÁBBI EDZÉSEK: csak a felirat látszik (ugyanolyan, mint a Levezetés), koppintásra jelenik meg alatta az utolsó öt edzés */
+/* KORÁBBI EDZÉSEK: egyetlen üvegtábla a lap alján; koppintásra kinyílik, benne az utolsó öt edzés csak szöveg (nincs tábla a táblában), egy dátumra koppintva jön elő az aznapi edzés. Mozgás közben a .fxb rétegei rajzolják az üveget */
 .kor[hidden]{display:none!important}.kor>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:none!important}.kor>summary::-webkit-details-marker{display:none}
-html.lgN.pg2 body main.daylog .kor{position:relative;margin:0;padding:14px 0 calc(15px + var(--sab)*.5);text-align:center}
-html.lgN.pg2 body main.daylog .kor>summary{position:relative;display:flex;align-items:center;justify-content:center;gap:16px;font-size:10.5px;font-weight:300;letter-spacing:.32em;text-transform:uppercase;line-height:20px;color:rgb(var(--P));-webkit-text-fill-color:rgb(var(--P));-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box}
-.kor>summary::before,.kor>summary::after{content:"";flex:0 0 25px;height:1px;background:linear-gradient(90deg,transparent,#96C8FF)}.kor>summary::after{background:linear-gradient(90deg,#96C8FF,transparent);margin-left:-.32em}
-.kor .dwbody{padding-top:16px;text-align:left}.kor.fx>.hclip{overflow:hidden;pointer-events:none}.kor>.fxb{display:none!important}
-html.lgN.pg2 body main.daylog .kor[open]{padding-bottom:0}
+html.lgN.pg2 body main.daylog .kor{position:relative;margin:14px 0 12px;border:1px solid transparent;border-radius:18px;background:var(--uv) #000;box-shadow:var(--us)}
+html.lgN.pg2 body main.daylog .kor::after{content:"";position:absolute;inset:-1px;border-radius:18px;padding:1.5px;pointer-events:none;background:var(--ur);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+html.lgN.pg2 body main.daylog .kor:is(.fx,.fxk){background:none;box-shadow:none;isolation:isolate}html.lgN.pg2 body main.daylog .kor:is(.fx,.fxk)::after{display:none}
+html.lgN.pg2 body main.daylog .kor>.fxb .fxi{background:var(--uv) #000!important}html.lgN.pg2 body main.daylog .kor>.fxb .fxf{box-shadow:var(--us)!important}
+html.lgN.pg2 body main.daylog .kor>summary{position:relative;z-index:2;padding:19px 0;text-align:center;font-size:10.5px;font-weight:300;letter-spacing:.32em;text-indent:.32em;text-transform:uppercase;line-height:20px;color:rgb(var(--P));-webkit-text-fill-color:rgb(var(--P));-webkit-mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box;mask:linear-gradient(#000 40%,rgba(0,0,0,.5) 78%) 0 0/100% 20px repeat-y content-box border-box}
+.kor .dwbody{padding-bottom:10px;text-align:left}.kor.fx>.hclip{overflow:hidden;pointer-events:none}
+html.lgN.pg2 body main.daylog .kor .histitem details.hist:not(#z):not(#y):not(#x):not(#w){margin:0!important;background:none!important;box-shadow:none!important}html.lgN.pg2 body main.daylog .kor .histitem details.hist:not(#z):not(#y):not(#x):not(#w)::after,.kor .histitem .fxb{display:none!important}
 /* az utolsó tábla alatt akkora a hézag, mint a táblák között; a korábbi edzések üvege alatt fekete az alap, így a fény nem látszik át rajta */
 html.lgN.pg2 body main.daylog:not(#z){padding-bottom:0!important}html.lgN.pg2 body main.daylog:not(#z):not(:has(.histitem)){padding-bottom:40px!important}
 html.lgN.pg2 body main.daylog .histitem details.hist:not(#z):not(#y):not(#x):not(.fx),html.lgN.pg2 body main.daylog .histitem .fxi:not(#z):not(#y){background:var(--uv) #000!important}
@@ -2813,6 +2815,7 @@ window.HIST_MS=1700;/* korábbi edzés lenyitásának ideje (ms) */
 window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   var se=document.scrollingElement||document.documentElement,main=d.closest("main"),it=d.closest(".histitem")||d,cl=bd.parentNode,op=!d.open,
     KO=d.classList.contains("kor"),DW=KO||d.classList.contains("dynwarm"),DU=op&&!DW?HIST_MS:1150,EZ="cubic-bezier(.45,0,.2,1)",F=__fx(DU,EZ),o0=main.__offs(),AN=[],s0,D=0,v0,v1,cs=getComputedStyle(d),bg=cs.background,bs=cs.boxShadow;
+  var KP=KO?null:d.closest(".kor"),k0=KP?KP.offsetHeight:0,kcs=KP?getComputedStyle(KP):null,kbg=KP?kcs.background:"",kbs=KP?kcs.boxShadow:"",KB=null;/* a korábbi edzések táblája együtt nő a benne nyíló edzéssel */
   main.__glide(0);s0=se.scrollTop;v0=d.offsetHeight;
   if(op){d.open=true;v1=d.offsetHeight;
     /* a lenyitott edzés teljesen a képernyőn legyen */
@@ -2823,11 +2826,12 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   for(var e=it;e&&e!==main;e=e.parentNode){var n=e.nextElementSibling;while(n){if(n.offsetHeight)AN.push(F.mv(n,v0-v1,0));n=n.nextElementSibling}}
   d.classList.add("fx");it.classList.add("fxo");
   var B=F.box(d,v0,v1,bg,bs,bs);AN=AN.concat(F.clip(cl,v0,v1));
+  if(KP){var k1=KP.offsetHeight;KP.classList.add("fxk");KB=F.box(KP,k0,k1,kbg,kbs,kbs)}
   if(op&&DW)[].forEach.call(bd.querySelectorAll(KO?".histitem":".dwr, p"),function(x,k){AN.push(x.animate([{opacity:0},{opacity:1}],{duration:DU*.62,delay:DU*.12+k*DU*.07,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"}))});
   else if(op)window.__histOpen(d,bd);
   else{AN.push(cl.animate([{opacity:1},{opacity:0}],{duration:DU*.8,easing:"cubic-bezier(.5,.1,.75,.8)",fill:"both"}));var ln=bd.querySelector(":scope > .hline");if(ln)AN.push(ln.animate([{transform:"scaleY(1)"},{transform:"scaleY(0)"}],{duration:DU,easing:EZ,fill:"both"}))}
   main.__glide(D+o0,DU,EZ);
-  var fin=0,done=function(){if(fin)return;fin=1;if(!op){d.open=false;d.style.height="";d.style.boxSizing=""}AN.forEach(function(a){a.cancel()});B.remove();d.classList.remove("fx");it.classList.remove("fxo");delete d.dataset.anim};
+  var fin=0,done=function(){if(fin)return;fin=1;if(!op){d.open=false;d.style.height="";d.style.boxSizing=""}AN.forEach(function(a){a.cancel()});B.remove();if(KB){KB.remove();KP.classList.remove("fxk")}d.classList.remove("fx");it.classList.remove("fxo");delete d.dataset.anim};
   d.animate([{outlineOffset:"0px"},{outlineOffset:"0px"}],{duration:DU+30}).onfinish=done;setTimeout(done,DU+350)};
 
 /* ── 5.3 · a bemelegítés/levezetés lenyitása a lassú, lágy mozgással ── */
