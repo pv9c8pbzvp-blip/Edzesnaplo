@@ -1586,6 +1586,11 @@ html.lgN.pg2 body main.daylog .bar .mt{font-weight:300!important;text-shadow:non
 html.lgN.pg2 body main.daylog .bar button:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
 html.lgN.pg2 #kpad .kgrid .d:not(#z):not(#y){font-weight:300!important;text-shadow:none!important;-webkit-mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);mask-image:linear-gradient(#000 9px,rgba(0,0,0,0.42) 20px);}
 html.lgN.pg2 body main.daylog .msg .ml>span:not(#z):not(#y),html.lgN.pg2 body main.daylog .msg .mh:not(#z):not(#y){font-weight:300!important;text-shadow:none!important}
+/* GYAKORLATOK: csukva csak szöveg (nincs tábla, nincs vonal), egyedül a kinyitott gyakorlat üvegtábla; mozgás közben az üveg lágyan dereng fel és halványul el (openEx). Hiányzó adatnál a csukott gyakorlat alatt piros vonal van */
+html.lgN.pg2 body main.daylog section.ex:is(.shut,.shutting):not(#z):not(#y):not(#x):not(#w){margin:0!important;background:none!important;box-shadow:none!important}
+html.lgN.pg2 body main.daylog section.ex.shut:not(#z):not(#y):not(#x):not(#w)::after{display:none!important}
+html.lgN.pg2 body main.daylog section.ex.shut:has(.invalid):not(#z):not(#y):not(#x):not(#w)::after{display:block!important;inset:auto 22% 2px!important;height:1px!important;padding:0!important;border-radius:0!important;-webkit-mask:none!important;mask:none!important;background:linear-gradient(90deg,transparent,#FF5464,transparent)!important}
+html.lgN.pg2 body main.daylog section.ex:not(.shut):not(.shutting):not(#z):not(#y):not(#x):not(#w){margin:4px 0 10px!important}
 /* KORÁBBI EDZÉSEK: csak a felirat látszik (ugyanolyan, mint a Levezetés), koppintásra jelenik meg alatta az utolsó öt edzés */
 .kor[hidden]{display:none!important}.kor>summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent;text-shadow:none!important}.kor>summary::-webkit-details-marker{display:none}
 html.lgN.pg2 body main.daylog .kor{position:relative;margin:0;padding:14px 0 calc(15px + var(--sab)*.5);text-align:center}
@@ -2483,8 +2488,8 @@ function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.crea
     var eL=e0-$("list").getBoundingClientRect().bottom-D;if(Math.abs(eL)>.3)after.forEach(function(x){if(x.offsetHeight)AN.push(mv(x,eL,0))});
     function bgOf(c){return getComputedStyle(c).background}
     if(A){var ta=getComputedStyle(A).boxShadow,ba=bgOf(A);A.classList.remove("shut");A.classList.add("shutting","fx");A.style.height=a1+"px";var xa=A.querySelector(".exb");
-      FX.push(fxBox(A,a0,a1,ba,sa,ta));AN=AN.concat(fxClip(xa,a0,a1,xt-(xa.offsetTop+A.clientTop)));AN.push(xa.animate([{opacity:1},{opacity:0}],{duration:DU*.9,easing:"cubic-bezier(.5,.1,.75,.8)",fill:"both"}))/* végig a dobozzal együtt halványul, hogy ne legyen üres */}
-    if(B){var tb=getComputedStyle(B).boxShadow,bb=bgOf(B);B.classList.add("fx");var xb=B.querySelector(".exb");FX.push(fxBox(B,b0,b1,bb,sb,tb));AN=AN.concat(fxClip(xb,b0,b1));
+      var fa=fxBox(A,a0,a1,ba,sa,ta);FX.push(fa);AN.push(fa.animate([{opacity:1},{opacity:0}],{duration:DU*.9,easing:"cubic-bezier(.4,0,.6,1)",fill:"both"}));AN=AN.concat(fxClip(xa,a0,a1,xt-(xa.offsetTop+A.clientTop)));AN.push(xa.animate([{opacity:1},{opacity:0}],{duration:DU*.9,easing:"cubic-bezier(.5,.1,.75,.8)",fill:"both"}))/* végig a dobozzal együtt halványul, hogy ne legyen üres */}
+    if(B){var tb=getComputedStyle(B).boxShadow,bb=bgOf(B);B.classList.add("fx");var xb=B.querySelector(".exb");var fb=fxBox(B,b0,b1,bb,sb,tb);FX.push(fb);AN.push(fb.animate([{opacity:0},{opacity:1}],{duration:DU*.6,easing:"cubic-bezier(.3,0,.4,1)",fill:"both"}));AN=AN.concat(fxClip(xb,b0,b1));
       /* a tartalom sorban, fentről lefelé dereng fel, a nyílással együtt */
       [].forEach.call(xb.children,function(x,q){var to=x.classList.contains("dim")?.26:1;AN.push(x.animate([{opacity:0},{opacity:to}],{duration:DU*.62,delay:DU*.16+q*DU*.055,easing:"cubic-bezier(.3,0,.4,1)",fill:"backwards"}))})}
     glide(g0);
