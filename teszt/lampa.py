@@ -1,4 +1,4 @@
-# A háttérfény képe (index.html: --lf, --lf/--ln html.sat alatt). Futtatás: python3 lampa.py 1.0 4.6 → lampa*.webp; base64-ként kerül az index.html-be. Ha a rúd feljebb kerül (y<50), a lampa_f/lampa_n képet a TM/TN görbével kell kiegyenlíteni.
+
 import numpy as np, sys
 from scipy.ndimage import gaussian_filter as gf
 from PIL import Image
@@ -12,7 +12,7 @@ def render(expo=1.0,wall=1.0,lamp=True):
     y,x=np.mgrid[0:h,0:w].astype(np.float32); x=(x+.5)/S; y=(y+.5)/S
     # --- a fal megvilágítása: a cső pontjainak összege (Lambert + távolság négyzete)
     E=np.zeros((h//S,w//S),np.float64); yy,xx=np.mgrid[0:H,0:W]+.5; yy=yy-LY
-    for z,k,ny in ((9,1.0,.93),(26,1.35,.95),(70,1.2,.97)):      # közeli súroló fény + távolabbi, lágyabb rész (szórt fény)
+    for z,k,ny in ((9,.42,.93),(26,.85,.95),(70,1.3,.97)):      # közeli súroló fény + távolabbi, lágyabb rész (szórt fény)
         nz=np.sqrt(1-ny*ny); acc=np.zeros_like(E)
         for s in np.linspace(-LL/2+3,LL/2-3,121):
             dx=xx-(CX+s); r2=dx*dx+yy*yy+z*z; ce=np.maximum(0,yy*ny+z*nz)
@@ -33,7 +33,7 @@ def render(expo=1.0,wall=1.0,lamp=True):
         e=aa(rr(CX,LY-.9,LL/2-1.5,.95,.95)); ex=np.clip((LL/2-1.5-np.abs(x-CX))/16,0,1); em=(5.5+4.5*smooth(0,1,ex))*(1+.18*np.exp(-((y-(LY-.5))/.8)**2))
         img=img*(1-e[...,None])+(e*em)[...,None]*np.array([1.0,1.0,1.0])
         # a kamera/szem káprázása (bloom) több léptékben
-        src=e*em; bl=sum(k*gf(src,s*S) for s,k in ((1.3,.10),(3.5,.055),(9,.034),(24,.020)))
+        src=e*em; bl=sum(k*gf(src,s*S) for s,k in ((1.3,.085),(3.5,.036),(9,.016),(24,.010)))
         img+=bl[...,None]*np.array([.97,.99,1.05])
     img*=expo
     v=1-np.exp(-1.25*img); v=np.where(v<=.0031308,12.92*v,1.055*np.maximum(v,1e-9)**(1/2.4)-.055)
