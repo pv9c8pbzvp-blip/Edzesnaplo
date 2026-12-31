@@ -757,6 +757,8 @@ details.hist>summary,.histitem{-webkit-tap-highlight-color:transparent}
    ════════════════════════════════════════════════════════════════════════════ */
 #fntop{position:fixed;left:0;right:0;top:calc(var(--sat) + 14px);z-index:5;display:flex;flex-direction:column;align-items:center;font-size:13px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:#d6dce4;pointer-events:none;text-align:center}
 #fntop>*{margin-top:0;white-space:nowrap}
+/* ujjnyi (46 px) láthatatlan érintési sáv a vékony KONTROLL felirat körül; a kinézetet nem változtatja */
+#fntop.act::after{content:"";position:absolute;left:50%;width:240px;margin-left:-120px;top:50%;height:46px;margin-top:-23px}
 #fntop.act{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent}
 #bsheet{position:fixed;inset:0;z-index:200;display:none}
 #bsheet.on{display:block}
@@ -2097,7 +2099,7 @@ positionTodayDate();
   fel=function(){document.documentElement.classList.remove("toltes")};
  if(!L||L.style.display==="none"||window.__TLEP){kesz.then(fel);return}/* __TLEP: a teszt-léptető intró nélkül tölt újra */
  positionTodayDate();var h=L.querySelector("h1"),txt=h.textContent.toUpperCase(),sp=document.createElement("div"),W=650;sp.id="splash";
- /* a nyitókép a kijelző valódi magasságához igazodik (lásd __VH), így a felirat és a vonal nem ugrál, ha az iPhone menet közben más magasságot mond */var VH0=window.__VH();if(VH0===screen.height){sp.style.bottom="auto";sp.style.height=VH0+"px"}
+ /* a nyitókép a kijelző valódi magasságához igazodik (lásd __VH), így a felirat és a vonal nem ugrál, ha az iPhone menet közben más magasságot mond */var VH0=window.__VH();sp.style.bottom="auto";sp.style.height=VH0+"px";
  B.classList.add("splashing");
  var hls=(parseFloat(getComputedStyle(h).letterSpacing)||0)/(parseFloat(getComputedStyle(h).fontSize)||10);
  sp.innerHTML='<div class="gl"></div><div class="sx c3" style="animation-delay:380ms;letter-spacing:0;padding-left:0">'+txt.split("").map(function(c){return "<span>"+c+"</span>"}).join("")+'</div>';B.appendChild(sp);
@@ -2146,7 +2148,11 @@ positionTodayDate();
     /* végig egyetlen felirat repül (sx); az s2 csak a méréshez kell, nem látszik – két egymáson lévő feliratnál a betűk duplán látszottak */s2.style.visibility="hidden";
     /* a vonalak ugyanúgy transformmal repülnek, mint a felirat: left/top-pal az iPhone-on egy képkockát (max. ~18 px) késtek mögötte */
     var dpr=window.devicePixelRatio||1,Lyr=Math.round(Ly*dpr)/dpr;
-    ds.forEach(function(d,n){var l0=parseFloat(d.style.left),t0=parseFloat(d.style.top),w0=parseFloat(d.style.width);d.style.transition="transform .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.transform="translate3d("+(Lx[n]-l0)+"px,"+(Lyr-t0)+"px,0) scaleX("+lwF/w0+")";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow})},670);
+    ds.forEach(function(d,n){var l0=parseFloat(d.style.left),t0=parseFloat(d.style.top),w0=parseFloat(d.style.width);d.style.transition="transform .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.transform="translate3d("+(Lx[n]-l0)+"px,"+(Lyr-t0)+"px,0) scaleX("+lwF/w0+")";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow});
+    /* ha az iPhone repülés közben pontosítja a kijelző magasságát, a főoldali felirat helye változik: a repülő felirat és a két vonal lágyan az új helyre tart, nem a régire érkezik (különben a végén ugrana egyet) */
+    var hy0=hb.top,hy=hy0;window.__introCel=function(){var y=h.getBoundingClientRect().top;if(Math.abs(y-hy)<.3)return;hy=y;sp.__landed=false;var dy=y-hy0,E2="transform .6s cubic-bezier(.25,.6,.3,1)";
+     sx.style.transition=E2;sx.style.transform="translate("+tx1+"px,calc(-50% + "+(ty1+dy)+"px)) scale("+k1+")";
+     ds.forEach(function(d,n){d.style.transition=E2+",opacity .6s ease";d.style.transform="translate3d("+(Lx[n]-parseFloat(d.style.left))+"px,"+(Math.round((Ly+dy)*dpr)/dpr-parseFloat(d.style.top))+"px,0) scaleX("+lwF/parseFloat(d.style.width)+")"})}},670);
   },1350+W-250);
  W+=420;
  var swapped=false;function swap(){if(swapped)return;swapped=true;
@@ -2154,9 +2160,11 @@ positionTodayDate();
   /* a főoldal fentről lefelé, sorban, lágyan jön elő, mintha a lámpa fénye érné el (összesen kb. 1,2 mp) */
   [["#fntop",0],["#todaydate .y",60],["#todaydate .md",130],["#todaydate .w",200],[".day",270],["#footnote",620]].forEach(function(q){[].forEach.call(L.querySelectorAll(q[0]),function(e,n){if(e.animate)e.animate([{opacity:0},{}],{duration:620,delay:q[1]+n*110,easing:"cubic-bezier(.35,0,.3,1)",fill:"backwards"})})});
   if(window.__tileSheen)window.__tileSheen(0);
-  sp.remove();
+  /* a repülő felirat nem egyik kockáról a másikra tűnik el: a kettő 0,24 mp alatt átúszik egymásba, végig egyforma fényességgel, így a csere nem látszik */
+  window.__introCel=null;sp.style.pointerEvents="none";[].forEach.call(sp.querySelectorAll(".lh,.gl"),function(e){e.remove()});
+  if(h.animate&&sp.animate){h.animate([{filter:"opacity(0)"},{filter:"opacity(.72)",offset:.5},{filter:"opacity(1)"}],{duration:240})/* filter, mert a felirat opacity-je !important */;sp.animate([{opacity:1},{opacity:.72,offset:.5},{opacity:0}],{duration:240,fill:"both"}).onfinish=function(){sp.remove()};setTimeout(function(){sp.remove()},900)}else sp.remove();
   setTimeout(function(){B.classList.remove("splashdone")},1300)}
- sp.addEventListener("transitionend",function(e){if(e.propertyName==="transform"&&e.target.classList.contains("sx")){sp.__landed=true;if(sp.__want)swap()}});
+ sp.addEventListener("transitionend",function(e){if(e.propertyName==="transform"&&e.target.classList.contains("c3")){sp.__landed=true;if(sp.__want)swap()}});
   setTimeout(function(){if(sp.__landed)swap();else{sp.__want=true;setTimeout(swap,1200)}},2230+W);
  });
 })();
@@ -2175,7 +2183,13 @@ positionTodayDate();
   setTimeout(function(){pass=true;try{el.click()}finally{pass=false}},el.matches(".day")?420:360)},true);
 })();
 (function(){
-  function re(){try{positionTodayDate()}catch(e){}}
+  /* újraszámolás: intró közben a repülő felirat követi az új helyet; ha a főoldal már látszik, minden lágyan csúszik a helyére, nem ugrik */
+  function re(){var L=document.getElementById("view-launcher"),E=[document.getElementById("fntop"),document.getElementById("todaydate"),document.querySelector(".launchergroup"),document.getElementById("footnote"),document.getElementById("fejbtn")],
+    lat=L&&L.animate&&getComputedStyle(L).display!=="none"&&!document.body.classList.contains("splashing")&&!document.documentElement.classList.contains("toltes"),
+    T=lat?E.map(function(e){return e?e.getBoundingClientRect().top:0}):null;
+   try{positionTodayDate()}catch(e){}
+   if(window.__introCel)window.__introCel();
+   if(T)E.forEach(function(e,i){if(!e)return;var d=T[i]-e.getBoundingClientRect().top;if(Math.abs(d)>.5&&Math.abs(d)<140)e.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:600,easing:"cubic-bezier(.3,.1,.2,1)"})})}
   var t=0;function soon(){clearTimeout(t);t=setTimeout(re,60)}
   window.addEventListener("resize",soon);window.addEventListener("orientationchange",function(){setTimeout(re,350)});
   window.addEventListener("load",re);window.addEventListener("pageshow",re);
