@@ -828,7 +828,7 @@ html #view-launcher *:not(.fshine):not(#z):not(#y),html #fntop .m2{text-shadow:0
 #bsheet.fl .tbig{margin-top:16px}
 #bsheet .tch .on b{color:#e2c16f}
 #bsheet .tbig{display:flex;justify-content:center;margin-top:22px}
-#bsheet .tch button{position:relative}
+#bsheet .tch button{position:relative}#bsheet .tch button>b,#bsheet .tch button>em{translate:0 1.4px}/* a két sor pontosan a csempe közepén */#bsheet .tbig .tpm::after{content:"";position:absolute;inset:-7px;border-radius:50%}/* − és +: 48 px-es láthatatlan érintési kör */
 #bsheet .kwh.miss{animation:kmissT 1.4s ease-in-out 2}
 @keyframes ksav{0%,100%{opacity:0}50%{opacity:1}}#bsheet .tch button.sav::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(150,200,255,.95);box-shadow:0 0 14px rgba(150,200,255,.55),inset 0 0 12px rgba(150,200,255,.25);opacity:0;animation:ksav 1.4s ease-in-out 2}@keyframes ksavT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.55)}50%{color:#96c8ff;-webkit-text-fill-color:#96c8ff;text-shadow:0 0 12px rgba(150,200,255,.85)}}#bsheet .kwh.sav{animation:ksavT 1.4s ease-in-out 2}@keyframes kmissT{0%,100%{color:#d6dce4;text-shadow:0 0 10px rgba(214,220,228,.65)}50%{color:#ff5464;-webkit-text-fill-color:#ff5464;text-shadow:0 0 12px rgba(255,84,100,.8)}}
 @keyframes kmissx{from{opacity:var(--mo,1)}to{opacity:0}}#bsheet .tch button.missx::after{content:"";position:absolute;inset:-1px;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(255,84,100,.95);box-shadow:0 0 14px rgba(255,84,100,.55),inset 0 0 12px rgba(255,84,100,.25);opacity:0;animation:kmissx .26s ease-out 1}
@@ -3286,9 +3286,9 @@ window.__poV=1;
         ks.forEach(function(k){var v=num(VAL[k]);if(v==null&&pm[k]!=null)v=pm[k];
           if(v==null||(k==="w"?(v<25||v>300):(v<10||v>250)))bad.push(k);else nv[k]=Math.round(v*10)/10});
         if(bad.length){window.__kdraw(bad);return}
-        if(nv.w!=null){var WW=ld("body.w",{});WW[d]=nv.w;if(!sv("body.w",WW)){sh.querySelector(".err").textContent="Hiba";return}if(window.__kBW)window.__kBW[d]=nv.w;VAL.w=f1(nv.w)}
+        if(nv.w!=null){var WW=ld("body.w",{});WW[d]=nv.w;if(!sv("body.w",WW)){sh.querySelector(".err").textContent="Nem sikerült menteni";return}if(window.__kBW)window.__kBW[d]=nv.w;VAL.w=f1(nv.w)}
         var mk2=ks.filter(function(k){return k!=="w"});
-        if(mk2.length){M=ld("body.m",{});var o=Object.assign({},M[d]||{});mk2.forEach(function(k){o[k]=nv[k]});M[d]=o;if(!sv("body.m",M)){sh.querySelector(".err").textContent="Hiba";return}cm=o;mk2.forEach(function(k){VAL[k]=f1(nv[k])})}
+        if(mk2.length){M=ld("body.m",{});var o=Object.assign({},M[d]||{});mk2.forEach(function(k){o[k]=nv[k]});M[d]=o;if(!sv("body.m",M)){sh.querySelector(".err").textContent="Nem sikerült menteni";return}cm=o;mk2.forEach(function(k){VAL[k]=f1(nv[k])})}
         sh.__sat=performance.now();sh.__wrn=0;ks.forEach(function(k){TOUCH[k]=0});
         sv("body.last",{on:today(),d:di,m:WO?"w":""});
         try{renderCycleDay();positionTodayDate()}catch(x){}
