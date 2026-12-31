@@ -852,7 +852,7 @@ html #view-launcher *:not(.fshine):not(#z):not(#y),html #fntop .m2{text-shadow:0
 #bsheet .ttk{position:absolute;left:0;top:0;height:74px;will-change:transform;background:linear-gradient(90deg,rgba(214,220,228,.53) 1px,transparent 1px) 0 6px/60px 34px repeat-x,linear-gradient(90deg,rgba(214,220,228,.3) 1px,transparent 1px) 0 6px/30px 22px repeat-x,linear-gradient(90deg,rgba(214,220,228,.23) 1px,transparent 1px) 0 6px/6px 13px repeat-x}
 #bsheet .ttk span{position:absolute;top:46px;width:30px;margin-left:-15px;text-align:center;font-size:10px;color:rgba(214,220,228,.53);letter-spacing:.04em}
 #bsheet .tmid{position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:46px;border-radius:1px;background:#e2c16f;box-shadow:0 0 10px rgba(226,193,111,.7);pointer-events:none}
-body.splashing #fntop{visibility:hidden}
+body.splashing #fntop,body.splashing #ktb{visibility:hidden}
 body.splashdone #fntop{animation:fdI .5s ease-out}
 #bsheet.kc4.gx3 .tch button,#bsheet.kc4.gx3 .tpm,#bsheet.kc4.gx3 .save{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(214,220,228,.045)!important}
 /* Naptár- és Kontroll-kártya: sötét alap, hogy a főoldal elmosott feliratai (PUSH, PULL, LEGS) ne üssenek át foltként */
@@ -1920,13 +1920,14 @@ function clean(k,v,d){var n=0,o;
     if(k==="body.w"){o={};for(var q in v){if(DRE.test(q)&&okN(v[q]))o[q]=v[q];else n++}return [o,n]}
     if(k==="body.m"){o={};for(var q2 in v){if(!DRE.test(q2)||!isO(v[q2])){n++;continue}var r={};for(var f in v[q2]){if(okN(v[q2][f]))r[f]=v[q2][f];else n++}o[q2]=r}return [o,n]}}
   return [v,0]}
-function ld(k,d){var v;try{v=localStorage.getItem(k)}catch(e){return d}if(!v)return d;
+function ld(k,d){if(window.__KT)return k in __KT?JSON.parse(JSON.stringify(__KT[k])):d;/* NAPTÁR-TESZT */var v;try{v=localStorage.getItem(k)}catch(e){return d}if(!v)return d;
   try{v=JSON.parse(v)}catch(e){dataWarn(k,"Sérült adat (olvashatatlan) – kihagyva");return d}
   var c=clean(k,v,d);if(c[1])dataWarn(k,"",c[1]);return c[0]}
 function repaintFix(el){if(!el)return;el.style.opacity=".999";requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity="";setTimeout(function(){el.style.opacity=".999";requestAnimationFrame(function(){el.style.opacity=""})},120)})})}
-function sv(k,v){var d=/\.hist$|^cycle\.(miss|fwd)$/.test(k)?[]:/^body\.[wm]$/.test(k)?{}:null;if(d){var c=clean(k,v,d);if(c[1]){DWN["sv"+k]=0;dataWarn("sv"+k,"Nem mentettem: hibás adat");return false}}
+function sv(k,v){if(window.__KT)return true;/* NAPTÁR-TESZT */var d=/\.hist$|^cycle\.(miss|fwd)$/.test(k)?[]:/^body\.[wm]$/.test(k)?{}:null;if(d){var c=clean(k,v,d);if(c[1]){DWN["sv"+k]=0;dataWarn("sv"+k,"Nem mentettem: hibás adat");return false}}
   try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
-function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function maDatum(){var n=window.__KTn;if(!n)return new Date();var p=n.split("-");return new Date(+p[0],+p[1]-1,+p[2],12)}/* NAPTÁR-TESZT: __KTn a próbához beállított nap */
+function today(){var d=maDatum();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
 function fmt(d){var p=d.split("-");return p.length==3?p[0]+". "+p[1]+". "+p[2]+".":d}
 </script>
@@ -1992,6 +1993,7 @@ window.__finishBack=function(pg){(function(){pg.classList.remove("vout");
     launcher.classList.remove("lin");window.__launcherIn(0);
     })()};
 function renderCycleDay(){
+  if(window.__KT)return;/* NAPTÁR-TESZT */
   var el=document.getElementById("footnote");if(!el)return;
   var t=todayIdx();
   clearInterval(window.FNALT);
@@ -2204,7 +2206,7 @@ positionTodayDate();
   (function(){var K=function(){return safeT()+"|"+safeB()+"|"+(window.__VH?__VH():innerHeight)+"|"+innerWidth},k0=K(),ck=function(){var k=K();if(k!==k0){k0=k;re()}};
    if(window.ResizeObserver)try{new ResizeObserver(ck).observe(SAFE,{box:"border-box"})}catch(e){}
    [4500,8000,15000].forEach(function(t){setTimeout(ck,t)})})();
-  var day=today();function chk(){if(today()!==day){day=today();re();if(window.__kalH&&__kalH.ujNap)__kalH.ujNap()}}
+  var day=today();function chk(){if(!window.__KT&&today()!==day){day=today();re();if(window.__kalH&&__kalH.ujNap)__kalH.ujNap()}}
   (function atMidnight(){var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1,0,0,0,200);setTimeout(function(){chk();atMidnight()},m-n)})();
   setInterval(chk,20000);
 })();
@@ -2276,15 +2278,15 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
  function go(x){if(bOpen())return false;var y=Y,m=M+x;if(m<0){m=11;y--}if(m>11){m=0;y++}
   var st=CYCLE_START?new Date(CYCLE_START+"T00:00:00"):new Date(),my=st.getFullYear(),mm=st.getMonth();
   if(y<my||(y===my&&m<mm))return false;
-  var nw=new Date();if((y-nw.getFullYear())*12+(m-nw.getMonth())>12)return false;
+  var nw=maDatum();if((y-nw.getFullYear())*12+(m-nw.getMonth())>12)return false;
   swap(x,function(){Y=y;M=m;draw()});return true}
- var H=window.__kalH={};H.isNow=function(){var n=new Date();return Y===n.getFullYear()&&M===n.getMonth()};
+ var H=window.__kalH={};H.isNow=function(){var n=maDatum();return Y===n.getFullYear()&&M===n.getMonth()};
  /* éjfél nyitott naptárral: a „mai nap” kékje átúszik az új napra; a nyitott részlet és a kiválasztott nap marad */
  H.ujNap=function(){if(!ov.classList.contains("on"))return;var s=gr.querySelector(".sel"),i=s&&s.dataset.iso;draw();
   if(i){var c=gr.querySelector('div[data-iso="'+i+'"]');if(c)c.classList.add("sel")}
   gr.querySelectorAll(".tdc .n").forEach(function(n){if(n.animate)n.animate([{opacity:0},{opacity:1}],{duration:900,easing:"ease-in-out"})});if(H.maNow)H.maNow()};
  window.openKal=function(){if(H.maPre)H.maPre();if(H.detClose)H.detClose();
-  var n=new Date();if(window.__kalPick&&window.__kalPick.sel){var q=window.__kalPick.sel.split("-");n=new Date(+q[0],+q[1]-1,1)}Y=n.getFullYear();M=n.getMonth();draw();ov.classList.add("on");
+  var n=maDatum();if(window.__kalPick&&window.__kalPick.sel){var q=window.__kalPick.sel.split("-");n=new Date(+q[0],+q[1]-1,1)}Y=n.getFullYear();M=n.getMonth();draw();ov.classList.add("on");
   if(H.anim)H.anim();if(H.yr)H.yr();if(H.maNow)H.maNow()};
  window.__kalPickOpen=function(sel,cb,anchor,min){/* min: ennél korábbi nap szürke és nem választható */window.__kalPick={sel:sel,cb:cb,min:min||""};window.__kalAnchor=anchor||null;ov.classList.add("pick");window.openKal()};
  gr.addEventListener("click",function(e){var PK=window.__kalPick;if(!PK)return;var c=e.target.closest("div[data-iso]");if(!c||c.classList.contains("kfu"))return;e.stopPropagation();
@@ -2292,7 +2294,7 @@ window.__mx={step:function(box,els,fn){var br=box.getBoundingClientRect();(box._
   setTimeout(function(){window.__kalClose&&window.__kalClose()},260)},true);
  document.getElementById("kprev").addEventListener("click",function(){go(-1)});
  document.getElementById("knext").addEventListener("click",function(){go(1)});
- document.getElementById("kma").addEventListener("click",function(){if(bOpen())return;var n=new Date(),d=(n.getFullYear()-Y)*12+(n.getMonth()-M);
+ document.getElementById("kma").addEventListener("click",function(){if(bOpen())return;var n=maDatum(),d=(n.getFullYear()-Y)*12+(n.getMonth()-M);
   if(!d)return;window.__maGo({box:ov.querySelector(".box"),grid:gr,title:document.getElementById("kttl"),d:d,ty:n.getFullYear(),tm:n.getMonth(),cy:Y,cm:M,set:function(y,m){Y=y;M=m;draw()}})});
  ov.addEventListener("click",function(e){if(e.target===ov)ov.classList.remove("on")});
  var sx=null,sy=0;gr.addEventListener("touchstart",function(e){sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
@@ -2353,7 +2355,7 @@ document.addEventListener("touchmove",function(e){if(!document.querySelector("#k
   "Melltámasztós evezés (30°)":"Evezés","Ferdepados bicepsz kézisúlyzóval (60°)":"Ferde bicepsz","Kalapács hajlítás csigán":"Kalapács","Guggolás súllyal":"Guggolás","Combhajlítás állva csigán":"Combhajlítás","Hasprés csigán":"Hasprés","Lábemelés függeszkedve":"Lábemelés"};
  function hist(k){return ld(k+"log.hist",[])}
  function vanMentes(c){var v=c.dataset.v,k=v==="Push"?"push":(v==="Pull"||v==="Pull+Z2")?"pull":v==="Legs"?"legs":null;return !!k&&hist(k).some(function(o){return o.date===c.dataset.iso})}
- function build(cell){var iso=cell.dataset.iso,v=cell.dataset.v,p=iso.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),t0=new Date();t0.setHours(0,0,0,0);
+ function build(cell){var iso=cell.dataset.iso,v=cell.dataset.v,p=iso.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),t0=maDatum();t0.setHours(0,0,0,0);
   var diff=Math.round((dt-t0)/86400000),rel=diff===0?"ma":diff===1?"holnap":diff===-1?"tegnap":diff>0?diff+" nap múlva":(-diff)+" napja";
   var name=v==="K"?"Kimaradt":v==="Pull+Z2"?"Pull + Z2":v==="Zone 2"?"Zone 2":v==="Rest"?"Pihenő":v,col=COL[v]||"#d6dce4";
   var h='<div class="hd"><div class="num">'+dt.getDate()+'</div><div class="dd">'+HU_MONTHS[dt.getMonth()]+" "+dt.getDate()+". · "+HU_D[dt.getDay()]+'</div><div class="tt" style="color:'+col+'">'+name+'</div>'+(cell.classList.contains("dl")?'<div class="dlt">Deload</div>':'')+'</div>';
@@ -3622,7 +3624,7 @@ addEventListener("resize",function(){layoutCycle()});
     document.querySelectorAll(".tpulse").forEach(function(e){e.style.fill="rgba(214,220,228,"+(.3+.7*wd).toFixed(3)+")"});
     var a2=document.querySelector(".tpulse2")?(.45+.55*wd).toFixed(3):"1";document.querySelectorAll("#tsweepc").forEach(function(g){var st=g.querySelectorAll("stop");[0,1,3,4].forEach(function(i){if(st[i])st[i].setAttribute("stop-opacity",a2)})})}
   /* főoldal: a mai edzéshez vivő gomb (Push / Pull / Legs) felirata ugyanígy csillog */
-  function markDay(){var t=typeof todayIdx==="function"?todayIdx():-1,v=null;try{if(t>=0)v=plan(t)[t]}catch(e){}
+  function markDay(){if(window.__KT)return;/* NAPTÁR-TESZT */var t=typeof todayIdx==="function"?todayIdx():-1,v=null;try{if(t>=0)v=plan(t)[t]}catch(e){}
     var k=v&&/^Push/.test(v)?"push":v&&/^Pull/.test(v)?"pull":v&&/^Legs/.test(v)?"legs":"";
     document.querySelectorAll("#view-launcher .day").forEach(function(b){var on=b.dataset.target===k,nm=b.querySelector(".nm");if(!nm)return;var ov=nm.querySelector(".fshine");
       if(on){var txt="";nm.childNodes.forEach(function(n){if(n!==ov)txt+=n.textContent});if(!ov){ov=document.createElement("span");ov.className="fshine";ov.setAttribute("aria-hidden","true");nm.appendChild(ov)}if(ov.textContent!==txt)ov.textContent=txt;b.classList.add("tshn")}
@@ -5209,6 +5211,23 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
   else if(k==="Enter"||k==="Tab"){next();e.preventDefault()}else if(k==="Escape"){close();e.preventDefault()}});
 })();
 </script>
+<style>#ktb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 4px);z-index:6;display:flex;align-items:center;gap:2px}#ktb button{height:44px;min-width:52px;padding:0;border:0;background:none;color:#96C8FF;font:300 24px/1 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#ktb button:active{opacity:.5}#ktb .k{width:176px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#ktb b{font:400 13px/1 -apple-system,system-ui,sans-serif;color:#96C8FF}#ktb i{font:400 10px/1 -apple-system,system-ui,sans-serif;color:#8b929c;font-style:normal}</style>
+<script>/* NAPTÁR-TESZT (ideiglenes): a főoldal alján ‹ név ›: a nyilak a helyzetet választják, a név megnyitja a Naptárt kitalált edzésekkel és nappal. Közben az ld/sv csak a memóriát (__KT) látja, a „ma” a __KTn; bezáráskor minden visszaáll. A végén ki kell venni (keresés: NAPTÁR-TESZT, ktb, __KT) */
+(function(){var L=document.getElementById("view-launcher"),K=document.getElementById("kal");if(!L||!K)return;
+ /* [név, hányadik nap a „ma”, kihagyott napok, előre dolgozott napok, "ma": a mai is el van mentve, "ures": nincs mentett edzés, "ejfel": a kinyílás után 4 mp-cel éjfél] */
+ var T=[["Átlagos hónap",52],["Mai edzés elmentve",49,[],[],"ma"],["Deload hónap",86],["Kihagyott nap",53,[50]],["Kihagyás, Pull + Z2",105,[99,100]],["Előre dolgoztál",104,[],[102]],["Nincs mentett edzés",52,[],[],"ures"],["6 soros hónap",240],["Kezdő hónap",3],["Éjfél 4 mp múlva",52,[],[],"ejfel"]],i=0,tm=0;
+ var W={Push:[70,28,42.5,11,13,22.5,27.5],Pull:[62.5,28,30,17.5,12,17],Legs:[80,22,70,45,30,60,35,5]};
+ var b=document.createElement("div");b.id="ktb";b.innerHTML='<button type="button" aria-label="Előző">‹</button><button type="button" class="k"><b></b><i></i></button><button type="button" aria-label="Következő">›</button>';
+ var B=b.querySelectorAll("button");function nev(){b.querySelector("b").textContent=T[i][0];b.querySelector("i").textContent="Naptár teszt "+(i+1)+" / "+T.length}nev();
+ [0,2].forEach(function(n){B[n].addEventListener("click",function(e){e.stopPropagation();i=(i+(n?1:-1)+T.length)%T.length;nev()})});
+ function edzes(ty,d,k){var E=window.EXCFG&&EXCFG[ty];if(!E)return null;var o={date:isoAt(d),st:"17:"+(10+d%4*5),s:{},w:{}},m=52+d*7%31,t=17*60+10+d%4*5+m;dl=isDeload(o.date,ty);o.dur=String(m);if(dl)o.dl=1;o.en=Math.floor(t/60)+":"+String(t%60).padStart(2,"0");
+  E.forEach(function(e,n){var w=String(Math.round((W[ty][n]||20)*(1+k*.012)*(dl?.75:1)*2)/2),lo=+e[2].split("–")[0];o.w[n]=w;for(var q=0;q<e[1]-(dl?1:0);q++)o.s[n+"-"+q]={w:w,r:String(lo+1+(d+n*3+q*2)%3),i:String(1+(d+q)%3)}});return o}
+ function adat(t){var D={"cycle.miss":(t[2]||[]).map(isoAt),"cycle.fwd":(t[3]||[]).map(isoAt),"pushlog.hist":[],"pulllog.hist":[],"legslog.hist":[]};window.__KT=D;if(t[4]==="ures")return;var r=plan(t[1]),c=0;
+  for(var d=0;d<=t[1];d++){if(d===t[1]&&t[4]!=="ma")break;var v=r[d]==="Pull+Z2"?"Pull":r[d];if(!W[v])continue;var o=edzes(v,d,c++/3);if(o)D[v.toLowerCase()+"log.hist"].push(o)}}
+ B[1].addEventListener("click",function(e){e.stopPropagation();if(window.__KT||K.classList.contains("on")||document.body.classList.contains("splashing"))return;var t=T[i];adat(t);window.__KTn=isoAt(t[1]);window.openKal();
+  clearTimeout(tm);if(t[4]==="ejfel")tm=setTimeout(function(){if(!window.__KT||!K.classList.contains("on"))return;window.__KTn=isoAt(t[1]+1);window.__kalH.ujNap()},6000)});
+ new MutationObserver(function(){if(window.__KT&&!K.classList.contains("on")){clearTimeout(tm);window.__KT=null;window.__KTn=null}}).observe(K,{attributes:true,attributeFilter:["class"]});
+ L.appendChild(b)})();</script>
 
 </body>
 
