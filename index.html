@@ -5211,11 +5211,11 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
   else if(k==="Enter"||k==="Tab"){next();e.preventDefault()}else if(k==="Escape"){close();e.preventDefault()}});
 })();
 </script>
-<style>#ktb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 4px);z-index:6;display:flex;align-items:center;gap:2px}#ktb button{height:44px;min-width:52px;padding:0;border:0;background:none;color:#96C8FF;font:300 24px/1 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#ktb button:active{opacity:.5}#ktb .k{width:176px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#ktb b{font:400 13px/1 -apple-system,system-ui,sans-serif;color:#96C8FF}#ktb i{font:400 10px/1 -apple-system,system-ui,sans-serif;color:#8b929c;font-style:normal}</style>
+<style>#ktb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 4px);z-index:6;display:flex;align-items:center;gap:2px}#ktb button{height:44px;min-width:52px;padding:0;border:0;background:none;color:#96C8FF;font:300 24px/1 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#ktb button:active{opacity:.5}#ktb .k{width:210px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#ktb b{font:400 13px/1 -apple-system,system-ui,sans-serif;color:#96C8FF}#ktb i{font:400 10px/1 -apple-system,system-ui,sans-serif;color:#8b929c;font-style:normal}</style>
 <script>/* NAPTÁR-TESZT (ideiglenes): a főoldal alján ‹ név ›: a nyilak a helyzetet választják, a név megnyitja a Naptárt kitalált edzésekkel és nappal. Közben az ld/sv csak a memóriát (__KT) látja, a „ma” a __KTn; bezáráskor minden visszaáll. A végén ki kell venni (keresés: NAPTÁR-TESZT, ktb, __KT) */
 (function(){var L=document.getElementById("view-launcher"),K=document.getElementById("kal");if(!L||!K)return;
  /* [név, hányadik nap a „ma”, kihagyott napok, előre dolgozott napok, "ma": a mai is el van mentve, "ures": nincs mentett edzés, "ejfel": a kinyílás után 4 mp-cel éjfél] */
- var T=[["Átlagos hónap",52],["Mai edzés elmentve",49,[],[],"ma"],["Deload hónap",86],["Kihagyott nap",53,[50]],["Kihagyás, Pull + Z2",105,[99,100]],["Előre dolgoztál",104,[],[102]],["Nincs mentett edzés",52,[],[],"ures"],["6 soros hónap",240],["Kezdő hónap",3],["Éjfél 4 mp múlva",52,[],[],"ejfel"]],i=0,tm=0;
+ var T=[["Átlagos hónap",54,[],[],"ma"],["Mai edzés még nincs elmentve",54],["Deload hónap",85,[],[],"ma"],["Kihagyott nap",55,[50],[],"ma"],["Kihagyás, Pull + Z2",105,[99,100],[],"ma"],["Előre dolgoztál",104,[],[102],"ma"],["Nincs mentett edzés",52,[],[],"ures"],["6 soros hónap",240,[],[],"ma"],["Kezdő hónap",4,[],[],"ma"],["Éjfél 4 mp múlva",52,[],[],"ejfel"]],i=0,tm=0;
  var W={Push:[70,28,42.5,11,13,22.5,27.5],Pull:[62.5,28,30,17.5,12,17],Legs:[80,22,70,45,30,60,35,5]};
  var b=document.createElement("div");b.id="ktb";b.innerHTML='<button type="button" aria-label="Előző">‹</button><button type="button" class="k"><b></b><i></i></button><button type="button" aria-label="Következő">›</button>';
  var B=b.querySelectorAll("button");function nev(){b.querySelector("b").textContent=T[i][0];b.querySelector("i").textContent="Naptár teszt "+(i+1)+" / "+T.length}nev();
@@ -5224,8 +5224,11 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
   E.forEach(function(e,n){var w=String(Math.round((W[ty][n]||20)*(1+k*.012)*(dl?.75:1)*2)/2),lo=+e[2].split("–")[0];o.w[n]=w;for(var q=0;q<e[1]-(dl?1:0);q++)o.s[n+"-"+q]={w:w,r:String(lo+1+(d+n*3+q*2)%3),i:String(1+(d+q)%3)}});return o}
  function adat(t){var D={"cycle.miss":(t[2]||[]).map(isoAt),"cycle.fwd":(t[3]||[]).map(isoAt),"pushlog.hist":[],"pulllog.hist":[],"legslog.hist":[]};window.__KT=D;if(t[4]==="ures")return;var r=plan(t[1]),c=0;
   for(var d=0;d<=t[1];d++){if(d===t[1]&&t[4]!=="ma")break;var v=r[d]==="Pull+Z2"?"Pull":r[d];if(!W[v])continue;var o=edzes(v,d,c++/3);if(o)D[v.toLowerCase()+"log.hist"].push(o)}}
- B[1].addEventListener("click",function(e){e.stopPropagation();if(window.__KT||K.classList.contains("on")||document.body.classList.contains("splashing"))return;var t=T[i];adat(t);window.__KTn=isoAt(t[1]);window.openKal();
-  clearTimeout(tm);if(t[4]==="ejfel")tm=setTimeout(function(){if(!window.__KT||!K.classList.contains("on"))return;window.__KTn=isoAt(t[1]+1);window.__kalH.ujNap()},6000)});
+ /* a dátumra koppintva is a kiválasztott teszt nyílik (a naplók dátumválasztója nem) */
+ var igazi=window.openKal;window.openKal=function(){if(!window.__kalPick&&!window.__KT){nyit();return}igazi()};
+ B[1].addEventListener("click",function(e){e.stopPropagation();if(K.classList.contains("on")||document.body.classList.contains("splashing"))return;window.openKal()});
+ function nyit(){var t=T[i];adat(t);window.__KTn=isoAt(t[1]);igazi();
+  clearTimeout(tm);if(t[4]==="ejfel")tm=setTimeout(function(){if(!window.__KT||!K.classList.contains("on"))return;window.__KTn=isoAt(t[1]+1);window.__kalH.ujNap()},6000)}
  new MutationObserver(function(){if(window.__KT&&!K.classList.contains("on")){clearTimeout(tm);window.__KT=null;window.__KTn=null}}).observe(K,{attributes:true,attributeFilter:["class"]});
  L.appendChild(b)})();</script>
 
