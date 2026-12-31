@@ -2347,6 +2347,7 @@ document.addEventListener("touchmove",function(e){if(!document.querySelector("#k
  var SN={"Fekvenyomás sík padon rúddal":"Fekvenyomás","Ferdepados kézisúlyzós nyomás (30°)":"Ferde nyomás","Vállból nyomás ülve":"Vállból nyomás","Oldalemelés állva csigán":"Oldalemelés","Tárogatás csigán":"Tárogatás","Tricepsz fej felett csigán":"Tricepsz fej felett","Tricepsz letolás csigán":"Tricepsz letolás",
   "Melltámasztós evezés (30°)":"Evezés","Ferdepados bicepsz kézisúlyzóval (60°)":"Ferde bicepsz","Kalapács hajlítás csigán":"Kalapács","Guggolás súllyal":"Guggolás","Combhajlítás állva csigán":"Combhajlítás","Hasprés csigán":"Hasprés","Lábemelés függeszkedve":"Lábemelés"};
  function hist(k){return ld(k+"log.hist",[])}
+ function vanMentes(c){var v=c.dataset.v,k=v==="Push"?"push":(v==="Pull"||v==="Pull+Z2")?"pull":v==="Legs"?"legs":null;return !!k&&hist(k).some(function(o){return o.date===c.dataset.iso})}
  function build(cell){var iso=cell.dataset.iso,v=cell.dataset.v,p=iso.split("-"),dt=new Date(+p[0],+p[1]-1,+p[2]),t0=new Date();t0.setHours(0,0,0,0);
   var diff=Math.round((dt-t0)/86400000),rel=diff===0?"ma":diff===1?"holnap":diff===-1?"tegnap":diff>0?diff+" nap múlva":(-diff)+" napja";
   var name=v==="K"?"Kimaradt":v==="Pull+Z2"?"Pull + Z2":v==="Zone 2"?"Zone 2":v==="Rest"?"Pihenő":v,col=COL[v]||"#d6dce4";
@@ -2384,7 +2385,7 @@ document.addEventListener("touchmove",function(e){if(!document.querySelector("#k
    [].forEach.call(det.children,function(ch){ch.animate([{opacity:0},{opacity:1}],{duration:380,delay:965,easing:"cubic-bezier(.4,0,.2,1)",fill:"backwards"})})}
   GR.querySelectorAll(".sel").forEach(function(x){x.classList.remove("sel")});cell.classList.add("sel")}
  GR.addEventListener("click",function(e){var c=e.target.closest("div[data-iso]");if(!c||!c.dataset.v)return;
-  if(c.dataset.iso>=today())return;
+  /* a jövő nem nyitható; a mai nap csak akkor, ha az edzése már el van mentve */if(c.dataset.iso>today()||(c.dataset.iso===today()&&!vanMentes(c)))return;
   if(c.classList.contains("sel")&&det.classList.contains("on")){closeDet();return}
   if(det.classList.contains("on")&&!det._a){slideTo(c);return}
   if(det.classList.contains("on")){closeDet(function(){show(c)});return}
