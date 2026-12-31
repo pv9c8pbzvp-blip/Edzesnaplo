@@ -91,6 +91,7 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 ## 9. Hátralévő dolgok
 - **Ikon:** a kezdőképernyős ikon még hátravan (a felhasználó kérte, hogy kerüljön a listára).
 - **PPL lapok, apróságok:** a mezők csillanása gyakorlatonként csak az első kinyitáskor fut végig (amíg a lapon vagy; `seen` osztály). A számmezők sosem kapnak valódi iPhone-fókuszt (saját kijelölés: `__kpAct()`, `.kpon`), mert a csak olvasható, fókuszban lévő mezőre az iOS feldobja az „Automatikus kitöltés” buborékot; így a lapot sem rántja meg. Billentyűzetnél a nyitott csempe a szabad hely közepére csúszik (`reveal`), mezőről mezőre lépve nem mozdul. Üres Kezdésnél az első beírt sorozat írja be az időt.
+- **Kontroll teszt** (ideiglenes) a főoldal alján: `‹ név ›`, 6 kitalált helyzet; a név megnyitja a Kontrollt. Közben az `ld`/`sv` csak a memóriába (`__KT`) ír, az igazi adatokhoz nem nyúl. A végén ki kell venni (keresés: `KONTROLL-TESZT`, `ktb`, `__KT`).
 - **Tesztállapotok:** az appban már nincs teszt-léptető és kitalált adat. A 12 kitalált állapot a `teszt/allapotok.js`-ben van, csak a tesztek és az előnézet töltik be az app elé (`teszt.on` = 1…12); a kezdőnapot a `window.__TESZT` írja felül.
 - **Net nélküli működés:** nincs, újra kell csinálni úgy, hogy ne lassítsa az indulást.
 - Még átnézendő: főoldal, naplók, Kontroll, Vészüzemmód telefonos felvételen.
