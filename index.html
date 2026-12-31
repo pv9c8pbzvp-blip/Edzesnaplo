@@ -852,7 +852,7 @@ html #view-launcher *:not(.fshine):not(#z):not(#y),html #fntop .m2{text-shadow:0
 #bsheet .ttk{position:absolute;left:0;top:0;height:74px;will-change:transform;background:linear-gradient(90deg,rgba(214,220,228,.53) 1px,transparent 1px) 0 6px/60px 34px repeat-x,linear-gradient(90deg,rgba(214,220,228,.3) 1px,transparent 1px) 0 6px/30px 22px repeat-x,linear-gradient(90deg,rgba(214,220,228,.23) 1px,transparent 1px) 0 6px/6px 13px repeat-x}
 #bsheet .ttk span{position:absolute;top:46px;width:30px;margin-left:-15px;text-align:center;font-size:10px;color:rgba(214,220,228,.53);letter-spacing:.04em}
 #bsheet .tmid{position:absolute;left:50%;top:0;width:2px;margin-left:-1px;height:46px;border-radius:1px;background:#e2c16f;box-shadow:0 0 10px rgba(226,193,111,.7);pointer-events:none}
-body.splashing #fntop,body.splashing #ktb{visibility:hidden}
+body.splashing #fntop{visibility:hidden}
 body.splashdone #fntop{animation:fdI .5s ease-out}
 #bsheet.kc4.gx3 .tch button,#bsheet.kc4.gx3 .tpm,#bsheet.kc4.gx3 .save{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:rgba(214,220,228,.045)!important}
 /* Naptár- és Kontroll-kártya: sötét alap, hogy a főoldal elmosott feliratai (PUSH, PULL, LEGS) ne üssenek át foltként */
@@ -1645,7 +1645,7 @@ html body .lfeny.f{opacity:1;height:520px;background:var(--ln) center top/min(10
 html body .lfeny.a{display:none}
 html body.splashdone #view-launcher .launchergroup>*:not(h1),html body.splashdone #todaydate,html body.splashdone #footnote,html body.splashdone #fntop{animation:none}/* a főoldal megjelenését a swap() soronként mozgatja */
 /* az intró neoncsöve (lásd LÁMPA a főoldal kódjában): .lw a teljes fénykép, .lr csak a cső, .lb a bekapcsolás pillanatnyi többletfénye */
-html #splash#splash{background:none;transition:none}#splash.var>*:not(.lh){visibility:hidden}#splash .lh{position:absolute;inset:0;background:#000;isolation:isolate}#splash .lw,#splash .lr,#splash .lb{position:absolute;left:0;right:0;top:0;opacity:0;will-change:opacity}#splash .lw,#splash .lb{height:520px;background:var(--lf) center top/min(100%,460px) auto no-repeat}#splash .lb{mix-blend-mode:plus-lighter}
+html #view-launcher h1#fejbtn{will-change:transform}/* mindig ugyanaz a réteg, így az érkezéskor sem rajzolódik át */html #splash#splash{background:none;transition:none}#splash.var>*:not(.lh){visibility:hidden}#splash .lh{position:absolute;inset:0;background:#000;isolation:isolate}#splash .lw,#splash .lr,#splash .lb{position:absolute;left:0;right:0;top:0;opacity:0;will-change:opacity}#splash .lw,#splash .lb{height:520px;background:var(--lf) center top/min(100%,460px) auto no-repeat}#splash .lb{mix-blend-mode:plus-lighter}
 #splash .lr{top:44px;height:24px;background:var(--lf) center -44px/min(100%,460px) auto no-repeat;-webkit-mask-image:linear-gradient(transparent,#000 9px,#000 14px,transparent);mask-image:linear-gradient(transparent,#000 9px,#000 14px,transparent)}
 html.lgN.pg2 body #splash .sx.c3:not(#z):not(#y):not(#x){animation:none!important}html #splash#splash .gl{width:190px;transition:none}
 /* csempenyitás eltolással: mozgás közben a dobozt a .fxb rétegei rajzolják (lásd openEx) */
@@ -1919,11 +1919,11 @@ function clean(k,v,d){var n=0,o;
     if(k==="body.w"){o={};for(var q in v){if(DRE.test(q)&&okN(v[q]))o[q]=v[q];else n++}return [o,n]}
     if(k==="body.m"){o={};for(var q2 in v){if(!DRE.test(q2)||!isO(v[q2])){n++;continue}var r={};for(var f in v[q2]){if(okN(v[q2][f]))r[f]=v[q2][f];else n++}o[q2]=r}return [o,n]}}
   return [v,0]}
-function ld(k,d){if(window.__KT)return k in __KT?JSON.parse(JSON.stringify(__KT[k])):d;/* KONTROLL-TESZT */var v;try{v=localStorage.getItem(k)}catch(e){return d}if(!v)return d;
+function ld(k,d){var v;try{v=localStorage.getItem(k)}catch(e){return d}if(!v)return d;
   try{v=JSON.parse(v)}catch(e){dataWarn(k,"Sérült adat (olvashatatlan) – kihagyva");return d}
   var c=clean(k,v,d);if(c[1])dataWarn(k,"",c[1]);return c[0]}
 function repaintFix(el){if(!el)return;el.style.opacity=".999";requestAnimationFrame(function(){requestAnimationFrame(function(){el.style.opacity="";setTimeout(function(){el.style.opacity=".999";requestAnimationFrame(function(){el.style.opacity=""})},120)})})}
-function sv(k,v){if(window.__KT){__KT[k]=JSON.parse(JSON.stringify(v));return true}/* KONTROLL-TESZT */var d=/\.hist$|^cycle\.(miss|fwd)$/.test(k)?[]:/^body\.[wm]$/.test(k)?{}:null;if(d){var c=clean(k,v,d);if(c[1]){DWN["sv"+k]=0;dataWarn("sv"+k,"Nem mentettem: hibás adat");return false}}
+function sv(k,v){var d=/\.hist$|^cycle\.(miss|fwd)$/.test(k)?[]:/^body\.[wm]$/.test(k)?{}:null;if(d){var c=clean(k,v,d);if(c[1]){DWN["sv"+k]=0;dataWarn("sv"+k,"Nem mentettem: hibás adat");return false}}
   try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
 function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function nowTime(){var d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")}
@@ -1991,7 +1991,6 @@ window.__finishBack=function(pg){(function(){pg.classList.remove("vout");
     launcher.classList.remove("lin");window.__launcherIn(0);
     })()};
 function renderCycleDay(){
-  if(window.__KTf){window.__KTf();return}/* KONTROLL-TESZT */
   var el=document.getElementById("footnote");if(!el)return;
   var t=todayIdx();
   clearInterval(window.FNALT);
@@ -2072,6 +2071,7 @@ function positionTodayDate(){
   var orc=o.getBoundingClientRect();
   var hasF=!!(fn.textContent||"").trim()&&!fn.classList.contains("idle"),fI=hasF?fnInk(fn):null;if(!fI)hasF=false;
   var hT=null;[].forEach.call(h.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())hT=inkV(n)});if(!hT){var hr=h.getBoundingClientRect();hT=[hr.top,hr.bottom]}
+  /* intró közben a felirat épp repül: a nyugalmi helyéből számolunk, nem a pillanatnyiból */if(window.__introH&&!isNaN(parseFloat(h.style.top)))hT=[parseFloat(h.style.top)+__introH[0],parseFloat(h.style.top)+__introH[1]];
   var parts=[[dT,dB],[orc.top,orc.bottom]].concat(hasF?[fI]:[]).concat([hT]);
   var sum=parts.reduce(function(a,p){return a+(p[1]-p[0])},0),gap=Math.max(10,(B-T-sum)/(parts.length+1));
   var cur=T+gap,move=function(elm,p,target){var top=parseFloat(elm.style.top);if(isNaN(top))top=elm.getBoundingClientRect().top;elm.style.top=(top+target-p[0])+"px"};
@@ -2103,8 +2103,11 @@ positionTodayDate();
   an(t,1,"both");an(w,1.9,"both");an(x,1.7,"backwards");an(sp.querySelector(".gl"),1.7,"backwards");/* a felirat fölötti kék csík is a lámpával együtt villan */
   if(!RM)b.animate([{opacity:0},{opacity:.22,offset:.14},{opacity:0}],{duration:1300,delay:1250,easing:"cubic-bezier(.2,.5,.3,1)",fill:"both"});})();
  void sp.offsetWidth;
+ function betuk(e,t){try{var c=getComputedStyle(e),g=document.createElement("canvas").getContext("2d"),l=parseFloat(c.letterSpacing)||0,o=[];g.font=c.fontStyle+" "+c.fontWeight+" "+c.fontSize+" "+c.fontFamily;for(var i=0;i<t.length;i++)o.push(i?g.measureText(t.slice(0,i+1)).width-g.measureText(t.charAt(i)).width+i*l:0);return o}catch(x){return null}}
  (function(){var sx=sp.querySelector(".sx"),S=sx.children,n=S.length,xs=[],w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT,null,false),t,rg=document.createRange();
   while((t=w.nextNode()))for(var j=0;j<t.length;j++){if(!/\S/.test(t.data.charAt(j)))continue;rg.setStart(t,j);rg.setEnd(t,j+1);xs.push(rg.getBoundingClientRect().left)}
+  /* az iPhone a betűnkénti méréseket egész képpontra kerekíti, ezért a betűk helye a betűszélességekből számol (a kerekített mérés csak ellenőrzés) */
+  if(xs.length===n&&n>1){var bh=betuk(h,txt),jo=bh&&bh.every(function(v,i){return Math.abs(xs[0]+v-xs[i])<1.6});if(jo)xs=bh.map(function(v){return xs[0]+v})}
   if(xs.length!==n||n<2){sx.style.letterSpacing=hls+"em";sx.style.paddingLeft=hls+"em";return}
   var kk=(parseFloat(getComputedStyle(h).fontSize)||10)/(parseFloat(getComputedStyle(sx).fontSize)||26);
   for(var pass=0;pass<2;pass++)for(var i=0;i<n-1;i++){var cur=S[i+1].getBoundingClientRect().left-S[i].getBoundingClientRect().left,want=(xs[i+1]-xs[i])/kk;S[i].style.marginRight=((parseFloat(S[i].style.marginRight)||0)+want-cur)+"px"}
@@ -2133,17 +2136,26 @@ positionTodayDate();
     var tx=hr.left-ct.left,ty2=(hr.top+hr.height/2)-(ct.top+ct.height/2);
     s2.style.transform="translate(0px,calc(-50% + 0px)) scale("+(1/k)+")";void s2.offsetWidth;
     var r1=document.createRange();r1.selectNodeContents(sx);var t1r=r1.getBoundingClientRect(),xb=sx.getBoundingClientRect(),o1x=xb.left+xb.width/2,o1y=xb.top+xb.height/2,
-     f1=sx.firstElementChild?sx.firstElementChild.getBoundingClientRect().left:t1r.left,k1=(function(){/* a méretarány a betűk valódi távolságából, hogy érkezéskor pontosan a főoldali feliratot fedje */var c=sx.children,n=c.length,t=null,w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT,null,false),q;while((q=w.nextNode()))if(q.textContent.trim().length===n){t=q;break}if(!t||n<2)return k;var o=t.data.search(/\S/),g=document.createRange();g.setStart(t,o);g.setEnd(t,o+1);var a=g.getBoundingClientRect().left;g.setStart(t,o+n-1);g.setEnd(t,o+n);var v=(g.getBoundingClientRect().left-a)/(c[n-1].getBoundingClientRect().left-c[0].getBoundingClientRect().left);return v>.8*k&&v<1.2*k?v:k})(),tx1=hr.left-o1x-k1*(f1-o1x),ty1=(hr.top+hr.height/2)-o1y-k*((t1r.top+t1r.height/2)-o1y);
+     f1=sx.firstElementChild?sx.firstElementChild.getBoundingClientRect().left:t1r.left,k1=(function(){/* a méretarány a betűk valódi távolságából, hogy érkezéskor pontosan a főoldali feliratot fedje */var c=sx.children,n=c.length,t=null,w=document.createTreeWalker(h,NodeFilter.SHOW_TEXT,null,false),q;while((q=w.nextNode()))if(q.textContent.trim().length===n){t=q;break}if(!t||n<2)return k;var o=t.data.search(/\S/),g=document.createRange();g.setStart(t,o);g.setEnd(t,o+1);var a=g.getBoundingClientRect().left;g.setStart(t,o+n-1);g.setEnd(t,o+n);var bh=betuk(h,txt),vg=g.getBoundingClientRect().left-a;if(bh&&bh.length===n&&Math.abs(bh[n-1]-vg)<1.6)vg=bh[n-1];var v=vg/(c[n-1].getBoundingClientRect().left-c[0].getBoundingClientRect().left);return v>.8*k&&v<1.2*k?v:k})(),tx1=hr.left-o1x-k1*(f1-o1x),ty1=(hr.top+hr.height/2)-o1y-k*((t1r.top+t1r.height/2)-o1y);
     sx.style.willChange="transform,opacity";void sx.offsetWidth;
     [[sx,tx1,ty1,k1],[s2,tx,ty2,1]].forEach(function(q){q[0].style.transition="transform .85s "+M;q[0].style.transform="translate("+q[1]+"px,calc(-50% + "+q[2]+"px)) scale("+q[3]+")"});
     /* végig egyetlen felirat repül (sx); az s2 csak a méréshez kell, nem látszik – két egymáson lévő feliratnál a betűk duplán látszottak */s2.style.visibility="hidden";
     /* a vonalak ugyanúgy transformmal repülnek, mint a felirat: left/top-pal az iPhone-on egy képkockát (max. ~18 px) késtek mögötte */
     var dpr=window.devicePixelRatio||1,Lyr=Math.round(Ly*dpr)/dpr;
     ds.forEach(function(d,n){var l0=parseFloat(d.style.left),t0=parseFloat(d.style.top),w0=parseFloat(d.style.width);d.style.transition="transform .85s "+M+",opacity .85s ease,box-shadow .85s ease";d.style.transform="translate3d("+(Lx[n]-l0)+"px,"+(Lyr-t0)+"px,0) scaleX("+lwF/w0+")";d.style.opacity=pb.opacity||"1";d.style.boxShadow=pb.boxShadow});
-    /* ha az iPhone repülés közben pontosítja a kijelző magasságát, a főoldali felirat helye változik: a repülő felirat és a két vonal lágyan az új helyre tart, nem a régire érkezik (különben a végén ugrana egyet) */
-    var hy0=hb.top,hy=hy0;window.__introCel=function(){var y=h.getBoundingClientRect().top;if(Math.abs(y-hy)<.3)return;hy=y;sp.__landed=false;var dy=y-hy0,E2="transform .6s cubic-bezier(.25,.6,.3,1)";
-     sx.style.transition=E2;sx.style.transform="translate("+tx1+"px,calc(-50% + "+(ty1+dy)+"px)) scale("+k1+")";
-     ds.forEach(function(d,n){d.style.transition=E2+",opacity .6s ease";d.style.transform="translate3d("+(Lx[n]-parseFloat(d.style.left))+"px,"+(Math.round((Ly+dy)*dpr)/dpr-parseFloat(d.style.top))+"px,0) scaleX("+lwF/parseFloat(d.style.width)+")"})}},670);
+    /* ÁTVÉTEL: a repülés közepén, a leggyorsabb pillanatban az IGAZI főoldali felirat (h1) veszi át a repülő helyét, és az érkezik le. A végén így nincs csere, ezért nem ugorhat: az iPhone a nagy és a kis betűt kicsit máshová rajzolja, és ez a végén oldalra ugrásnak látszott. A h1 végig pontosan a repülő fölött jár (ugyanaz a görbe), a két kék vonal a saját két vonala */
+    var ez=dwBez(.65,0,.35,1),cxH=hb.left+hb.width/2,cyH=hb.top+hb.height/2,xf=hr.left,ym=hr.top+hr.height/2,f0=f1,m0y=t1r.top+t1r.height/2,Kf=[],Kl=[[],[]],AT=.5,
+     DL=ds.map(function(d){return [parseFloat(d.style.left),parseFloat(d.style.top),parseFloat(d.style.width)]}),PL=[hr.left-gap-lwF,2*hcx-(hr.left-gap)];
+    for(var q=0;q<=40;q++){var u=q/40,p=ez(u),S=(1/k1)+(1-1/k1)*p,X=(f0+(xf-f0)*p)-cxH-S*(xf-cxH),Y=(m0y+(ym-m0y)*p)-cyH-S*(ym-cyH);
+     Kf.push({offset:u,transform:"translate("+X.toFixed(3)+"px,"+Y.toFixed(3)+"px) scale("+S.toFixed(5)+")"});
+     [0,1].forEach(function(n){var l=DL[n][0]+(Lx[n]-DL[n][0])*p,w=DL[n][2]+(lwF-DL[n][2])*p,t=DL[n][1]+(Ly-DL[n][1])*p,/* a vonal helye a h1 saját rendszerében */lx=(l-cxH-X)/S+cxH-PL[n],ly=(t-cyH-Y)/S+cyH-Ly;
+      Kl[n].push({offset:u,transformOrigin:"0 0",transform:"translate("+lx.toFixed(3)+"px,"+ly.toFixed(3)+"px) scale("+(w/S/lwF).toFixed(5)+","+(1/S).toFixed(5)+")"})})}
+    var iv=null;[].forEach.call(h.childNodes,function(n){if(n.nodeType===3&&n.textContent.trim())iv=inkV(n)});if(iv&&!isNaN(parseFloat(h.style.top)))window.__introH=[iv[0]-parseFloat(h.style.top),iv[1]-parseFloat(h.style.top)];
+    h.style.zIndex="301";h.animate(Kf,{duration:850,easing:"linear"});try{h.animate(Kl[0],{duration:850,easing:"linear",pseudoElement:"::before"});h.animate(Kl[1],{duration:850,easing:"linear",pseudoElement:"::after"})}catch(x){}
+    setTimeout(function(){h.style.visibility="visible";[sx].concat(ds).forEach(function(e){e.style.visibility="hidden"})},850*AT);
+    /* ha közben mégis változik a felirat helye, mind együtt, lágyan csúszik át */
+    var hy=hb.top;window.__introCel=function(){var st=parseFloat(h.style.top),y=isNaN(st)?hy:hb.top+(st-top0),d=y-hy;if(Math.abs(d)<.3)return;hy=y;
+     h.animate([{translate:"0 "+(-d)+"px"},{translate:"0 0"}],{duration:600,easing:"cubic-bezier(.25,.6,.3,1)"});[sx].concat(ds).forEach(function(e){e.animate([{translate:"0 0"},{translate:"0 "+d+"px"}],{duration:600,easing:"cubic-bezier(.25,.6,.3,1)",fill:"forwards"})})};var top0=parseFloat(h.style.top)},670);
   },1350+W-250);
  W+=420;
  var swapped=false;function swap(){if(swapped)return;swapped=true;
@@ -2151,9 +2163,7 @@ positionTodayDate();
   /* a főoldal fentről lefelé, sorban, lágyan jön elő, mintha a lámpa fénye érné el (összesen kb. 1,2 mp) */
   [["#fntop",0],["#todaydate .y",60],["#todaydate .md",130],["#todaydate .w",200],[".day",270],["#footnote",620]].forEach(function(q){[].forEach.call(L.querySelectorAll(q[0]),function(e,n){if(e.animate)e.animate([{opacity:0},{}],{duration:620,delay:q[1]+n*110,easing:"cubic-bezier(.35,0,.3,1)",fill:"backwards"})})});
   if(window.__tileSheen)window.__tileSheen(0);
-  /* a repülő felirat nem egyik kockáról a másikra tűnik el: a kettő 0,24 mp alatt átúszik egymásba, végig egyforma fényességgel, így a csere nem látszik */
-  window.__introCel=null;sp.style.pointerEvents="none";[].forEach.call(sp.querySelectorAll(".lh,.gl"),function(e){e.remove()});
-  if(h.animate&&sp.animate){h.animate([{filter:"opacity(0)"},{filter:"opacity(.72)",offset:.5},{filter:"opacity(1)"}],{duration:240})/* filter, mert a felirat opacity-je !important */;sp.animate([{opacity:1},{opacity:.72,offset:.5},{opacity:0}],{duration:240,fill:"both"}).onfinish=function(){sp.remove()};setTimeout(function(){sp.remove()},900)}else sp.remove();
+  window.__introCel=null;setTimeout(function(){window.__introH=null},700);h.style.visibility="";h.style.zIndex="";sp.remove();
   setTimeout(function(){B.classList.remove("splashdone")},1300)}
  sp.addEventListener("transitionend",function(e){if(e.propertyName==="transform"&&e.target.classList.contains("c3")){sp.__landed=true;if(sp.__want)swap()}});
   setTimeout(function(){if(sp.__landed)swap();else{sp.__want=true;setTimeout(swap,1200)}},2230+W);
@@ -2178,9 +2188,10 @@ positionTodayDate();
   function re(){var L=document.getElementById("view-launcher"),E=[document.getElementById("fntop"),document.getElementById("todaydate"),document.querySelector(".launchergroup"),document.getElementById("footnote"),document.getElementById("fejbtn")],
     lat=L&&L.animate&&getComputedStyle(L).display!=="none"&&!document.body.classList.contains("splashing")&&!document.documentElement.classList.contains("toltes"),
     T=lat?E.map(function(e){return e?e.getBoundingClientRect().top:0}):null;
+   (window.__csusz||[]).forEach(function(a){a.cancel()});window.__csusz=[];/* a még futó csúszás elrontaná a mérést */
    try{positionTodayDate()}catch(e){}
    if(window.__introCel)window.__introCel();
-   if(T)E.forEach(function(e,i){if(!e)return;var d=T[i]-e.getBoundingClientRect().top;if(Math.abs(d)>.5&&Math.abs(d)<140)e.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:600,easing:"cubic-bezier(.3,.1,.2,1)"})})}
+   if(T)E.forEach(function(e,i){if(!e)return;var d=T[i]-e.getBoundingClientRect().top;if(Math.abs(d)>.5&&Math.abs(d)<140)window.__csusz.push(e.animate([{translate:"0 "+d+"px"},{translate:"0 0"}],{duration:600,easing:"cubic-bezier(.3,.1,.2,1)"}))})}
   var t=0;function soon(){clearTimeout(t);t=setTimeout(re,60)}
   window.addEventListener("resize",soon);window.addEventListener("orientationchange",function(){setTimeout(re,350)});
   window.addEventListener("load",re);window.addEventListener("pageshow",re);
@@ -5188,31 +5199,6 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
   else if(k==="Enter"||k==="Tab"){next();e.preventDefault()}else if(k==="Escape"){close();e.preventDefault()}});
 })();
 </script>
-<style>#ktu{position:fixed;left:0;right:0;bottom:2px;z-index:6;text-align:center;white-space:pre;font:400 8px/1.25 -apple-system,system-ui,sans-serif;color:#8b929c;pointer-events:none}#ktb{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--sab) + 4px);z-index:6;display:flex;align-items:center;gap:2px}#ktb button{height:44px;min-width:52px;padding:0;border:0;background:none;color:#96C8FF;font:300 24px/1 -apple-system,system-ui,sans-serif;-webkit-tap-highlight-color:transparent;touch-action:manipulation}#ktb button:active{opacity:.5}#ktb .k{width:176px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}#ktb b{font:400 13px/1 -apple-system,system-ui,sans-serif;color:#96C8FF}#ktb i{font:400 10px/1 -apple-system,system-ui,sans-serif;color:#8b929c;font-style:normal}</style>
-<script>/* KONTROLL-TESZT (ideiglenes): a főoldal alján ‹ név ›: a nyilak a helyzetet választják, a név megnyitja a Kontrollt kitalált számokkal. Közben az ld/sv csak a memóriába (__KT) ír, a telefon tárolójához nem nyúl; bezáráskor minden visszaáll. A végén ki kell venni (keresés: KONTROLL-TESZT, ktb, __KT) */
-(function(){var L=document.getElementById("view-launcher"),S=document.getElementById("bsheet");if(!L||!S)return;
- var M={bk:36,jk:36.5,me:104,de:88,co:59,va:39},M2={bk:36.4,jk:36.8,me:104.5,de:87.2,co:59.6,va:39.2};
- /* [név, hányadik nap, "w": csak testsúly, testsúlyok {nap:érték}, méretek {nap:értékek}] */
- var T=[["Első mérés",0,"",{},{}],["Teljes mérés",36,"",{0:82.4,27:81.1},{0:M}],["Csak testsúly",45,"w",{36:80.7},{}],["Két méret hiányzik",36,"",{0:82.4,27:81.1,36:80.7},{0:M,36:{bk:36.4,jk:36.8,me:104.5,co:59.6}}],["Minden elmentve",36,"",{0:82.4,27:81.1,36:80.7},{0:M,36:M2}],["Kihagyott mérés után",81,"",{72:80},{0:M}]],i=0;
- var b=document.createElement("div");b.id="ktb";b.innerHTML='<button type="button" aria-label="Előző">‹</button><button type="button" class="k"><b></b><i>Kontroll teszt</i></button><button type="button" aria-label="Következő">›</button>';
- function nev(){b.querySelector("b").textContent=T[i][0]}nev();
- var B=b.querySelectorAll("button"),vege=0;
- [0,2].forEach(function(n){B[n].addEventListener("click",function(e){e.stopPropagation();i=(i+(n?1:-1)+T.length)%T.length;nev()})});
- function felirat(){var f=document.getElementById("fntop");clearInterval(window.FNALT);if(!f.querySelector(".ktl")){f.innerHTML='<span class="m2 ktl"><span class="m2t">Kontroll</span></span>'}}
- B[1].addEventListener("click",function(e){e.stopPropagation();if(window.__KT||vege||S.classList.contains("on")||document.body.classList.contains("splashing"))return;
-  var t=T[i],D={"body.w":{},"body.m":{}};Object.keys(t[3]).forEach(function(n){D["body.w"][isoAt(+n)]=t[3][n]});Object.keys(t[4]).forEach(function(n){D["body.m"][isoAt(+n)]=t[4][n]});
-  window.__KT=D;window.__KTf=felirat;positionTodayDate();window.openBody("m",t[1],t[2]);if(!S.classList.contains("on"))vissza(0)});
- /* amint a lap bezárult, azonnal az igazi tároló él; a felirat a vonalak visszaérése után áll vissza */
- function vissza(ms){window.__KT=null;vege=1;setTimeout(function(){window.__KTf=null;vege=0;var f=document.getElementById("fntop"),x=f.cloneNode(true),y=f.getBoundingClientRect().top;try{positionTodayDate()}catch(e){}
-   if(!f.firstChild&&ms&&f.animate){f.innerHTML=x.innerHTML;f.style.top=y+"px";f.animate([{opacity:1},{opacity:0}],{duration:500,easing:"ease-in-out",fill:"forwards"}).onfinish=function(){f.innerHTML="";this.cancel();positionTodayDate()}}},ms)}
- new MutationObserver(function(){if(window.__KT&&!S.classList.contains("on"))vissza(1000)}).observe(S,{attributes:true,attributeFilter:["class"]});
- L.appendChild(b);
- /* MOZGÁSFIGYELŐ (ideiglenes): ha az EDZÉSNAPLÓ felirat elmozdul, kiírja, honnan hová, és mit mondott közben a telefon */
- var U=document.createElement("div");U.id="ktu";L.appendChild(U);var h=document.getElementById("fejbtn"),e0=null,N=[],vv=window.visualViewport,t0=0;
- function kep(){var c=getComputedStyle(document.documentElement);return [innerHeight,Math.round(vv?vv.height:0),Math.round(safeT()),Math.round(safeB()),Math.round(vv?vv.offsetTop:0),Math.round(scrollY)].join("/")}
- (function f(){requestAnimationFrame(f);if(document.hidden||L.style.display==="none"||document.body.classList.contains("splashing")||document.documentElement.classList.contains("toltes")){e0=null;return}
-  var y=h.getBoundingClientRect().top+(vv?-vv.offsetTop:0),k=kep();if(e0&&(Math.abs(y-e0[0])>.4||k!==e0[1])){var u=N[N.length-1];if(u&&performance.now()-t0<700){u[1]=y;u[3]=k}else{N.push([e0[0],y,e0[1],k]);if(N.length>3)N.shift()}t0=performance.now();
-    U.textContent=N.map(function(q){return Math.round(q[0]*10)/10+" → "+Math.round(q[1]*10)/10+"  ("+q[2]+" → "+q[3]+")"}).join("\n")}e0=[y,k]})()})();</script>
 
 </body>
 
