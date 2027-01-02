@@ -1631,6 +1631,10 @@ function __kfp(el,on,at,D){return on?el.animate([{opacity:0},{opacity:0,offset:a
 function __vonal(an,ki){var t=an.closest(".top"),L=t.querySelectorAll("label.f"),q=an.getBoundingClientRect(),b=t.getBoundingClientRect(),l=L[q.left+q.width/2>b.left+b.width/2?1:0],r=l.getBoundingClientRect();
   if(ki===1){document.querySelectorAll(".top label.vk").forEach(function(x){x.classList.remove("vk")});l.classList.add("vk")}else if(ki===0)l.classList.remove("vk");
   return {x:r.left+r.width/2,y:r.bottom-1.25,w:r.width*.72}}
+/* görgetés a lap végén túl soha: az iPhone a túl nagy kérést nem vágja le rögtön, hanem túlszalad és visszaugrik. ms: eddig a lap magassága nem lehet kisebb a véglegesnél (amíg a mozgás tart) */
+function __gor(y,ms){var se=document.scrollingElement||document.documentElement,H=se.scrollHeight,mx=Math.max(0,H-innerHeight);
+  if(ms){var t=document.createElement("i");t.setAttribute("aria-hidden","true");t.style.cssText="position:absolute;left:0;width:1px;height:1px;visibility:hidden;pointer-events:none;top:"+(H-1)+"px";document.body.appendChild(t);setTimeout(function(){t.remove()},ms)}
+  se.scrollTop=Math.max(0,Math.min(y,mx))}
 function __anc(el,ct,r){el.style.setProperty("--bh",r.height+"px");el.classList.add("hgt");var c=ct.getBoundingClientRect(),pt=parseFloat(getComputedStyle(ct).paddingTop)||0;el.style.alignSelf="flex-start";el.style.marginTop=(r.top-c.top-pt)+"px"}function __unanc(el){el.classList.remove("hgt");el.style.alignSelf="";el.style.marginTop=""}
 (function(){
   var sy=0;
@@ -2497,7 +2501,7 @@ function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.crea
   function offs(){return gl?ty(root):0}
   function glide(o,du,ez){if(gl){gl.cancel();gl=null}if(!root.animate||Math.abs(o)<.5)return;var g=gl=root.animate([{transform:"translateY("+o+"px)"},{transform:"translateY(0px)"}],{duration:du||DU,easing:ez||EZ});g.onfinish=function(){if(gl===g)gl=null}}
   root.__glide=glide;root.__offs=offs;
-  root.__shift=function(d){var se=document.scrollingElement||document.documentElement,o=offs(),s0=se.scrollTop;se.scrollTop=s0+d-o;glide(o+se.scrollTop-s0)};
+  root.__shift=function(d){var se=document.scrollingElement||document.documentElement,o=offs(),s0=se.scrollTop;__gor(s0+d-o,1600);glide(o+se.scrollTop-s0)};
   root.__center=function(c){if(busy||!c||!root.contains(c)||c.classList.contains("shut"))return;var se=document.scrollingElement||document.documentElement,q=c.getBoundingClientRect(),o=offs(),d=room(q.top-o-cenY(q.height),se.scrollTop,root.offsetHeight-xp)+o;if(Math.abs(d)>2)root.__shift(d)};
   function openEx(n){
     if(busy){pend=n;return}if(n===op)return;clearTimeout(adv);
@@ -2875,7 +2879,7 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   if(op){d.open=true;v1=d.offsetHeight;
     /* egy régi edzés nyitásakor a képernyő fixen marad, csak lefelé nyílik; a Korábbi edzések táblája, a bemelegítés és a levezetés viszont becsúszik, hogy látszódjon */
     if(DW){var r=it.getBoundingClientRect(),vt=(typeof safeT==="function"?safeT():0)+14,vb=innerHeight-(typeof safeB==="function"?safeB():0)-14,dy=Math.min(r.bottom-vb,Math.max(0,r.top-vt));
-    if(dy>0)se.scrollTop=s0+dy}}
+    if(dy>0)__gor(s0+dy,1600)}}
   else{d.open=false;v1=d.offsetHeight;var mx=se.scrollHeight-innerHeight;/* csukás után eddig lehet görgetni: már most ide áll, hogy a végén ne ránduljon */d.open=true;d.style.boxSizing="border-box";d.style.height=v1+"px";void d.offsetHeight;if(s0>mx)se.scrollTop=Math.max(0,mx)}
   D=se.scrollTop-s0;if(TEMPO)DU=__mT(Math.abs(v1-v0),op?0:1);if(op&&!DW)HIST_MS=DU;F=__fx(DU,EZ);/* korábbi edzések: közös tempó; a bemelegítés és a levezetés 1,15 mp */
   for(var e=it;e&&e!==main;e=e.parentNode){var n=e.nextElementSibling;while(n){if(n.offsetHeight)AN.push(F.mv(n,v0-v1,0));n=n.nextElementSibling}}

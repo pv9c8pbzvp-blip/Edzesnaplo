@@ -69,6 +69,7 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Rudas gyakorlatok** (fekvenyomás, guggolás, román felhúzás): a bemelegítő és a deload súly 2,5 kg-ra kerekít, 20 kg a legkevesebb (`rud`).
 - **Kék csík a 4 felső mezőnél:** a mezők közti igazi vonalról indul és oda ér vissza (`__vonal`): Dátum és Kezdés a bal, Vége a jobb vonal közepéről; addig az igazi vonal nem látszik (`vk`).
 - **Egy korábbi edzés nyitása:** a képernyő fixen marad, csak lefelé nyílik (nincs magától görgetés). Csukáskor a görgetés rögtön a végső helyre áll, nem rándul a végén (`mx`).
+- **Görgetés az iPhone-on:** a lap végén túlra kért görgetés ott túlszalad és visszaugrik (videó: 2027-01-02 12:58, 36 pont). Ezért minden magától görgetés a `__gor`-on megy át, ami a lap végénél megáll.
 - **Visszajelzés:** sikeres mentéskor jégkék fény fut végig a gombon (`feny`), a „Hiányzik” lágyan nyílik és csukódik (`msgNyit`, `msgZar`). A naptár, dátum és idő zárásánál a csík a kártyával együtt indul vissza (`LS`). Az iPhone szürke koppintás-téglalapja a `html`-en kikapcsolva.
 - **Kihagyott gyakorlat:** a „Hiányzik” alatt „Mentés így is” gomb (`__partOK`), ha csak gyakorlat hiányzik; a nem csinált gyakorlat nem kerül a mentésbe (`csakKesz`). A tipp és a halvány szám gyakorlatonként az utolsó teljes alkalomból jön (`kesz`, `lastReal`).
 - **PPL-teszt csak az előnézetben:** `teszt/naplo_fej.js` (állítható óra) és `teszt/naplo_teszt.js` (14 helyzet).
