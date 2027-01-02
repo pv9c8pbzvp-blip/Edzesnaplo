@@ -2539,7 +2539,7 @@ function initTracker(root,cfg){["f","a"].forEach(function(k){var d=document.crea
   /* gépelés után: összegzés, a bemelegítés halványítása, és ha most telt meg, a billentyűzet lemegy */
   function onType(t){var c=t.closest&&t.closest("section.ex");if(!c)return;var i=secs().indexOf(c);sync(i);clearTimeout(adv);
     if(i!==op||window.__kpAct()!==t||!full(i))return;
-    var v=t.value,top=+EX[i][2].split("–")[1],w=c.__wf||!t.dataset.f?2200:t.dataset.f==="i"?(v==="1"?1700:1100):(v.length<2&&+v*10<=top?2300:1200);
+    var v=t.value,top=+EX[i][2].split("–")[1],w=c.__wf||!t.dataset.f?2200:t.dataset.f==="i"?1100:(v.length<2&&+v*10<=top?2300:1200);
     adv=setTimeout(function(){if(i!==op||!full(i)||!c.contains(window.__kpAct()))return;c.__wf=true;/* ha utána javítasz benne, vagy a súly az utolsó: hosszabb várakozás (2,2 mp), hogy gépelés közben ne menjen le */window.__kpAct().blur()},w)}/* csak a billentyűzet megy le */
   function build(){
     DL=isDeload($("date").value,cfg.type);
@@ -5070,8 +5070,8 @@ setTimeout(function(){setTimeout(function(){document.documentElement.classList.a
       ha az első számjegyből még lehet kétjegyű szám (1, vádlinál 1 és 2), 2 mp-et vár; minden más esetben 0,8 mp-et */
    clearTimeout(AJ);if(k!=="del"&&k!==","&&cur.getAttribute("data-f")==="r"&&cur.value){var c0=cur,v0=cur.value,top=repTop(c0);
      AJ=setTimeout(function(){if(cur===c0&&c0.value===v0)next()},v0.length<2&&+v0*10<=top?2000:800)}
-   /* RIR után a következő üres ismétlésre ugrik: 0,8 mp, 1-esnél 1,2 mp (lehet belőle 10) */
-   else if(k!=="del"&&k!==","&&cur.getAttribute("data-f")==="i"&&cur.value){var c1=cur,v1=cur.value;AJ=setTimeout(function(){if(cur!==c1||c1.value!==v1)return;var q=kovUres(c1);if(q){finish(c1);q.focus({preventScroll:true})}},v1==="1"?1200:800)}}
+   /* RIR után a következő üres ismétlésre ugrik: 0,8 mp, az 1-esnél is (10-es RIR gyakorlatilag nincs, de gyorsan beütve beírható) */
+   else if(k!=="del"&&k!==","&&cur.getAttribute("data-f")==="i"&&cur.value){var c1=cur,v1=cur.value;AJ=setTimeout(function(){if(cur!==c1||c1.value!==v1)return;var q=kovUres(c1);if(q){finish(c1);q.focus({preventScroll:true})}},800)}}
  function mezok(el){var x=el.closest&&el.closest("section.ex");return x?[].slice.call(x.querySelectorAll("input[data-kp]")):[]}
  function elozo(el){var f=mezok(el),i=f.indexOf(el);while(--i>=0)if(f[i].value)return f[i];return null}
  function kovUres(el){var f=mezok(el),i=f.indexOf(el);while(++i<f.length)if(!f[i].value)return f[i];return null}
