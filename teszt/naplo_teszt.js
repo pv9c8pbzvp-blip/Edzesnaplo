@@ -11,9 +11,9 @@
  ["Lemerült edzés közben","Minden beírt szám megvan, folytathatod",{nap:103,most:[0,19,0],nyit:[18,0],lat:[18,30],ir:[18,30],ki:3}],
  ["Mind az öt tipp","Az első öt gyakorlatot nyisd ki sorban",{nap:103,most:[0,18,0],tipp:1}],
  ["Deload","75%-os súly, eggyel kevesebb sorozat",{nap:85,most:[0,18,0]}],
- ["Minden kitöltve","Nyomd meg a MENTÉST: vége 19:15, 75 perc",{nap:103,most:[0,19,15],nyit:[18,0],lat:[19,5],ir:[19,5],ki:99}],
+ ["Minden kitöltve","Nyomd meg a MENTÉST: vége 19:15, 1 óra 15 perc",{nap:103,most:[0,19,15],nyit:[18,0],lat:[19,5],ir:[19,5],ki:99}],
  ["Kihagytál egy gyakorlatot","MENTÉS, aztán „Mentés így is”",{nap:103,most:[0,19,15],nyit:[18,0],lat:[19,5],ir:[19,5],ki:99,hagy:3}],
- ["Elfelejtettél menteni, másnap","Magától elmentette: 18:00–19:15, 75 perc",{nap:103,most:[1,10,0],nyit:[18,0],lat:[19,0],ir:[19,0],ki:99}],
+ ["Elfelejtettél menteni, másnap","Magától elmentette: 18:00–19:15, 1 óra 15 perc",{nap:103,most:[1,10,0],nyit:[18,0],lat:[19,0],ir:[19,0],ki:99}],
  ["Félbehagytad, másnap","Magától elmentette a 3 gyakorlatot",{nap:103,most:[1,10,0],nyit:[18,0],lat:[18,30],ir:[18,30],ki:3}],
  ["Mentett edzés, másnap","Még ott van és javítható",{nap:103,most:[1,10,0],nyit:[18,0],lat:[19,5],ir:[19,5],ki:99,ment:1}],
  ["Mentett edzés, 2 nap múlva","Üres lap, halványan a mentett számok",{nap:103,most:[2,18,0],nyit:[18,0],lat:[19,5],ir:[19,5],ki:99,ment:1}]];

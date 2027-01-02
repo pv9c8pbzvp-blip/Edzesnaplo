@@ -62,6 +62,9 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Üresen hagyott lap:** ha 10 percen belül kilépsz vagy bezárod az appot (`.seen`: mikor volt utoljára nyitva), és 5 percnél tovább nem jössz vissza, a nap és a kezdés is eltűnik. Másnapra mindig eltűnik. A telefon lezárása nem kilépés.
 - **Vége (2027.01.01.):** mentésig vonal. Ha te mentesz, mindig a mostani idő. Ha az app ment magától, az utolsó gyakorlat utolsó RIR-jének (deloadnál ismétlésének) első beírása + 15 perc (`utolsoSzam`, `LEV`), ha az üres, az utoljára újonnan beírt szám (`.typed`) + 15 perc. Ez becsült (`be`): felül jégkék, alatta „becsült”, a Korábbi edzésekben csak jégkék. Ha a Végét az app írta (`ea`) és mentés után új szám került be, a következő mentés frissíti (`regiVeg`, `.ended`); a kézzel írthoz nem nyúl. A javítás nem számít új számnak (`.times`).
 - **Edzésidő:** a 10. percig halványan a múltkori, onnan élőben. 8 óra fölött (pl. 18:00–17:30) vonal, és a mentés piros „Idő”-t jelez.
+- **Időtartam kiírása:** 60 perctől „1 óra 40 perc” (`orap`), az Edzésidőnél és a Korábbi edzésekben is. A Korábbi edzések sorai oszlopokban állnak: dátum, D (deload), óra, perc, kezdés–vége (`hido`), egyforma széles számokkal; ha csak óra vagy csak perc van, az a két oszlop közepén áll.
+- **Éjfél:** az Edzésidő éjfél után is számol, ha a lapot tegnap nyitottad meg (`most`), legfeljebb 8 óráig.
+- **Üzenetek a MENTÉS alatt:** a „Hiányzik”, „Felülírod?” és „Törlöd?” egyforma dizájn, lágyan nyílik és csukódik, és ha lelógna, az oldal odacsúszik (`msgLat`).
 - **Áthelyezés és törlés:** a lap megjegyzi, melyik nap alatt van elmentve (`sd`): átírt dátumnál az edzés átkerül, nem másolódik. Ha azt az edzést törlöd, ami a lapon van, a lap is kiürül.
 - **Rudas gyakorlatok** (fekvenyomás, guggolás, román felhúzás): a bemelegítő és a deload súly 2,5 kg-ra kerekít, 20 kg a legkevesebb (`rud`).
 - **Visszajelzés:** sikeres mentéskor jégkék fény fut végig a gombon (`feny`), a „Hiányzik” lágyan nyílik és csukódik (`msgNyit`, `msgZar`). A naptár, dátum és idő zárásánál a csík a kártyával együtt indul vissza (`LS`). Az iPhone szürke koppintás-téglalapja a `html`-en kikapcsolva.
@@ -103,7 +106,6 @@ A felhasználónak két ikonja van a telefonján, szándékosan. Mindegyik kül�
 - **Lassú indulás:** a régi offline mód (`sw.js`) minden indításnál a netre várt, ezért kikerült.
 
 ## 9. Hátralévő dolgok
-- **Nyitott, nem döntött:** ha sok minden hiányzik, a „Hiányzik” lista alja a képernyő alá lóg (csak a „Mentés így is” gombnál görget). A „Felülírom / Igen / Mégse” gombok még a régi dizájnnal vannak.
 - **Ikon:** a kezdőképernyős ikon még hátravan (a felhasználó kérte, hogy kerüljön a listára).
 - **Beírás sorrendje:** ismétlés → RIR: 0,8 mp (ha a számból még kétjegyű lehet: 2 mp); RIR → a következő üres ismétlés: 0,8 mp (1-esnél 1,2 mp). Üres mezőnél a törlés az előző kitöltött számra lép és abból töröl; a súlyra csak rááll, azt a következő koppintás törli.
 - **PPL lapok, apróságok:** a mezők csillanása gyakorlatonként csak az első kinyitáskor fut végig (amíg a lapon vagy; `seen` osztály). A számmezők sosem kapnak valódi iPhone-fókuszt (saját kijelölés: `__kpAct()`, `.kpon`), mert a csak olvasható, fókuszban lévő mezőre az iOS feldobja az „Automatikus kitöltés” buborékot; így a lapot sem rántja meg. Billentyűzetnél a nyitott csempe a szabad hely közepére csúszik (`reveal`), mezőről mezőre lépve nem mozdul. Üres Kezdésnél az első beírt sorozat írja be az időt.
