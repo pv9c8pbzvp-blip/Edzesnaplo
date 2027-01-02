@@ -24,7 +24,7 @@ with sync_playwright() as p:
         c=b.new_context(viewport={'width':393,'height':852},device_scale_factor=1.5,has_touch=True)
         d=S0+timedelta(day);t="new RD(%d,%d,%d,18,0,0).getTime()"%(d.year,d.month-1,d.day)
         c.add_init_script("""(function(){var RD=Date,off=%s-RD.now();window.__ugr=function(ms){off+=ms};function D(){var a=arguments;if(!(this instanceof D))return new RD(RD.now()+off).toString();return a.length?new (Function.prototype.bind.apply(RD,[null].concat([].slice.call(a)))):new RD(RD.now()+off)}D.prototype=RD.prototype;D.now=function(){return RD.now()+off};D.parse=RD.parse;D.UTC=RD.UTC;window.Date=D;
-        var s=%s;if(!localStorage.getItem('__s')){localStorage.clear();for(var k in s)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]));localStorage.setItem('__s','1')}
+        var s=%s;if(!localStorage.getItem('__s')){localStorage.clear();for(var k in s)localStorage.setItem(k,typeof s[k]==='string'?s[k]:JSON.stringify(s[k]));localStorage.setItem('app.indult','t');localStorage.setItem('__s','1')}
         document.addEventListener('DOMContentLoaded',function(){var r=document.documentElement.style;r.setProperty('--sat','59px');r.setProperty('--sab','34px')})})();"""%(t,json.dumps(st)))
         c.add_init_script(open(os.path.join(GY,'teszt','allapotok.js'),encoding='utf-8').read())
         pg=c.new_page();pg._e=[];pg.on('pageerror',lambda e:pg._e.append(str(e)[:150]));pg.goto(U);pg.wait_for_timeout(4300);return pg
@@ -87,6 +87,7 @@ with sync_playwright() as p:
         t,m,f,v=P['pz'];pg=kal(t,dict(full,**{'cycle.miss':[iso(x) for x in m],'cycle.fwd':[iso(x) for x in f]}));add(G,'Kimaradt nap és Pull+Z2 nap','piros vonal, összevont felirat',pg,pg.evaluate(KAL));pg.context.close()
     def bub(day,target,st,nm,w):
         pg=kal(day,st);q=iso(target)
+        if not pg.evaluate("i=>!!document.querySelector('#kgr div[data-iso=\"'+i+'\"]')",q): pg.evaluate("document.getElementById('kprev').click()");pg.wait_for_timeout(1800);pg.evaluate(FIN);pg.wait_for_timeout(200)
         pg.evaluate("i=>{var e=document.querySelector('#kgr div[data-iso=\"'+i+'\"]');e&&e.click()}",q);pg.wait_for_timeout(150);pg.evaluate(FIN);pg.wait_for_timeout(250);add(G,nm,w,pg,pg.evaluate(BUB));pg.context.close()
     f=lambda k,a,z:[i for i in range(a,z) if SL[i]==k][0]
     bub(60,f('Push',50,58),full,'Buborék: Push','7 gyakorlat');bub(60,f('Pull',50,58),full,'Buborék: Pull','6 gyakorlat');bub(60,f('Legs',44,60),full,'Buborék: Legs','8 gyakorlat, a leghosszabb')

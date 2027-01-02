@@ -46,7 +46,7 @@
   A CIKLUS KEZDETE: a JS 2-ben, a CYCLE_START sorban (a kódban rögzítve, nem a tárolóban).
   ADATOK (localStorage): pushlog/pulllog/legslog.hist (edzések) · .draft (félkész napló)
      · cycle.miss / cycle.fwd (kimaradt / előre dolgozott napok) · body.w / body.m (testsúly / méretek)
-     · body.last (a legutóbbi mérés-mentés napja). Az app soha semmit nem töröl magától.
+     · body.last (a legutóbbi mérés-mentés napja). Az app magától nem töröl semmit, kivéve egyszer, az éles induláskor a próbaadatokat (app.indult).
 -->
 <style>
 
@@ -57,7 +57,7 @@
 :root{--bg:#d6dce4;--card:#d6dce4;--ink:#07080b;--mute:rgba(214,220,228,.4);--line:#d6dce4;--acc:#96c8ff;--accink:#d6dce4;--ok:#1fb58a;--cardshadow:0 4px 14px rgba(7,8,11,.16),0 1px 3px rgba(7,8,11,.1);--accglow:rgba(150,200,255,.25);--textshadow:none;--textshadowcard:none;box-sizing:border-box}
 :root{--bg:#07080b;--card:#2b2b2b;--ink:#d6dce4;--mute:#d6dce4;--line:#111111;--acc:#96c8ff;--accink:#07080b;--ok:#1fb58a;--cardshadow:none;--accglow:rgba(150,200,255,.3);--textshadow:1px 1px 1px rgba(214,220,228,.25);--textshadowcard:2px 2px 1px rgba(7,8,11,.9)}
 *{box-sizing:border-box}
-html{scroll-padding-top:var(--sat);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent/* az iPhone szürke koppintás-téglalapja sehol ne villanjon */}
+html{overflow-anchor:none;scroll-padding-top:var(--sat);overscroll-behavior-y:none;-webkit-tap-highlight-color:transparent/* az iPhone szürke koppintás-téglalapja sehol ne villanjon */}
 body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.4 "Inter","Segoe UI",system-ui,sans-serif;-webkit-text-size-adjust:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior-y:none}
 :root body{background:transparent;text-shadow:var(--textshadow)}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle at 0% 0%,rgba(214,220,228,.17),transparent 24vmin),radial-gradient(circle at 100% 0%,rgba(214,220,228,.17),transparent 24vmin),radial-gradient(circle at 0% 100%,rgba(214,220,228,.12),transparent 18vmin),radial-gradient(circle at 100% 100%,rgba(214,220,228,.12),transparent 18vmin)}
@@ -1766,7 +1766,15 @@ function __anc(el,ct,r){el.style.setProperty("--bh",r.height+"px");el.classList.
    ════════════════════════════════════════════════════════════════════════════ */
 var HU_DAYS=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
 var HU_MONTHS=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
-var CYCLE_START=window.__TESZT||"2026-12-27";
+var CYCLE_START=window.__TESZT||"2027-01-01";
+/* ÉLES INDULÁS: készülékenként egyetlen egyszer fut (app.indult jelzi), még mielőtt bármi olvasná a tárolót. A próbaadatokat leveszi
+   (egy példány megmarad a „proba.masolat” alatt, az app nem olvassa), és január 1-jét kimaradt napnak írja be.
+   Három zár védi az igazi adatot: nem töröl, ha 1. az app.indult már megvan, 2. a másolat már megvan (tehát egyszer már lefutott), 3. elmúlt 2027-01-09, vagy van január 2. utáni edzés */
+(function(){if(window.__TESZT)return;try{var L=window.localStorage,F="app.indult",B="proba.masolat";if(L.getItem(F))return;
+  var K=[],o={};for(var i=0;i<L.length;i++){var k=L.key(i);if(/^(pushlog|pulllog|legslog|body|cycle|teszt)\./.test(k))K.push(k)}
+  var n=new Date(),most=n.getFullYear()*1e4+(n.getMonth()+1)*100+n.getDate(),uj=K.some(function(k){return /\.hist$/.test(k)&&(String(L.getItem(k)).match(/"date":"(\d{4}-\d\d-\d\d)"/g)||[]).some(function(d){return d.slice(8,18)>"2027-01-02"})});
+  if(!L.getItem(B)&&most<=20270109&&!uj){K.forEach(function(k){o[k]=L.getItem(k)});L.setItem(B,JSON.stringify(o));K.forEach(function(k){L.removeItem(k)})}
+  if(!L.getItem("cycle.miss"))L.setItem("cycle.miss",JSON.stringify(["2027-01-01"]));L.setItem(F,"2027-01-01")}catch(e){}})();
 var SLOT=["Push","Pull","Legs",null,"Push","Zone 2","Pull","Tempó",null];
 var SESS=["Push","Pull","Legs","Push","Zone 2","Pull","Tempó"];
 function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
@@ -2877,9 +2885,9 @@ window.smoothToggle=function(d,bd){if(d.dataset.anim)return;d.dataset.anim=1;
   var KP=KO?null:d.closest(".kor"),k0=KP?KP.offsetHeight:0,kcs=KP?getComputedStyle(KP):null,kbg=KP?kcs.background:"",kbs=KP?kcs.boxShadow:"",KB=null;/* a korábbi edzések táblája együtt nő a benne nyíló edzéssel */
   main.__glide(0);s0=se.scrollTop;v0=d.offsetHeight;
   if(op){d.open=true;v1=d.offsetHeight;
-    /* egy régi edzés nyitásakor a képernyő fixen marad, csak lefelé nyílik; a Korábbi edzések táblája, a bemelegítés és a levezetés viszont becsúszik, hogy látszódjon */
-    if(DW){var r=it.getBoundingClientRect(),vt=(typeof safeT==="function"?safeT():0)+14,vb=innerHeight-(typeof safeB==="function"?safeB():0)-14,dy=Math.min(r.bottom-vb,Math.max(0,r.top-vt));
-    if(dy>0)__gor(s0+dy,1600)}}
+    /* a lenyitott rész teljesen a képernyőn legyen: a nyílással együtt lágyan odacsúszik */
+    var r=it.getBoundingClientRect(),vt=(typeof safeT==="function"?safeT():0)+14,vb=innerHeight-(typeof safeB==="function"?safeB():0)-14,dy=Math.min(r.bottom-vb,Math.max(0,r.top-vt));
+    if(dy>0)__gor(s0+dy,2600)}
   else{d.open=false;v1=d.offsetHeight;var mx=se.scrollHeight-innerHeight;/* csukás után eddig lehet görgetni: már most ide áll, hogy a végén ne ránduljon */d.open=true;d.style.boxSizing="border-box";d.style.height=v1+"px";void d.offsetHeight;if(s0>mx)se.scrollTop=Math.max(0,mx)}
   D=se.scrollTop-s0;if(TEMPO)DU=__mT(Math.abs(v1-v0),op?0:1);if(op&&!DW)HIST_MS=DU;F=__fx(DU,EZ);/* korábbi edzések: közös tempó; a bemelegítés és a levezetés 1,15 mp */
   for(var e=it;e&&e!==main;e=e.parentNode){var n=e.nextElementSibling;while(n){if(n.offsetHeight)AN.push(F.mv(n,v0-v1,0));n=n.nextElementSibling}}

@@ -1,7 +1,7 @@
 # Edzésnapló – leírás annak, aki először látja (ember vagy AI)
 
 Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Egyetlen felhasználója van, iPhone 15 Pro-n.
-**Az app még készül, élesben nem használták.** Ezt a fájlt minden viselkedést érintő módosításnál frissíteni kell.
+**Az app 2027-01-02 óta élesben megy, a tárolóban igazi adat van: törölni, átnevezni, átalakítani csak a felhasználó kifejezett engedélyével szabad.** Ezt a fájlt minden viselkedést érintő módosításnál frissíteni kell.
 
 ## 1. Szabályok, mielőtt bármihez nyúlsz
 1. **Feltölteni (push) és törölni csak a felhasználó kifejezett igenje után szabad.** A `main` ágra feltöltött változat azonnal az élő app.
@@ -17,7 +17,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - `LEIRAS.md` – ez a fájl.
 
 ## 3. A terv logikája (JS 2 · ADAT)
-- **Kezdőnap:** `CYCLE_START`, a kódban rögzítve (2026-12-27). Áttenni csak ezt a sort kell; a kezdőnap előtti adatokat az app nem veszi figyelembe.
+- **Kezdőnap:** `CYCLE_START`, a kódban rögzítve: **2027-01-01, ez az igazi kezdőnap**, január 1. kimaradt nap (`cycle.miss`), az első Push január 2.; a kezdőnap előtti adatokat az app nem veszi figyelembe.
+- **Éles indulás:** az első indításkor készülékenként egyszer (`app.indult`) az app letörli a próbaadatokat (másolat: `proba.masolat`), és beírja január 1-jét kimaradtnak. Nem töröl, ha a másolat már megvan, ha elmúlt 2027-01-09, vagy ha van január 2. utáni edzés. Biztonsági mentés visszatöltésekor az `app.indult` is kell, különben újra lefutna.
 - **9 napos ciklus:** Push, Pull, Legs, pihenő, Push, Zone 2, Pull, Tempó, pihenő (`SLOT`).
 - **`plan(n)`** a kezdőnaptól minden alkalommal újraszámolja a tervet a kimaradt és az előre dolgozott napokból. A terv nincs elmentve, csak ez a két lista.
 - **Kimaradt nap** (`cycle.miss`): az edzés nem vész el, a sor egy nappal csúszik. Ha már nem férne ki a ciklusban, a Zone 2 összeolvad a következő Pull-lal („Pull + Z2”).
@@ -68,7 +69,8 @@ Magyar nyelvű, egyfájlos edzésnapló iPhone-ra (kezdőképernyős webapp). Eg
 - **Áthelyezés és törlés:** a lap megjegyzi, melyik nap alatt van elmentve (`sd`): átírt dátumnál az edzés átkerül, nem másolódik. Ha azt az edzést törlöd, ami a lapon van, a lap is kiürül.
 - **Rudas gyakorlatok** (fekvenyomás, guggolás, román felhúzás): a bemelegítő és a deload súly 2,5 kg-ra kerekít, 20 kg a legkevesebb (`rud`).
 - **Kék csík a 4 felső mezőnél:** a mezők közti igazi vonalról indul és oda ér vissza (`__vonal`): Dátum és Kezdés a bal, Vége a jobb vonal közepéről; addig az igazi vonal nem látszik (`vk`).
-- **Egy korábbi edzés nyitása:** a képernyő fixen marad, csak lefelé nyílik (nincs magától görgetés). Csukáskor a görgetés rögtön a végső helyre áll, nem rándul a végén (`mx`).
+- **Egy korábbi edzés nyitása:** a képernyő a nyílással együtt lágyan lejjebb görget, hogy az egész edzés látszódjon (kérte vissza, 2027-01-02). Csukáskor a görgetés rögtön a végső helyre áll, nem rándul a végén (`mx`).
+- **Eldöntve:** a dátum/idő kártyája csukáskor áttetsző maradhat, nem kell rajta változtatni.
 - **Görgetés az iPhone-on:** a lap végén túlra kért görgetés ott túlszalad és visszaugrik (videó: 2027-01-02 12:58, 36 pont). Ezért minden magától görgetés a `__gor`-on megy át, ami a lap végénél megáll.
 - **Visszajelzés:** sikeres mentéskor jégkék fény fut végig a gombon (`feny`), a „Hiányzik” lágyan nyílik és csukódik (`msgNyit`, `msgZar`). A naptár, dátum és idő zárásánál a csík a kártyával együtt indul vissza (`LS`). Az iPhone szürke koppintás-téglalapja a `html`-en kikapcsolva.
 - **Kihagyott gyakorlat:** a „Hiányzik” alatt „Mentés így is” gomb (`__partOK`), ha csak gyakorlat hiányzik; a nem csinált gyakorlat nem kerül a mentésbe (`csakKesz`). A tipp és a halvány szám gyakorlatonként az utolsó teljes alkalomból jön (`kesz`, `lastReal`).
